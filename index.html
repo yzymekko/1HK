@@ -4906,7 +4906,7 @@ W_CleanTitle(title) {
     for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)add(a.id,'자동화',`${g.name} / ${a.name}`,a.shortcut);
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)add(r.id,'키매핑',`${g.name} / ${r.name||formatHotkey(r.input)}`,r.input);
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
-    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){add(ws.id+':remember','창버튼',`${ws.name||'창 슬롯'} · 창기억`,ws.remember);add(ws.id+':recall','창버튼',`${ws.name||'창 슬롯'} · 창리콜`,ws.recall)}
+    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){add(ws.id+':remember','창버튼',`${ws.name||'창 슬롯'} · 창기억`,ws.remember);add(ws.id+':recall','창버튼',`${ws.name||'창 슬롯'} · 창호출`,ws.recall)}
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false)add(j.id,'파일작업',`${fg.name} / ${j.name||'파일작업'}`,j.shortcut);
     return out;
   }
@@ -4943,7 +4943,7 @@ W_CleanTitle(title) {
       }).join('');
       o.querySelector('#runtimeBody14').innerHTML=`
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>긴급 종료 키</strong><p>생성되는 모든 easy-1HK AHK에 공통으로 들어갑니다.</p></div></div><button class="runtime-hotkey" id="stopHotkey14">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</span><small>변경</small></button><div class="runtime-note ${cf?'bad':''}">${cf?`충돌 · ${esc(cf.section)} / ${esc(cf.name)}`:'추가 보조 종료 키로 Pause가 항상 예약됩니다. 일반 자동화·키매핑·클립보드·파일작업과 전역 충돌검사를 합니다.'}</div></section>
-        <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 유틸리티 단축키</strong><p>창고정 · 창월담 전역 단축키를 설정합니다. (창기억 → 창리콜은 상단 「창버튼」 메뉴에서 관리)</p></div></div><div class="preset-list" style="gap:8px">${winCardsHtml}</div><div class="runtime-note">창월담은 현재 가상 데스크톱을 순환 이동합니다 (1 → 2 → 3 → 1). 전역 충돌검사에 포함됩니다.</div></section>
+        <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 유틸리티 단축키</strong><p>창고정 · 창월담 전역 단축키를 설정합니다. (창기억 → 창호출은 상단 「창버튼」 메뉴에서 관리)</p></div></div><div class="preset-list" style="gap:8px">${winCardsHtml}</div><div class="runtime-note">창월담은 현재 가상 데스크톱을 순환 이동합니다 (1 → 2 → 3 → 1). 전역 충돌검사에 포함됩니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 추가 단축키</strong><p>자동화 편집 화면에서 「동작 추가」 창을 바로 엽니다.</p></div></div><button class="runtime-hotkey" id="addActionHotkey147">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.addActionHotkey))}</span><small>변경</small></button><div class="runtime-note ${addCf?'bad':''}">${addCf?`충돌 · ${esc(addCf.section)} / ${esc(addCf.name)}`:'미지정으로 둘 수도 있습니다. 편집기에서만 작동하며 생성 AHK에는 포함되지 않습니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 후 기본 대기</strong><p>새로 추가하는 동작의 「동작 후 대기」 기본값입니다. 기존 동작의 값은 바뀌지 않습니다.</p></div></div><div class="runtime-delay145"><input id="defaultActionDelay14" type="number" min="0" max="60000" step="10" value="${state.runtimeSettings.defaultActionDelayMs}"><span>ms</span></div><div class="runtime-note">0이면 바로 다음 동작으로 넘어갑니다. 일반적인 자동화는 50~300ms 정도가 안정적입니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 프리셋</strong><p>APP 단계·창 제어·창 대기에서 한 번에 대상 정보를 채웁니다.</p></div></div><div class="preset-list">${state.windowPresets.map(p=>`<div class="preset-row" data-preset-row="${p.id}"><input value="${esc(p.name)}" data-pname><select data-ptype><option value="exe" ${p.targetMode==='exe'?'selected':''}>APP / EXE</option><option value="title" ${p.targetMode==='title'?'selected':''}>창 제목</option></select><input value="${esc(p.target)}" data-ptarget><button data-pdel title="삭제">${ICONS.trash}</button></div>`).join('')}</div><div class="preset-add"><input id="newPresetName14" placeholder="이름"><select id="newPresetType14"><option value="exe">APP / EXE</option><option value="title">창 제목</option></select><input id="newPresetTarget14" placeholder="EXCEL.EXE / 창 제목"><button id="addPreset14">추가</button></div></section>`;
@@ -5030,7 +5030,7 @@ W_CleanTitle(title) {
   $('#guideNavBtn').onclick=showGuide14;
   ['automationNavBtn','replaceNavBtn','keymapNavBtn','clipboardNavBtn','winUtilNavBtn','filesNavBtn','collectionNavBtn','railHome','topBrand'].forEach(id=>$('#'+id)?.addEventListener('click',hideGuide14,true));
 
-  /* ---------- WINDOW BUTTONS (창버튼: 그룹 + 창기억 → 창리콜 슬롯) ---------- */
+  /* ---------- WINDOW BUTTONS (창버튼: 그룹 + 창기억 → 창호출 슬롯) ---------- */
   const WIN_UTIL_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg>';
   const wuState={groupId:loadLastGroups18().window||'',slotId:'',query:''};
   function wuGroup(){ensure14();return state.windowSlotGroups.find(g=>g.id===wuState.groupId)||state.windowSlotGroups[0]}
@@ -5045,7 +5045,7 @@ W_CleanTitle(title) {
   function wuFresh(n=1){return{id:uid('wslot'),name:`창 슬롯 ${n}`,memo:'',enabled:true,remember:EMPTY14(),recall:EMPTY14()}}
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div class="clip13-group-row"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span>Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p>창기억 단축키로 현재 활성 창을 저장하고, 창리콜 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div class="clip13-group-row"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span>Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p>창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
   }
   function renderWinUtil14(){
     if(!winUtilLayout)return;
@@ -5057,7 +5057,7 @@ W_CleanTitle(title) {
     const gt=$('#wu14GroupToggle');
     if(gt&&g){const off=g.enabled===false;gt.textContent=off?'OFF':'ON';gt.classList.toggle('off',off);gt.setAttribute('aria-pressed',off?'false':'true')}
     const APP_CYCLE_PRESETS19=[
-      {id:'',label:'선택 안 함 (일반 창기억·창리콜)',exe:'',run:''},
+      {id:'',label:'선택 안 함 (일반 창기억·창호출)',exe:'',run:''},
       {id:'chrome',label:'크롬 (chrome.exe)',exe:'chrome.exe',run:'chrome.exe'},
       {id:'explorer',label:'탐색기 (explorer.exe)',exe:'explorer.exe',run:'explorer.exe'},
       {id:'excel',label:'엑셀 (EXCEL.EXE)',exe:'EXCEL.EXE',run:'excel.exe'},
@@ -5091,7 +5091,7 @@ W_CleanTitle(title) {
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isAppCycle?`앱 실행·순환 (${appExe}) · ${recTxt} · ${g.name}`:`창기억 ${remTxt} → 창리콜 ${recTxt} · ${g.name}`;
+    const heroSub=isAppCycle?`앱 실행·순환 (${appExe}) · ${recTxt} · ${g.name}`:`창기억 ${remTxt} → 창호출 ${recTxt} · ${g.name}`;
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
       <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
@@ -5103,7 +5103,7 @@ W_CleanTitle(title) {
         </div>
       </section>
       <section class="clip13-card">
-        <div class="clip13-card-title">창기억 → 창리콜 세트</div>
+        <div class="clip13-card-title">창기억 → 창호출 세트</div>
         <div class="clip13-grid">
           <div class="clip13-field">
             <label>① 창기억 단축키</label>
@@ -5113,7 +5113,7 @@ W_CleanTitle(title) {
             </div>
           </div>
           <div class="clip13-field">
-            <label>② 창리콜 단축키</label>
+            <label>② 창호출 단축키</label>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Recall">${ICONS.keyboard}<span>${esc(recTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RecallClear" ${hasRec?'':'disabled'} title="단축키 해제">해제</button>
@@ -5122,20 +5122,20 @@ W_CleanTitle(title) {
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
         ${!hasRem?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div style="font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:8px">프로그램 지정 (창기억 없이 창리콜만 설정 시 · 없으면 실행 / 여러 개면 순환)</div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:8px">프로그램 지정 (창기억 없이 창호출만 설정 시 · 없으면 실행 / 여러 개면 순환)</div>
           <div class="clip13-grid">
             <div class="clip13-field"><label>프로그램 프리셋</label><select id="wu14AppPreset">${APP_CYCLE_PRESETS19.map(p=>`<option value="${p.id}" ${(matchedPreset?.id||'')===p.id?'selected':''}>${esc(p.label)}</option>`).join('')}${appExe&&!matchedPreset?'<option value="__custom__" selected>직접 입력</option>':''}</select></div>
             <div class="clip13-field"><label>대상 프로세스 (EXE)</label><input id="wu14AppExe" value="${esc(appExe)}" placeholder="예: chrome.exe, explorer.exe, EXCEL.EXE"></div>
           </div>
           <div class="clip13-field" style="margin-top:8px"><label>실행 명령 / 전체 경로 (비워두면 EXE 이름으로 실행)</label><input id="wu14AppRun" value="${esc(appRun)}" placeholder="예: chrome.exe 또는 C:\\Program Files\\...\\app.exe"></div>
         </div>`:''}
-        <div class="clip13-note" style="margin-top:10px">${isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창리콜</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.`:`① <b>창기억</b> 단축키를 누르면 현재 활성 창을 이 슬롯에 기억합니다. ② <b>창기억</b>을 비워두고 <b>창리콜</b>만 설정하면 크롬·탐색기·엑셀 등 프로그램을 지정해 실행·순환 버튼으로 쓸 수 있습니다.`}</div>
+        <div class="clip13-note" style="margin-top:10px">${isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.`:`① <b>창기억</b> 단축키를 누르면 현재 활성 창을 이 슬롯에 기억합니다. ② <b>창기억</b>을 비워두고 <b>창호출</b>만 설정하면 크롬·탐색기·엑셀 등 프로그램을 지정해 실행·순환 버튼으로 쓸 수 있습니다.`}</div>
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
       <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
     </div>`;
     $('#wu14Remember').onclick=()=>openHotkeyEditor({title:`${s.name} · 창기억 단축키`,value:s.remember,exceptAutoId:`${s.id}:remember`,onApply:v=>{commit(()=>{s.remember=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
-    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · 창리콜 단축키`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
+    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · 창호출 단축키`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14RememberClear').onclick=()=>{commit(()=>{s.remember=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const appPresetEl=$('#wu14AppPreset');
@@ -5278,7 +5278,7 @@ W_CleanTitle(title) {
     const isClip=kind==='clipboard';
     const meta=isClip
       ?{title:'클립보드 슬롯 일괄 생성·수정',k1Label:'복사 단축키',k2Label:'붙여넣기 단축키',k1Prop:'copy',k2Prop:'paste',groups:()=>state.clipboardGroups||[],curGroupId:()=>ui13.cGroup?.()?.id||state.clipboardGroups?.[0]?.id||'',defaultPrefix:'슬롯 '}
-      :{title:'창버튼 일괄 생성·수정',k1Label:'창기억 단축키',k2Label:'창리콜 단축키',k1Prop:'remember',k2Prop:'recall',groups:()=>state.windowSlotGroups||[],curGroupId:()=>wuGroup()?.id||state.windowSlotGroups?.[0]?.id||'',defaultPrefix:'창 '};
+      :{title:'창버튼 일괄 생성·수정',k1Label:'창기억 단축키',k2Label:'창호출 단축키',k1Prop:'remember',k2Prop:'recall',groups:()=>state.windowSlotGroups||[],curGroupId:()=>wuGroup()?.id||state.windowSlotGroups?.[0]?.id||'',defaultPrefix:'창 '};
 
     const st={
       tab:'create',
@@ -5573,10 +5573,10 @@ W_CleanTitle(title) {
           <section class="runtime-card">
             <div class="runtime-card-head"><div><strong>일괄 변경 규칙</strong><p>바꿀 대상을 한쪽만 고르거나 둘 다 선택해 일괄 반영할 수 있습니다.</p></div></div>
             <div class="hk-numlock15" style="margin-bottom:10px">
-              <span><b>수정 대상 단축키</b><small>${isClip?'복사 · 붙여넣기 중 선택':'창기억 · 창리콜 중 선택'}</small></span>
+              <span><b>수정 대상 단축키</b><small>${isClip?'복사 · 붙여넣기 중 선택':'창기억 · 창호출 중 선택'}</small></span>
               <div class="hk-numlock-btns" role="radiogroup" aria-label="수정 대상 단축키">
                 <button type="button" class="hk-nl-btn ${e.sideScope==='k1'?'active':''}" data-beside="k1" aria-pressed="${e.sideScope==='k1'}">${isClip?'복사만':'창기억만'}</button>
-                <button type="button" class="hk-nl-btn ${e.sideScope==='k2'?'active':''}" data-beside="k2" aria-pressed="${e.sideScope==='k2'}">${isClip?'붙여넣기만':'창리콜만'}</button>
+                <button type="button" class="hk-nl-btn ${e.sideScope==='k2'?'active':''}" data-beside="k2" aria-pressed="${e.sideScope==='k2'}">${isClip?'붙여넣기만':'창호출만'}</button>
                 <button type="button" class="hk-nl-btn ${e.sideScope==='both'?'active':''}" data-beside="both" aria-pressed="${e.sideScope==='both'}">둘 다</button>
               </div>
             </div>
@@ -5589,7 +5589,7 @@ W_CleanTitle(title) {
               ${e.applyK2&&e.k2Mode==='mods'?renderModPatternHtml14('bek2',e.k2):''}
             </div>`:''}
             <div class="batch-hk-box" style="margin-top:10px">
-              <div class="batch-chk-row"><label class="batch-chk"><input type="checkbox" id="beApplyKeys" ${e.applyKeys?'checked':''}><strong>연속 키 시퀀스 순서대로 재할당 (${e.sideScope==='k1'?(isClip?'복사만':'창기억만'):e.sideScope==='k2'?(isClip?'붙여넣기만':'창리콜만'):'둘 다'})</strong></label></div>
+              <div class="batch-chk-row"><label class="batch-chk"><input type="checkbox" id="beApplyKeys" ${e.applyKeys?'checked':''}><strong>연속 키 시퀀스 순서대로 재할당 (${e.sideScope==='k1'?(isClip?'복사만':'창기억만'):e.sideScope==='k2'?(isClip?'붙여넣기만':'창호출만'):'둘 다'})</strong></label></div>
               ${e.applyKeys?(e.sideScope==='k1'?`<div style="margin-top:8px">${seqControlsHtml('be',e.seq)}</div>`:e.sideScope==='k2'?`<div style="margin-top:8px">${seqControlsHtml('be2',e.seq2)}</div>`:`<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">① ${esc(meta.k1Label)} 키 시퀀스</div>${seqControlsHtml('be',e.seq)}<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="batch-chk-row" style="margin-bottom:${e.k2SameSeq?'0':'6px'}"><span style="font-size:11px;font-weight:700;color:var(--text)">② ${esc(meta.k2Label)} 키 시퀀스</span><label class="batch-chk"><input type="checkbox" id="beK2SameSeq" ${e.k2SameSeq?'checked':''}><span>①과 같은 키 사용</span></label></div>${e.k2SameSeq?'':seqControlsHtml('be2',e.seq2)}</div></div>`):''}
             </div>
             <div class="batch-extra-row">
@@ -8945,7 +8945,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)push(a.shortcut,`자동화 · ${g.name}`,a.name);
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)push(r.input,`키매핑 · ${g.name}`,r.name||'규칙');
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.copy,`클립보드 · ${g.name}`,`${s.name} (복사)`);push(s.paste,`클립보드 · ${g.name}`,`${s.name} (붙여넣기)`);}
-    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.remember,`창버튼 · ${g.name}`,`${s.name} (기억)`);push(s.recall,`창버튼 · ${g.name}`,`${s.name} (리콜)`);}
+    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.remember,`창버튼 · ${g.name}`,`${s.name} (기억)`);push(s.recall,`창버튼 · ${g.name}`,`${s.name} (호출)`);}
     for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false)push(j.shortcut,`파일작업 · ${g.name}`,j.name);
     return usage;
   }
