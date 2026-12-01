@@ -5196,9 +5196,32 @@ W_CleanTitle(title) {
   }
 
   /* ---------- BATCH CREATE / EDIT MODAL FOR CLIPBOARD & 창버튼 ---------- */
+  function tokenizeBatchList19(raw){
+    const s=String(raw||'').trim();
+    if(!s)return [];
+    const out=[];
+    for(const part of s.split(/\s+/)){
+      if(!part)continue;
+      if(part.length===1){out.push(part);continue}
+      if(/^fn2\[.+\]$/i.test(part)){out.push(part);continue}
+      if(/^fn2\[.+\][,;]$/i.test(part)){out.push(part.slice(0,-1));continue}
+      if(/^,+$/.test(part)){out.push(',');continue}
+      if(/^;+$/.test(part)){out.push(';');continue}
+      if(part.includes(',')){
+        for(const sub of part.split(',')){
+          const t=sub.trim();
+          if(t)out.push(t);
+        }
+        continue;
+      }
+      if(part.endsWith(';')&&part.length>1){out.push(part.slice(0,-1));continue}
+      out.push(part);
+    }
+    return out;
+  }
   function genBatchKeys14(seq){
     if(seq.mode==='fn2'){
-      return String(seq.custom||'').trim().split(/\s+/).map(tok=>{
+      return tokenizeBatchList19(seq.custom).map(tok=>{
         const t=tok.trim().replace(/^FN2\[(.+)\]$/i,'$1');
         if(!t)return '';
         const hit=fn2FindByLabel19(t);
@@ -5226,8 +5249,10 @@ W_CleanTitle(title) {
       for(let i=a;step>0?i<=b:i>=b;i+=step)out.push('Numpad'+i);
       return out;
     }
-    return String(seq.custom||'').split(/[\s,;]+/).map(tok=>{
+    return tokenizeBatchList19(seq.custom).map(tok=>{
       const t=tok.trim();if(!t)return '';
+      const mFn2=t.match(/^fn2\[(.+)\]$/i);
+      if(mFn2){const hit=fn2FindByLabel19(mFn2[1]);if(hit)return 'FN2:'+hit.label}
       if(/^f(\d+)$/i.test(t))return 'F'+RegExp.$1;
       const p=parseManualHotkey(t);
       return p.key||t;
