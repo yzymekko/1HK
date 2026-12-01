@@ -5411,6 +5411,9 @@ W_CleanTitle(title) {
     function seqControlsHtml(prefix,seq){
       const isCustom=seq.mode==='custom'||seq.mode==='fn2';
       const minV=seq.mode==='fkey'?1:0,maxV=seq.mode==='fkey'?24:9;
+      const curSet=seq.mode==='fn2'?new Set(genBatchKeys14(seq).map(x=>x.replace(/^FN2:/,''))):new Set();
+      const hasRow=r=>{const ls=fn2RowLabels19(r);return ls.length>0&&ls.every(l=>curSet.has(l))};
+      const hasAll=[0,1,2,3].every(hasRow);
       return `<div class="batch-seq-row">
         <select id="${prefix}SeqMode">
           <option value="fn2" ${seq.mode==='fn2'?'selected':''}>FN2 키 목록 (공백 구분)</option>
@@ -5424,10 +5427,11 @@ W_CleanTitle(title) {
           :`<div class="batch-range"><span>시작</span><input type="number" id="${prefix}SeqStart" min="${minV}" max="${maxV}" value="${seq.start}"><span>~ 끝</span><input type="number" id="${prefix}SeqEnd" min="${minV}" max="${maxV}" value="${seq.end}"></div>`}
       </div>
       <div class="batch-presets">
-        <button type="button" data-bfn2preset="${prefix}:0">FN2 숫자열 (1~=)</button>
-        <button type="button" data-bfn2preset="${prefix}:1">FN2 Q열 (Q~])</button>
-        <button type="button" data-bfn2preset="${prefix}:2">FN2 A열 (A~')</button>
-        <button type="button" data-bfn2preset="${prefix}:3">FN2 Z열 (Z~/)</button>
+        <button type="button" class="${hasAll?'active':''}" data-bfn2preset="${prefix}:all">FN2 전체 (45키)</button>
+        <button type="button" class="${hasRow(0)?'active':''}" data-bfn2preset="${prefix}:0">FN2 숫자열 (1~=)</button>
+        <button type="button" class="${hasRow(1)?'active':''}" data-bfn2preset="${prefix}:1">FN2 Q열 (Q~])</button>
+        <button type="button" class="${hasRow(2)?'active':''}" data-bfn2preset="${prefix}:2">FN2 A열 (A~')</button>
+        <button type="button" class="${hasRow(3)?'active':''}" data-bfn2preset="${prefix}:3">FN2 Z열 (Z~/)</button>
         <button type="button" data-bpreset="${prefix}:fkey:13:16">F13~F16</button>
         <button type="button" data-bpreset="${prefix}:fkey:13:20">F13~F20</button>
         <button type="button" data-bpreset="${prefix}:fkey:21:24">F21~F24</button>
@@ -5442,8 +5446,26 @@ W_CleanTitle(title) {
       if(eEl)eEl.oninput=e=>{seq.end=e.target.value;updatePreviewOnly()};
       if(cEl)cEl.oninput=e=>{seq.custom=e.target.value;updatePreviewOnly()};
       o.querySelectorAll(`[data-bfn2preset^="${prefix}:"]`).forEach(b=>b.onclick=()=>{
-        const rowIdx=Number(b.dataset.bfn2preset.split(':')[1]);
-        seq.mode='fn2';seq.custom=fn2RowLabels19(rowIdx).join(' ');draw();
+        const arg=b.dataset.bfn2preset.split(':')[1];
+        const allOrder=fn2Map19().map(x=>x.label);
+        if(arg==='all'){
+          seq.mode='fn2';
+          seq.custom=allOrder.join(' ');
+          draw();
+          return;
+        }
+        const rowLabels=fn2RowLabels19(Number(arg));
+        if(seq.mode!=='fn2'){
+          seq.mode='fn2';
+          seq.custom=rowLabels.join(' ');
+        }else{
+          const cur=new Set(genBatchKeys14(seq).map(x=>x.replace(/^FN2:/,'')));
+          const allIn=rowLabels.every(l=>cur.has(l));
+          if(allIn)rowLabels.forEach(l=>cur.delete(l));
+          else rowLabels.forEach(l=>cur.add(l));
+          seq.custom=allOrder.filter(l=>cur.has(l)).join(' ');
+        }
+        draw();
       });
       o.querySelectorAll(`[data-bpreset^="${prefix}:"]`).forEach(b=>b.onclick=()=>{
         const [,m,a,z]=b.dataset.bpreset.split(':');
@@ -8875,6 +8897,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 <style id="v19-fn2-style">
 .hotkey-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .hk-tab{white-space:nowrap}
+.batch-presets button.active{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important;font-weight:700}
 .fn2-kbd19{display:flex;flex-direction:column;gap:5px;padding:8px;border:1px solid #e4e8f0;border-radius:10px;background:#f8fafc}
 .fn2-row19{display:grid;gap:4px}
 .fn2-row19.fn2-r0{grid-template-columns:repeat(12,minmax(0,1fr))}
