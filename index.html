@@ -5549,7 +5549,7 @@ W_CleanTitle(title) {
   /* AHK v2 builder extension: emergency stop + global collision + Client/Screen coordinate mode */
   const api=window.easy1HK13||{},baseBuild=api.buildAHK,baseIssues=api.generationIssues;
   function coordModes14(scope){const q=[];const walk=nodes=>{for(const n of nodes||[]){if(['click','dblclick','move'].includes(n.type))q.push(n.coordMode||'Client');if(isContainer14(n))walk(n.children||[])}};if(scope==='current'){const a=currentAuto();if(a&&a.enabled!==false&&a.shortcut?.key)walk(a.nodes)}else for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false&&a.shortcut?.key)walk(a.nodes);return q}
-  function escAhk14(s){return String(s||'').replace(/`/g,'``').replace(/"/g,'`"').replace(/\r?\n/g,' ')}
+  function escAhk14(s){return String(s||'').replace(/`/g,'``').replace(/"/g,'`"').replace(/[\r\n\u2028\u2029]+/g,' ')}
   function winToolsAHK14(scope='all'){
     const bindings=[];
     let needSlotFns=false,needPinFn=false,needHopFn=false;
@@ -5573,7 +5573,7 @@ W_CleanTitle(title) {
           const lbl=api.hotkeyLabel(ws.remember);
           if(lbl){
             const cond=api.hotIfExpr?.(ws.remember)||'';
-            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::E1_WinSlotRemember("${sKey}", "${sName}")\r\n${cond?'#HotIf\r\n':''}`);
+            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRemember("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
             needSlotFns=true;
           }
         }
@@ -5581,7 +5581,7 @@ W_CleanTitle(title) {
           const lbl=api.hotkeyLabel(ws.recall);
           if(lbl){
             const cond=api.hotIfExpr?.(ws.recall)||'';
-            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::E1_WinSlotRecall("${sKey}", "${sName}")\r\n${cond?'#HotIf\r\n':''}`);
+            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRecall("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
             needSlotFns=true;
           }
         }
