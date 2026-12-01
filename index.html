@@ -2070,7 +2070,7 @@ body.module-view #addActionTop{display:none}
   const SAVE_ICON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></svg>';
 
   function q(v){
-    return '"'+String(v??'').replace(/`/g,'``').replace(/\r/g,'`r').replace(/\n/g,'`n').replace(/\t/g,'`t').replace(/"/g,'`"')+'"';
+    return '"'+String(v??'').replace(/`/g,'``').replace(/\r/g,'`r').replace(/\n/g,'`n').replace(/\t/g,'`t').replace(/"/g,'`"').replace(/;/g,'`;')+'"';
   }
   function comment(v){return String(v??'').replace(/[\r\n]+/g,' ').trim()}
   function indent(n){return '    '.repeat(Math.max(0,n))}
@@ -5549,7 +5549,7 @@ W_CleanTitle(title) {
   /* AHK v2 builder extension: emergency stop + global collision + Client/Screen coordinate mode */
   const api=window.easy1HK13||{},baseBuild=api.buildAHK,baseIssues=api.generationIssues;
   function coordModes14(scope){const q=[];const walk=nodes=>{for(const n of nodes||[]){if(['click','dblclick','move'].includes(n.type))q.push(n.coordMode||'Client');if(isContainer14(n))walk(n.children||[])}};if(scope==='current'){const a=currentAuto();if(a&&a.enabled!==false&&a.shortcut?.key)walk(a.nodes)}else for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false&&a.shortcut?.key)walk(a.nodes);return q}
-  function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').trim()}
+  function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
     let needSlotFns=false,needPinFn=false,needHopFn=false;
