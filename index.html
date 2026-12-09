@@ -5093,7 +5093,8 @@ W_CleanTitle(title) {
       const xHasRem=Boolean(x.remember?.key||modifierOnlyInfo156(x.remember));
       const r1=xHasRem?formatHotkey(x.remember):'미지정';
       const r2=(x.recall?.key||modifierOnlyInfo156(x.recall))?formatHotkey(x.recall):'미지정';
-      const subTxt=(!xHasRem&&String(x.appExe||'').trim())?`앱 순환(${x.appExe.trim()}) · ${r2}`:`${r1} → ${r2}`;
+      const xMode=!xHasRem?(x.recallMode||(String(x.appExe||'').trim()?'appCycle':'')):'';
+      const subTxt=xMode==='appGrid'?`창 그리드(${String(x.appExe||'').trim()||'현재 앱'}) · ${r2}`:xMode==='appCycle'&&String(x.appExe||'').trim()?`앱 순환(${x.appExe.trim()}) · ${r2}`:`${r1} → ${r2}`;
       return `<button type="button" class="clip13-item ${x.id===s?.id?'active':''} ${x.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-wu14="${x.id}"><span class="clip13-item-icon">${WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(x.name)}</strong><small>${esc(subTxt)}</small></span><span class="clip13-badge">${x.enabled===false?'OFF':'ON'}</span></button>`;
     }).join(''):`<div class="clip13-empty"><strong>슬롯이 없습니다.</strong>새 슬롯을 만들어 시작하세요.</div>`;
     $('#wu14Title').textContent=s?.name||'창버튼';
@@ -5106,13 +5107,15 @@ W_CleanTitle(title) {
     const hasRem=Boolean(s.remember?.key||modifierOnlyInfo156(s.remember));
     const hasRec=Boolean(s.recall?.key||modifierOnlyInfo156(s.recall));
     const appExe=String(s.appExe||'').trim(),appRun=String(s.appRun||'').trim();
-    const isAppCycle=!hasRem&&Boolean(appExe);
+    const recallMode=!hasRem?(s.recallMode||(appExe?'appCycle':'')):'';
+    const isAppCycle=recallMode==='appCycle'&&Boolean(appExe);
+    const isAppGrid=recallMode==='appGrid';
     const matchedPreset=APP_CYCLE_PRESETS19.find(p=>p.exe&&p.exe.toLowerCase()===appExe.toLowerCase());
     const remTxt=hasRem?formatHotkey(s.remember):'미지정';
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isAppCycle?`앱 실행·순환 (${appExe}) · ${recTxt} · ${g.name}`:`창기억 ${remTxt} → 창호출 ${recTxt} · ${g.name}`;
+    const heroSub=isAppGrid?`동일 프로그램 창 그리드 (${appExe||'현재 활성 앱'}) · ${recTxt} · ${g.name}`:isAppCycle?`앱 실행·순환 (${appExe}) · ${recTxt} · ${g.name}`:`창기억 ${remTxt} → 창호출 ${recTxt} · ${g.name}`;
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
       <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
@@ -5143,14 +5146,22 @@ W_CleanTitle(title) {
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
         ${!hasRem?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div style="font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:8px">프로그램 지정 (창기억 없이 창호출만 설정 시 · 없으면 실행 / 여러 개면 순환)</div>
-          <div class="clip13-grid">
+          <div class="clip13-field" style="margin-bottom:8px">
+            <label>단독 창호출 모드 (창기억 없이 창호출만 사용)</label>
+            <select id="wu14RecallMode">
+              <option value="" ${recallMode===''?'selected':''}>선택 안 함 (일반 창기억·창호출)</option>
+              <option value="appCycle" ${recallMode==='appCycle'?'selected':''}>프로그램 실행·순환 (없으면 실행 / 여러 개면 순환)</option>
+              <option value="appGrid" ${recallMode==='appGrid'?'selected':''}>동일 프로그램 다중 창 그리드 전환 (타일 선택)</option>
+            </select>
+          </div>
+          ${recallMode==='appCycle'?`<div class="clip13-grid">
             <div class="clip13-field"><label>프로그램 프리셋</label><select id="wu14AppPreset">${APP_CYCLE_PRESETS19.map(p=>`<option value="${p.id}" ${(matchedPreset?.id||'')===p.id?'selected':''}>${esc(p.label)}</option>`).join('')}${appExe&&!matchedPreset?'<option value="__custom__" selected>직접 입력</option>':''}</select></div>
             <div class="clip13-field"><label>대상 프로세스 (EXE)</label><input id="wu14AppExe" value="${esc(appExe)}" placeholder="예: chrome.exe, explorer.exe, EXCEL.EXE"></div>
           </div>
-          <div class="clip13-field" style="margin-top:8px"><label>실행 명령 / 전체 경로 (비워두면 EXE 이름으로 실행)</label><input id="wu14AppRun" value="${esc(appRun)}" placeholder="예: chrome.exe 또는 C:\\Program Files\\...\\app.exe"></div>
+          <div class="clip13-field" style="margin-top:8px"><label>실행 명령 / 전체 경로 (비워두면 EXE 이름으로 실행)</label><input id="wu14AppRun" value="${esc(appRun)}" placeholder="예: chrome.exe 또는 C:\\Program Files\\...\\app.exe"></div>`:''}
+          ${recallMode==='appGrid'?`<div class="clip13-field"><label>대상 프로세스 (선택 · 비워두면 현재 활성 프로그램의 창 목록 표시)</label><input id="wu14AppExe" value="${esc(appExe)}" placeholder="비워두면 현재 활성 앱 (또는 chrome.exe 등 고정 지정)"></div>`:''}
         </div>`:''}
-        <div class="clip13-note" style="margin-top:10px">${isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.`:`① <b>창기억</b> 단축키를 누르면 현재 활성 창을 이 슬롯에 기억합니다. ② <b>창기억</b>을 비워두고 <b>창호출</b>만 설정하면 크롬·탐색기·엑셀 등 프로그램을 지정해 실행·순환 버튼으로 쓸 수 있습니다.`}</div>
+        <div class="clip13-note" style="margin-top:10px">${isAppGrid?`<b>동일 프로그램 다중 창 그리드 전환</b>: <b>창호출</b> 단축키를 누르면 ${appExe?`<b>${esc(appExe)}</b>`:'<b>현재 활성화된 프로그램</b>'}의 모든 창을 화면 중앙에 타일 그리드로 표시합니다. 원하는 창을 클릭하면 즉시 활성화되고, <b>ESC</b> 또는 바깥 클릭 시 닫힙니다.`:isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.`:`① <b>창기억</b> 단축키를 누르면 현재 활성 창을 이 슬롯에 기억합니다. ② <b>창기억</b>을 비워두고 <b>창호출</b>만 설정하면 프로그램 실행·순환 또는 <b>동일 프로그램 다중 창 그리드 전환</b>으로 쓸 수 있습니다.`}</div>
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
       <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
@@ -5159,11 +5170,17 @@ W_CleanTitle(title) {
     $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · 창호출 단축키`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14RememberClear').onclick=()=>{commit(()=>{s.remember=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const recallModeEl=$('#wu14RecallMode');
+    if(recallModeEl)recallModeEl.onchange=()=>{
+      const m=recallModeEl.value;
+      commit(()=>{s.recallMode=m;if(m===''){s.appExe='';s.appRun=''}syncWinSlots14()},{render:false});
+      markSaving();renderWinUtil14();
+    };
     const appPresetEl=$('#wu14AppPreset');
     if(appPresetEl)appPresetEl.onchange=()=>{
       const p=APP_CYCLE_PRESETS19.find(x=>x.id===appPresetEl.value);
       if(!p)return;
-      commit(()=>{s.appExe=p.exe;s.appRun=p.run;syncWinSlots14()},{render:false});
+      commit(()=>{s.recallMode=p.exe?'appCycle':'';s.appExe=p.exe;s.appRun=p.run;syncWinSlots14()},{render:false});
       markSaving();renderWinUtil14();
     };
     const appExeEl=$('#wu14AppExe');
@@ -5739,7 +5756,7 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needAppCycleFn=false,needPinFn=false,needHopFn=false;
+    let needSlotFns=false,needAppCycleFn=false,needAppGridFn=false,needPinFn=false,needHopFn=false;
     for(const d of [{id:'pinTop',fn:'E1_WinPinTop'},{id:'desktopHop',fn:'E1_DesktopHop'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
@@ -5759,6 +5776,7 @@ W_CleanTitle(title) {
         const hasRem=Boolean(ws.remember?.key||modifierOnlyInfo156(ws.remember));
         const appExe=String(ws.appExe||'').trim();
         const appRun=String(ws.appRun||'').trim()||appExe;
+        const rMode=!hasRem?(ws.recallMode||(appExe?'appCycle':'')):'';
         if(hasRem){
           const lbl=api.hotkeyLabel(ws.remember);
           if(lbl){
@@ -5771,7 +5789,11 @@ W_CleanTitle(title) {
           const lbl=api.hotkeyLabel(ws.recall);
           if(lbl){
             const cond=api.hotIfExpr?.(ws.recall)||'';
-            if(!hasRem&&appExe){
+            if(rMode==='appGrid'){
+              const exeOnly=appExe?(appExe.replace(/\//g,'\\').split('\\').pop()||appExe):'';
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppGrid("${escAhk14(exeOnly)}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              needAppGridFn=true;
+            }else if(rMode==='appCycle'&&appExe){
               const exeOnly=appExe.replace(/\//g,'\\').split('\\').pop()||appExe;
               const targetSpec=/^explorer\.exe$/i.test(exeOnly)?`ahk_class CabinetWClass ahk_exe ${exeOnly}`:`ahk_exe ${exeOnly}`;
               bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppCycle("${escAhk14(targetSpec)}", "${escAhk14(appRun)}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
@@ -5794,13 +5816,19 @@ W_CleanTitle(title) {
     if(needAppCycleFn){
       fns.push(`E1_WinAppCycle(target, runCmd) {\r\n  if !WinExist(target) {\r\n    try Run(runCmd)\r\n    catch\r\n      E1_WinNotice("프로그램 실행 실패: " runCmd)\r\n    return\r\n  }\r\n  if WinActive(target) {\r\n    WinActivateBottom(target)\r\n    try {\r\n      act := WinExist("A")\r\n      if (act && WinGetMinMax("ahk_id " act) = -1)\r\n        WinRestore("ahk_id " act)\r\n    }\r\n  } else {\r\n    hwnd := WinExist(target)\r\n    try {\r\n      if (WinGetMinMax("ahk_id " hwnd) = -1)\r\n        WinRestore("ahk_id " hwnd)\r\n      WinActivate("ahk_id " hwnd)\r\n    }\r\n  }\r\n}`);
     }
+    if(needAppGridFn){
+      fns.push(`E1_WinAppGridClose(*) {\r\n  global E1_GridGui\r\n  OnMessage(0x0006, E1_WinAppGridActivateMsg, 0)\r\n  if E1_GridGui {\r\n    try E1_GridGui.Destroy()\r\n    E1_GridGui := 0\r\n  }\r\n}`);
+      fns.push(`E1_WinAppGridActivateMsg(wParam, lParam, msg, hwnd) {\r\n  global E1_GridGui\r\n  if (E1_GridGui && hwnd = E1_GridGui.Hwnd && (wParam & 0xFFFF) = 0)\r\n    SetTimer(E1_WinAppGridClose, -10)\r\n}`);
+      fns.push(`E1_WinAppGridPick(hwnd, *) {\r\n  E1_WinAppGridClose()\r\n  if hwnd && WinExist("ahk_id " hwnd) {\r\n    try E1_FocusHwnd(hwnd)\r\n    catch {\r\n      try {\r\n        if (WinGetMinMax("ahk_id " hwnd) = -1)\r\n          WinRestore("ahk_id " hwnd)\r\n        WinActivate("ahk_id " hwnd)\r\n      }\r\n    }\r\n  }\r\n}`);
+      fns.push(`E1_WinAppGrid(fixedExe := "") {\r\n  global E1_GridGui\r\n  if E1_GridGui {\r\n    E1_WinAppGridClose()\r\n    return\r\n  }\r\n  curHwnd := WinExist("A")\r\n  targetExe := fixedExe\r\n  if (targetExe = "") {\r\n    if !curHwnd {\r\n      E1_WinNotice("활성 창을 찾지 못했습니다.")\r\n      return\r\n    }\r\n    try targetExe := WinGetProcessName("ahk_id " curHwnd)\r\n  }\r\n  if (targetExe = "")\r\n    return\r\n  query := (StrLower(targetExe) = "explorer.exe") ? "ahk_class CabinetWClass ahk_exe explorer.exe" : "ahk_exe " targetExe\r\n  items := []\r\n  for h in WinGetList(query) {\r\n    t := ""\r\n    try t := Trim(WinGetTitle("ahk_id " h))\r\n    if (t = "")\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    st := 0, ex := 0\r\n    try st := WinGetStyle("ahk_id " h)\r\n    try ex := WinGetExStyle("ahk_id " h)\r\n    if (mm != -1 && !(st & 0x10000000))\r\n      continue\r\n    if ((ex & 0x80) && !(ex & 0x40000))\r\n      continue\r\n    items.Push({hwnd: h, title: t, active: (h = curHwnd), min: (mm = -1)})\r\n  }\r\n  if !items.Length {\r\n    E1_WinNotice("표시할 창이 없습니다: " targetExe)\r\n    return\r\n  }\r\n  cols := items.Length <= 2 ? items.Length : (items.Length <= 6 ? 3 : 4)\r\n  tileW := 240, tileH := 64, gap := 10, pad := 14\r\n  g := Gui("+AlwaysOnTop -Caption +ToolWindow +Border", "E1_WinGrid")\r\n  g.BackColor := "181C24"\r\n  g.MarginX := pad, g.MarginY := pad\r\n  g.SetFont("s9 Bold cE2E8F0", "Segoe UI")\r\n  hdrW := cols * tileW + (cols - 1) * gap\r\n  g.Add("Text", "x" pad " y" pad " w" hdrW " h22 +0x200", targetExe "  (" items.Length "개 창)  ·  클릭하여 전환  ·  ESC / 바깥 클릭 닫기")\r\n  g.SetFont("s9 Norm c1E293B", "Segoe UI")\r\n  for i, it in items {\r\n    col := Mod(i - 1, cols)\r\n    row := (i - 1) // cols\r\n    x := pad + col * (tileW + gap)\r\n    y := pad + 30 + row * (tileH + gap)\r\n    prefix := it.active ? "★ " : (it.min ? "▼ " : "")\r\n    label := prefix (StrLen(it.title) > 54 ? SubStr(it.title, 1, 54) "…" : it.title)\r\n    btn := g.Add("Button", "x" x " y" y " w" tileW " h" tileH " +Wrap", label)\r\n    btn.OnEvent("Click", E1_WinAppGridPick.Bind(it.hwnd))\r\n  }\r\n  g.OnEvent("Escape", E1_WinAppGridClose)\r\n  g.OnEvent("Close", E1_WinAppGridClose)\r\n  E1_GridGui := g\r\n  OnMessage(0x0006, E1_WinAppGridActivateMsg)\r\n  g.Show("AutoSize Center")\r\n}`);
+    }
     if(needPinFn){
       fns.push(`E1_WinPinTop() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return\r\n  WinSetAlwaysOnTop(-1, "ahk_id " hwnd)\r\n  isTop := (WinGetExStyle("ahk_id " hwnd) & 0x8) != 0\r\n  E1_WinNotice(isTop ? "창 고정 ON (항상 위)" : "창 고정 OFF")\r\n}`);
     }
     if(needHopFn){
       fns.push(`E1_DesktopHop() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return\r\n  cls := ""\r\n  try cls := WinGetClass("ahk_id " hwnd)\r\n  if (cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd")\r\n    return\r\n  try {\r\n    sp := ComObject("{C2F03A33-21F5-47FA-B4BB-156362A2F239}", "{6D5140C1-7436-11CE-8034-00AA006009FA}")\r\n    avc := ComObjQuery(sp.Ptr, "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}", "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}")\r\n    build := 0\r\n    try build := Integer(RegRead("HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuildNumber"))\r\n    specs := [\r\n      ["{53F5CA0B-158F-4124-900C-057158060B27}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{A3175F2D-239C-4BD2-8AA0-EEBA8B0B138E}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{B2F925B9-5A0F-4D2E-9F4D-2B1507593C10}", "{536D3495-B208-4CC9-AE26-DE8111275BF8}", true, build >= 22483 ? 8 : 7],\r\n      ["{094AFE11-44F2-4BA0-976F-29A97E263EE0}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", true, 7],\r\n      ["{F31574D6-B682-4CDC-BD56-1827860ABEC6}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", false, 7]\r\n    ]\r\n    vdm := 0, vdIid := "", useHmon := false, idxDesk := 7\r\n    for spec in specs {\r\n      try {\r\n        vdm := ComObjQuery(sp.Ptr, "{C5E0CDCA-7B6E-41B2-9FC4-D93975CC467B}", spec[1])\r\n        if vdm {\r\n          vdIid := spec[2], useHmon := spec[3], idxDesk := spec[4]\r\n          break\r\n        }\r\n      }\r\n    }\r\n    if !vdm {\r\n      E1_WinNotice("창월담 실패: 현재 Windows 가상 데스크톱 인터페이스를 찾지 못했습니다.")\r\n      return\r\n    }\r\n    pView := 0\r\n    try ComCall(6, avc, "Ptr", hwnd, "Ptr*", &pView)\r\n    if !pView {\r\n      root := DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr")\r\n      if root\r\n        try ComCall(6, avc, "Ptr", root, "Ptr*", &pView)\r\n    }\r\n    if !pView {\r\n      E1_WinNotice("창월담 실패: 이동할 수 없는 창입니다.")\r\n      return\r\n    }\r\n    pCur := 0\r\n    if useHmon\r\n      ComCall(6, vdm, "Ptr", 0, "Ptr*", &pCur)\r\n    else\r\n      ComCall(6, vdm, "Ptr*", &pCur)\r\n    curGuid := Buffer(16, 0)\r\n    if pCur {\r\n      ComCall(4, pCur, "Ptr", curGuid.Ptr)\r\n      ObjRelease(pCur)\r\n    }\r\n    pArr := 0\r\n    if useHmon\r\n      ComCall(idxDesk, vdm, "Ptr", 0, "Ptr*", &pArr)\r\n    else\r\n      ComCall(idxDesk, vdm, "Ptr*", &pArr)\r\n    count := 0\r\n    ComCall(3, pArr, "UInt*", &count)\r\n    if (count <= 1) {\r\n      ObjRelease(pArr)\r\n      ObjRelease(pView)\r\n      E1_WinNotice("가상 데스크톱이 1개뿐입니다. (Win+Ctrl+D로 추가)")\r\n      return\r\n    }\r\n    iidBuf := Buffer(16, 0)\r\n    DllCall("ole32\\CLSIDFromString", "WStr", vdIid, "Ptr", iidBuf.Ptr)\r\n    curIdx := 0\r\n    tmpGuid := Buffer(16, 0)\r\n    Loop count {\r\n      pD := 0\r\n      ComCall(4, pArr, "UInt", A_Index - 1, "Ptr", iidBuf.Ptr, "Ptr*", &pD)\r\n      if pD {\r\n        ComCall(4, pD, "Ptr", tmpGuid.Ptr)\r\n        ObjRelease(pD)\r\n        if (DllCall("ntdll\\RtlCompareMemory", "Ptr", curGuid.Ptr, "Ptr", tmpGuid.Ptr, "UPtr", 16, "UPtr") = 16) {\r\n          curIdx := A_Index - 1\r\n          break\r\n        }\r\n      }\r\n    }\r\n    nextIdx := Mod(curIdx + 1, count)\r\n    pNext := 0\r\n    ComCall(4, pArr, "UInt", nextIdx, "Ptr", iidBuf.Ptr, "Ptr*", &pNext)\r\n    if pNext {\r\n      ComCall(4, vdm, "Ptr", pView, "Ptr", pNext)\r\n      ObjRelease(pNext)\r\n      E1_WinNotice("창월담 → 데스크톱 " (nextIdx + 1) "/" count)\r\n    }\r\n    ObjRelease(pArr)\r\n    ObjRelease(pView)\r\n  } catch as err {\r\n    E1_WinNotice("창월담 실패: " err.Message)\r\n  }\r\n}`);
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${needAppGridFn?'global E1_GridGui := 0\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
