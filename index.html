@@ -4859,6 +4859,13 @@ W_CleanTitle(title) {
     {id:'pinTop',label:'창고정',desc:'현재 활성 창의 항상 위(AlwaysOnTop)를 토글합니다.'},
     {id:'desktopHop',label:'창월담',desc:'현재 활성 창만 다음 가상 데스크톱으로 보냅니다 (화면 유지 · 끝→1).'}
   ];
+  const WIN_LAYOUT_DEFS19=[
+    {id:'left',group:'snap',label:'좌측 배치',desc:'왼쪽 1/2 배치 · 반복 입력 시 2/3 → 1/3 → 1/2 순환'},
+    {id:'right',group:'snap',label:'우측 배치',desc:'오른쪽 1/2 배치 · 반복 입력 시 2/3 → 1/3 → 1/2 순환'},
+    {id:'widen',group:'resize',label:'가로폭 확대',desc:'현재 창의 가로폭을 단계별로 넓힙니다.'},
+    {id:'shrink',group:'resize',label:'가로폭 축소',desc:'현재 창의 가로폭을 단계별로 좁힙니다.'},
+    {id:'fill',group:'fill',label:'화면 채우기',desc:'현재 모니터 작업 영역(작업표시줄 제외)을 꽉 채웁니다.'}
+  ];
   function syncWinSlots14(){
     if(!Array.isArray(state.windowSlotGroups))return;
     state.windowSlots=state.windowSlotGroups.flatMap(g=>Array.isArray(g.slots)?g.slots:[]);
@@ -4870,6 +4877,14 @@ W_CleanTitle(title) {
     if(!state.runtimeSettings.winHotkeys||typeof state.runtimeSettings.winHotkeys!=='object')state.runtimeSettings.winHotkeys={};
     for(const d of WIN_HOTKEY_DEFS14){
       if(!state.runtimeSettings.winHotkeys[d.id]||typeof state.runtimeSettings.winHotkeys[d.id]!=='object')state.runtimeSettings.winHotkeys[d.id]=EMPTY14();
+    }
+    if(!state.runtimeSettings.winLayout||typeof state.runtimeSettings.winLayout!=='object')state.runtimeSettings.winLayout={enabled:true,stepPct:10,hotkeys:{}};
+    if(typeof state.runtimeSettings.winLayout.enabled!=='boolean')state.runtimeSettings.winLayout.enabled=true;
+    if(!Number.isFinite(Number(state.runtimeSettings.winLayout.stepPct)))state.runtimeSettings.winLayout.stepPct=10;
+    state.runtimeSettings.winLayout.stepPct=Math.max(5,Math.min(30,Math.round(Number(state.runtimeSettings.winLayout.stepPct)||10)));
+    if(!state.runtimeSettings.winLayout.hotkeys||typeof state.runtimeSettings.winLayout.hotkeys!=='object')state.runtimeSettings.winLayout.hotkeys={};
+    for(const d of WIN_LAYOUT_DEFS19){
+      if(!state.runtimeSettings.winLayout.hotkeys[d.id]||typeof state.runtimeSettings.winLayout.hotkeys[d.id]!=='object')state.runtimeSettings.winLayout.hotkeys[d.id]=EMPTY14();
     }
     if(!Array.isArray(state.windowSlotGroups)||!state.windowSlotGroups.length){
       const legacy=Array.isArray(state.windowSlots)&&state.windowSlots.length?clone(state.windowSlots):[{id:uid('wslot'),name:'창 슬롯 1',memo:'',enabled:true,remember:EMPTY14(),recall:EMPTY14()}];
@@ -4928,6 +4943,12 @@ W_CleanTitle(title) {
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)add(r.id,'키매핑',`${g.name} / ${r.name||formatHotkey(r.input)}`,r.input);
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){add(ws.id+':remember','창버튼',`${ws.name||'창 슬롯'} · 창기억`,ws.remember);add(ws.id+':recall','창버튼',`${ws.name||'창 슬롯'} · 창호출`,ws.recall)}
+    if(state.runtimeSettings?.winLayout?.enabled!==false){
+      for(const d of WIN_LAYOUT_DEFS19){
+        const hk=state.runtimeSettings?.winLayout?.hotkeys?.[d.id];
+        add(`__wlay_${d.id}__`,'창버튼 · 창배치',d.label,hk);
+      }
+    }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false)add(j.id,'파일작업',`${fg.name} / ${j.name||'파일작업'}`,j.shortcut);
     return out;
   }
@@ -5053,7 +5074,7 @@ W_CleanTitle(title) {
 
   /* ---------- WINDOW BUTTONS (창버튼: 그룹 + 창기억 → 창호출 슬롯) ---------- */
   const WIN_UTIL_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg>';
-  const wuState={groupId:loadLastGroups18().window||'',slotId:'',query:''};
+  const wuState={subtab:'slots',groupId:loadLastGroups18().window||'',slotId:'',query:''};
   function wuGroup(){ensure14();return state.windowSlotGroups.find(g=>g.id===wuState.groupId)||state.windowSlotGroups[0]}
   function wuNorm(){
     ensure14();
@@ -5065,11 +5086,115 @@ W_CleanTitle(title) {
   function wuSlot(){wuNorm();const g=wuGroup();return g?.slots?.find(s=>s.id===wuState.slotId)||g?.slots?.[0]||null}
   function wuFresh(n=1){return{id:uid('wslot'),name:`창 슬롯 ${n}`,memo:'',enabled:true,remember:EMPTY14(),recall:EMPTY14()}}
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
+  const WIN_LAYOUT_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>';
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div class="clip13-group-row"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span>Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p>창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기억·호출</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창배치</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span id="wu14FootLabel">Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p id="wu14Desc">창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+  }
+  function renderWinLayout19(){
+    ensure14();
+    const lay=state.runtimeSettings.winLayout;
+    const isOn=lay.enabled!==false;
+    const activeCount=WIN_LAYOUT_DEFS19.filter(d=>Boolean(lay.hotkeys[d.id]?.key||modifierOnlyInfo156(lay.hotkeys[d.id]))).length;
+    $('#wu14Count').textContent=`${activeCount}/5`;
+    const gt=$('#wu14GroupToggle');
+    if(gt){gt.textContent=isOn?'ON':'OFF';gt.classList.toggle('off',!isOn);gt.setAttribute('aria-pressed',isOn?'true':'false')}
+    $('#wu14GroupRow').style.display='none';
+    $('#wu14SearchWrap').style.display='none';
+    $('#wu14RuleHead').style.display='none';
+    $('#wu14FootLabel').textContent='Window Layout';
+    $('#wu14Kicker').textContent='WINDOW LAYOUT';
+    $('#wu14Title').textContent='창배치';
+    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기에 단축키를 지정합니다.';
+    $('#wu14Batch').style.display='none';
+    $('#wu14Dup').style.display='none';
+    $('#wu14Del').style.display='none';
+    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent='창배치';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent='창배치';$('#statusNodes').textContent=`단축키 ${activeCount}/5`}
+    $('#wu14List').innerHTML=WIN_LAYOUT_DEFS19.map(d=>{
+      const hk=lay.hotkeys[d.id]||EMPTY14();
+      const set=Boolean(hk.key||modifierOnlyInfo156(hk));
+      const txt=set?formatHotkey(hk):'미지정';
+      return `<button type="button" class="clip13-item ${set?'active':''} ${!isOn?'off':''}" data-wlay-jump="${d.id}"><span class="clip13-item-icon">${WIN_LAYOUT_ICON}</span><span class="clip13-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="clip13-badge">${set?'SET':'-'}</span></button>`;
+    }).join('');
+    const renderKeyField=d=>{
+      const hk=lay.hotkeys[d.id]||EMPTY14();
+      const has=Boolean(hk.key||modifierOnlyInfo156(hk));
+      const txt=has?formatHotkey(hk):'미지정';
+      const cf=isOn?wuConflict(hk,`__wlay_${d.id}__`):'';
+      return `<div class="clip13-field" id="wlayCard_${d.id}">
+        <label>${esc(d.label)}</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="clip13-hotkey" style="flex:1" data-wlay-pick="${d.id}">${ICONS.keyboard}<span>${esc(txt)}</span><small>설정</small></button>
+          <button type="button" class="btn" data-wlay-clear="${d.id}" ${has?'':'disabled'} title="단축키 해제">해제</button>
+        </div>
+        ${cf?`<div class="clip13-note" style="margin-top:6px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(cf)}</div>`:''}
+      </div>`;
+    };
+    const snapDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='snap');
+    const resizeDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='resize');
+    const fillDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='fill');
+    const ed=$('#wu14Editor');
+    ed.innerHTML=`<div class="clip13-editor">
+      ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 창배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
+      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong>창배치 도구</strong><small>설정된 단축키 ${activeCount} / ${WIN_LAYOUT_DEFS19.length}개 · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>활성</label></section>
+      <section class="clip13-card">
+        <div class="clip13-card-title">기능 1 · 좌 / 우 배치 (1/2 → 2/3 → 1/3 순환)</div>
+        <div class="clip13-grid">${snapDefs.map(renderKeyField).join('')}</div>
+        <div class="clip13-note" style="margin-top:10px">같은 방향 단축키를 반복해서 누르면 <b>1/2 → 2/3 → 1/3 → 1/2</b> 비율로 순환합니다. 다른 창이나 반대 방향을 누르면 다시 1/2부터 시작합니다.</div>
+      </section>
+      <section class="clip13-card">
+        <div class="clip13-card-title">기능 2 · 가로폭 확대 / 축소</div>
+        <div class="clip13-grid">${resizeDefs.map(renderKeyField).join('')}</div>
+        <div class="clip13-field" style="margin-top:10px;max-width:260px">
+          <label>1회 확대·축소 폭 (화면 가로 비율)</label>
+          <select id="wu19LayStep">
+            <option value="5" ${lay.stepPct===5?'selected':''}>5% (미세 조절)</option>
+            <option value="10" ${lay.stepPct===10?'selected':''}>10% (기본 추천)</option>
+            <option value="15" ${lay.stepPct===15?'selected':''}>15% (빠른 조절)</option>
+            <option value="20" ${lay.stepPct===20?'selected':''}>20% (큰 단계)</option>
+          </select>
+        </div>
+        <div class="clip13-note" style="margin-top:10px">왼쪽/오른쪽 끝에 붙은 창은 해당 가장자리를 고정한 채 가로폭을 늘리거나 줄이고, 가운데 떠 있는 창은 중심 기준으로 확대·축소됩니다.</div>
+      </section>
+      <section class="clip13-card">
+        <div class="clip13-card-title">기능 3 · 화면 채우기</div>
+        <div class="clip13-grid">${fillDefs.map(renderKeyField).join('')}</div>
+        <div class="clip13-note" style="margin-top:10px">현재 창이 있는 모니터의 작업 영역(작업표시줄 제외)을 빈틈없이 꽉 채웁니다.</div>
+      </section>
+      <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
+    </div>`;
+    $('#wu19LayEnabled').onchange=()=>{commit(()=>{state.runtimeSettings.winLayout.enabled=$('#wu19LayEnabled').checked},{render:false});markSaving();renderWinUtil14()};
+    $('#wu19LayStep').onchange=()=>{commit(()=>{state.runtimeSettings.winLayout.stepPct=Number($('#wu19LayStep').value)||10},{render:false});markSaving()};
+    ed.querySelectorAll('[data-wlay-pick]').forEach(btn=>{
+      const id=btn.dataset.wlayPick,def=WIN_LAYOUT_DEFS19.find(x=>x.id===id);
+      btn.onclick=()=>openHotkeyEditor({title:`창배치 · ${def?.label||id}`,value:lay.hotkeys[id]||EMPTY14(),exceptAutoId:`__wlay_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+    });
+    ed.querySelectorAll('[data-wlay-clear]').forEach(btn=>{
+      const id=btn.dataset.wlayClear;
+      btn.onclick=()=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=EMPTY14()},{render:false});markSaving();renderWinUtil14()};
+    });
   }
   function renderWinUtil14(){
     if(!winUtilLayout)return;
+    const isLay=wuState.subtab==='layout';
+    const tabSlots=$('#wu19TabSlots'),tabLayout=$('#wu19TabLayout');
+    if(tabSlots&&tabLayout){
+      tabSlots.style.background=isLay?'transparent':'#fff';
+      tabSlots.style.color=isLay?'#667085':'#1d2939';
+      tabSlots.style.boxShadow=isLay?'none':'0 1px 2px rgba(16,24,40,.08)';
+      tabLayout.style.background=isLay?'#fff':'transparent';
+      tabLayout.style.color=isLay?'#1d2939':'#667085';
+      tabLayout.style.boxShadow=isLay?'0 1px 2px rgba(16,24,40,.08)':'none';
+    }
+    if(isLay){renderWinLayout19();return}
+    $('#wu14GroupRow').style.display='';
+    $('#wu14SearchWrap').style.display='';
+    $('#wu14RuleHead').style.display='';
+    $('#wu14FootLabel').textContent='Remember → Recall';
+    $('#wu14Kicker').textContent='WINDOW BUTTONS';
+    $('#wu14Desc').textContent='창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.';
+    $('#wu14Batch').style.display='';
+    $('#wu14Dup').style.display='';
+    $('#wu14Del').style.display='';
     wuNorm();
     const g=wuGroup(),s=wuSlot(),q=wuState.query.trim().toLowerCase();
     const total=state.windowSlotGroups.reduce((n,x)=>n+(x.slots?.length||0),0);
@@ -5224,15 +5349,35 @@ W_CleanTitle(title) {
   ['automationNavBtn','clipboardNavBtn','replaceNavBtn','keymapNavBtn','filesNavBtn','guideNavBtn','collectionNavBtn','railHome','topBrand'].forEach(id=>$('#'+id)?.addEventListener('click',hideWinUtil14,true));
   if(winUtilLayout){
     const ui13=()=>window.easy1HK13UI||{};
+    $('#wu19TabSlots').onclick=()=>{if(wuState.subtab!=='slots'){wuState.subtab='slots';renderWinUtil14()}};
+    $('#wu19TabLayout').onclick=()=>{if(wuState.subtab!=='layout'){wuState.subtab='layout';renderWinUtil14()}};
     $('#wu14Group').onchange=e=>{wuState.groupId=e.target.value;wuState.slotId='';renderWinUtil14()};
-    $('#wu14GroupToggle').onclick=()=>{const g=wuGroup();if(!g)return;const next=g.enabled===false;commit(()=>{g.enabled=next},{render:false});markSaving();renderWinUtil14();toast(next?`「${g.name}」 그룹을 사용합니다.`:`「${g.name}」 그룹을 비활성화했습니다.`,next?'good':'')};
+    $('#wu14GroupToggle').onclick=()=>{
+      if(wuState.subtab==='layout'){
+        const next=state.runtimeSettings.winLayout.enabled===false;
+        commit(()=>{state.runtimeSettings.winLayout.enabled=next},{render:false});
+        markSaving();renderWinUtil14();
+        toast(next?'창배치 기능을 사용합니다.':'창배치 기능을 비활성화했습니다.',next?'good':'');
+        return;
+      }
+      const g=wuGroup();if(!g)return;const next=g.enabled===false;commit(()=>{g.enabled=next},{render:false});markSaving();renderWinUtil14();toast(next?`「${g.name}」 그룹을 사용합니다.`:`「${g.name}」 그룹을 비활성화했습니다.`,next?'good':'')
+    };
     $('#wu14GroupAdd').onclick=()=>ui13().openName13?.({title:'새 창버튼 그룹',value:'새 그룹',onApply:name=>{commit(()=>{const g={id:uid('wgrp'),name,enabled:true,slots:[]};state.windowSlotGroups.push(g);wuState.groupId=g.id;wuState.slotId='';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14GroupMore').onclick=()=>{const g=wuGroup();ui13().openGroupManager13?.({title:'창버튼 그룹 관리',group:g,countLabel:`슬롯 ${g.slots.length}개`,canDelete:state.windowSlotGroups.length>1,onRename:name=>{commit(()=>{g.name=name},{render:false});markSaving();renderWinUtil14()},onDelete:()=>{if(confirm(`「${g.name}」 그룹을 삭제할까요? 슬롯도 함께 삭제됩니다.`)){commit(()=>{state.windowSlotGroups=state.windowSlotGroups.filter(x=>x.id!==g.id);wuState.groupId=state.windowSlotGroups[0].id;wuState.slotId='';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}}})};
     $('#wu14Search').oninput=e=>{wuState.query=e.target.value;renderWinUtil14()};
     $('#wu14Add').onclick=()=>{const g=wuGroup(),s=wuFresh(g.slots.length+1);commit(()=>{g.slots.push(s);syncWinSlots14()},{render:false});wuState.slotId=s.id;markSaving();renderWinUtil14()};
     $('#wu14Dup').onclick=()=>{const g=wuGroup(),s=wuSlot();if(!s)return;const liveName=$('#wu14Name')?$('#wu14Name').value.trim():s.name;const cp={...clone(s),id:uid('wslot'),name:(liveName||s.name)+' 복사본',memo:$('#wu14Memo')?$('#wu14Memo').value:(s.memo||''),enabled:$('#wu14Enabled')?$('#wu14Enabled').checked:s.enabled!==false};commit(()=>{g.slots.splice(g.slots.indexOf(s)+1,0,cp);syncWinSlots14()},{render:false});wuState.slotId=cp.id;markSaving();renderWinUtil14();toast('창 슬롯을 복제했습니다.','good')};
     $('#wu14Del').onclick=()=>{const g=wuGroup(),s=wuSlot();if(s&&confirm(`「${s.name}」 창 슬롯을 삭제할까요?`)){commit(()=>{g.slots=g.slots.filter(x=>x.id!==s.id);syncWinSlots14()},{render:false});wuState.slotId='';markSaving();renderWinUtil14()}};
-    $('#wu14List').onclick=e=>{const x=e.target.closest('[data-wu14]');if(x){wuState.slotId=x.dataset.wu14;renderWinUtil14();winUtilLayout.classList.remove('list-open')}};
+    $('#wu14List').onclick=e=>{
+      const lj=e.target.closest('[data-wlay-jump]');
+      if(lj){
+        const btn=$(`[data-wlay-pick="${lj.dataset.wlayJump}"]`);
+        if(btn){btn.scrollIntoView({behavior:'smooth',block:'center'});btn.click()}
+        winUtilLayout.classList.remove('list-open');
+        return;
+      }
+      const x=e.target.closest('[data-wu14]');if(x){wuState.slotId=x.dataset.wu14;renderWinUtil14();winUtilLayout.classList.remove('list-open')}
+    };
     $('#wu14Mobile').onclick=()=>winUtilLayout.classList.toggle('list-open');
     $('#wu14Batch').onclick=()=>openBatchSlotModal14('window');
   }
@@ -5760,7 +5905,7 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needAppCycleFn=false,needAppCycleHudFn=false,needPinFn=false,needHopFn=false;
+    let needSlotFns=false,needAppCycleFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needPinFn=false,needHopFn=false;
     for(const d of [{id:'pinTop',fn:'E1_WinPinTop'},{id:'desktopHop',fn:'E1_DesktopHop'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
@@ -5770,6 +5915,26 @@ W_CleanTitle(title) {
       bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.fn}()\r\n${cond?'#HotIf\r\n':''}`);
       if(d.id==='pinTop')needPinFn=true;
       if(d.id==='desktopHop')needHopFn=true;
+    }
+    if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
+      const lay=state.runtimeSettings.winLayout;
+      const stepPct=Math.max(5,Math.min(30,Math.round(Number(lay?.stepPct)||10)));
+      const layCalls={
+        left:'E1_WinLayoutSnap("left")',
+        right:'E1_WinLayoutSnap("right")',
+        widen:`E1_WinLayoutResizeW(1, ${stepPct})`,
+        shrink:`E1_WinLayoutResizeW(-1, ${stepPct})`,
+        fill:'E1_WinLayoutFill()'
+      };
+      for(const d of WIN_LAYOUT_DEFS19){
+        const hk=lay?.hotkeys?.[d.id];
+        if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
+        const lbl=api.hotkeyLabel(hk);
+        if(!lbl)continue;
+        const cond=api.hotIfExpr?.(hk)||'';
+        bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${layCalls[d.id]}\r\n${cond?'#HotIf\r\n':''}`);
+        needWinLayoutFn=true;
+      }
     }
     if(scope==='all'){
       for(const g of state.windowSlotGroups||[]){
@@ -5824,13 +5989,22 @@ W_CleanTitle(title) {
       fns.push(`E1_WinCycleHudPick(hwnd, *) {\r\n  E1_WinCycleHudClose()\r\n  if hwnd && WinExist("ahk_id " hwnd) {\r\n    try E1_FocusHwnd(hwnd)\r\n    catch {\r\n      try {\r\n        if (WinGetMinMax("ahk_id " hwnd) = -1)\r\n          WinRestore("ahk_id " hwnd)\r\n        WinActivate("ahk_id " hwnd)\r\n      }\r\n    }\r\n  }\r\n}`);
       fns.push(`E1_WinCycleHudShow(target, activeHwnd, appLabel := "", viewMode := "grid") {\r\n  global E1_CycleHudGui, E1_CycleHudBtns, E1_CycleHudItems, E1_CycleHudTarget, E1_CycleHudLayout, E1_CycleHudHdrHwnd, E1_CycleHudX, E1_CycleHudY\r\n  isList := (viewMode = "list")\r\n  maxLen := isList ? 44 : 28\r\n  items := []\r\n  for h in WinGetList(target) {\r\n    t := ""\r\n    try t := Trim(WinGetTitle("ahk_id " h))\r\n    if (t = "")\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    st := 0, ex := 0\r\n    try st := WinGetStyle("ahk_id " h)\r\n    try ex := WinGetExStyle("ahk_id " h)\r\n    if (mm != -1 && !(st & 0x10000000))\r\n      continue\r\n    if ((ex & 0x80) && !(ex & 0x40000))\r\n      continue\r\n    shortT := StrLen(t) > maxLen ? SubStr(t, 1, maxLen) "…" : t\r\n    items.Push({hwnd: h, title: t, short: shortT, min: (mm = -1)})\r\n  }\r\n  if !items.Length {\r\n    E1_WinCycleHudClose()\r\n    return\r\n  }\r\n  Loop items.Length {\r\n    i := A_Index\r\n    if (i = 1)\r\n      continue\r\n    cur := items[i], j := i - 1\r\n    while (j >= 1 && items[j].hwnd > cur.hwnd) {\r\n      items[j + 1] := items[j]\r\n      j--\r\n    }\r\n    items[j + 1] := cur\r\n  }\r\n  padPrefix := isList ? " " : ""\r\n  same := (E1_CycleHudGui && E1_CycleHudTarget = target && E1_CycleHudLayout = viewMode && E1_CycleHudItems.Length = items.Length)\r\n  if same {\r\n    for i, it in items {\r\n      if (E1_CycleHudItems[i].hwnd != it.hwnd) {\r\n        same := false\r\n        break\r\n      }\r\n    }\r\n  }\r\n  if same {\r\n    E1_CycleHudItems := items\r\n    for i, btn in E1_CycleHudBtns {\r\n      it := items[i]\r\n      mark := (it.hwnd = activeHwnd) ? "▶ " : (it.min ? "▼ " : "")\r\n      btn.Text := padPrefix mark it.short\r\n      try btn.Opt(it.hwnd = activeHwnd ? "+Default" : "-Default")\r\n    }\r\n    SetTimer(E1_WinCycleHudClose, -850)\r\n    return\r\n  }\r\n  E1_WinCycleHudClose()\r\n  cols := isList ? 1 : (items.Length <= 2 ? items.Length : (items.Length <= 6 ? 3 : 4))\r\n  tileW := isList ? 340 : 180, tileH := isList ? 28 : 48, gap := isList ? 3 : 5, pad := 4\r\n  g := Gui("+AlwaysOnTop -Caption +ToolWindow", "E1_WinCycleHud")\r\n  g.BackColor := "010203"\r\n  g.MarginX := pad, g.MarginY := pad\r\n  g.SetFont("s9 Bold cF8FAFC", "Segoe UI")\r\n  hdrW := cols * tileW + (cols - 1) * gap\r\n  hdrTitle := " ⠿ " (appLabel != "" ? appLabel : target) " (" items.Length ") · 드래그 이동"\r\n  hdr := g.Add("Text", "x" pad " y" pad " w" hdrW " h22 +0x200 Background334155", hdrTitle)\r\n  g.SetFont("s10 Norm c0F172A", "Segoe UI")\r\n  btns := []\r\n  btnStyle := isList ? " Left" : " +Wrap"\r\n  for i, it in items {\r\n    col := Mod(i - 1, cols)\r\n    row := (i - 1) // cols\r\n    x := pad + col * (tileW + gap)\r\n    y := pad + 26 + row * (tileH + gap)\r\n    mark := (it.hwnd = activeHwnd) ? "▶ " : (it.min ? "▼ " : "")\r\n    btn := g.Add("Button", "x" x " y" y " w" tileW " h" tileH btnStyle (it.hwnd = activeHwnd ? " +Default" : ""), padPrefix mark it.short)\r\n    btn.OnEvent("Click", E1_WinCycleHudPick.Bind(it.hwnd))\r\n    btns.Push(btn)\r\n  }\r\n  g.OnEvent("Close", E1_WinCycleHudClose)\r\n  E1_CycleHudGui := g, E1_CycleHudBtns := btns, E1_CycleHudItems := items, E1_CycleHudTarget := target, E1_CycleHudLayout := viewMode, E1_CycleHudHdrHwnd := hdr.Hwnd\r\n  OnMessage(0x0201, E1_WinCycleHudDrag)\r\n  try WinSetTransColor("010203 200", g.Hwnd)\r\n  posOpt := (E1_CycleHudX != "" && E1_CycleHudY != "") ? ("x" E1_CycleHudX " y" E1_CycleHudY) : "Center"\r\n  g.Show("NA AutoSize " posOpt)\r\n  SetTimer(E1_WinCycleHudClose, -850)\r\n}`);
     }
+    if(needWinLayoutFn){
+      fns.push(`E1_WinLayoutActive() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return 0\r\n  cls := ""\r\n  try cls := WinGetClass("ahk_id " hwnd)\r\n  if (cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd")\r\n    return 0\r\n  return hwnd\r\n}`);
+      fns.push(`E1_WinWorkArea(hwnd) {\r\n  hMon := DllCall("MonitorFromWindow", "Ptr", hwnd, "UInt", 2, "Ptr")\r\n  mi := Buffer(40, 0)\r\n  NumPut("UInt", 40, mi, 0)\r\n  if (hMon && DllCall("GetMonitorInfoW", "Ptr", hMon, "Ptr", mi)) {\r\n    wl := NumGet(mi, 20, "Int"), wt := NumGet(mi, 24, "Int")\r\n    wr := NumGet(mi, 28, "Int"), wb := NumGet(mi, 32, "Int")\r\n    return {l: wl, t: wt, r: wr, b: wb, w: wr - wl, h: wb - wt}\r\n  }\r\n  MonitorGetWorkArea(, &wl, &wt, &wr, &wb)\r\n  return {l: wl, t: wt, r: wr, b: wb, w: wr - wl, h: wb - wt}\r\n}`);
+      fns.push(`E1_WinFrameRect(hwnd) {\r\n  WinGetPos(&wx, &wy, &ww, &wh, "ahk_id " hwnd)\r\n  rc := Buffer(16, 0)\r\n  if (DllCall("dwmapi\\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 9, "Ptr", rc, "UInt", 16) = 0) {\r\n    fl := NumGet(rc, 0, "Int"), ft := NumGet(rc, 4, "Int")\r\n    fr := NumGet(rc, 8, "Int"), fb := NumGet(rc, 12, "Int")\r\n    dL := Max(0, fl - wx), dT := Max(0, ft - wy)\r\n    dR := Max(0, (wx + ww) - fr), dB := Max(0, (wy + wh) - fb)\r\n    return {l: fl, t: ft, r: fr, b: fb, w: fr - fl, h: fb - ft, dL: dL, dT: dT, dR: dR, dB: dB}\r\n  }\r\n  return {l: wx, t: wy, r: wx + ww, b: wy + wh, w: ww, h: wh, dL: 0, dT: 0, dR: 0, dB: 0}\r\n}`);
+      fns.push(`E1_WinMoveExact(hwnd, x, y, w, h) {\r\n  try {\r\n    if (WinGetMinMax("ahk_id " hwnd) != 0)\r\n      WinRestore("ahk_id " hwnd)\r\n  }\r\n  fr := E1_WinFrameRect(hwnd)\r\n  try WinMove(Round(x - fr.dL), Round(y - fr.dT), Round(w + fr.dL + fr.dR), Round(h + fr.dT + fr.dB), "ahk_id " hwnd)\r\n}`);
+      fns.push(`E1_WinLayoutSnap(side) {\r\n  global E1_LayLastHwnd, E1_LayLastSide, E1_LayStep\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  if (hwnd = E1_LayLastHwnd && side = E1_LayLastSide)\r\n    E1_LayStep := Mod(E1_LayStep, 3) + 1\r\n  else\r\n    E1_LayStep := 1\r\n  E1_LayLastHwnd := hwnd, E1_LayLastSide := side\r\n  wa := E1_WinWorkArea(hwnd)\r\n  ratios := [0.5, 2/3, 1/3]\r\n  w := Round(wa.w * ratios[E1_LayStep])\r\n  x := (side = "left") ? wa.l : (wa.r - w)\r\n  E1_WinMoveExact(hwnd, x, wa.t, w, wa.h)\r\n}`);
+      fns.push(`E1_WinLayoutResizeW(dir, stepPct := 10) {\r\n  global E1_LayLastSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  E1_LayLastSide := ""\r\n  try {\r\n    if (WinGetMinMax("ahk_id " hwnd) != 0)\r\n      WinRestore("ahk_id " hwnd)\r\n  }\r\n  wa := E1_WinWorkArea(hwnd)\r\n  fr := E1_WinFrameRect(hwnd)\r\n  delta := Max(40, Round(wa.w * (stepPct / 100.0))) * dir\r\n  newW := Max(240, Min(wa.w, fr.w + delta))\r\n  if (Abs(fr.l - wa.l) <= 16)\r\n    newX := wa.l\r\n  else if (Abs(fr.r - wa.r) <= 16)\r\n    newX := wa.r - newW\r\n  else\r\n    newX := Max(wa.l, Min(wa.r - newW, fr.l - Round((newW - fr.w) / 2)))\r\n  E1_WinMoveExact(hwnd, newX, fr.t, newW, fr.h)\r\n}`);
+      fns.push(`E1_WinLayoutFill() {\r\n  global E1_LayLastSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  E1_LayLastSide := ""\r\n  wa := E1_WinWorkArea(hwnd)\r\n  E1_WinMoveExact(hwnd, wa.l, wa.t, wa.w, wa.h)\r\n}`);
+    }
     if(needPinFn){
       fns.push(`E1_WinPinTop() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return\r\n  WinSetAlwaysOnTop(-1, "ahk_id " hwnd)\r\n  isTop := (WinGetExStyle("ahk_id " hwnd) & 0x8) != 0\r\n  E1_WinNotice(isTop ? "창 고정 ON (항상 위)" : "창 고정 OFF")\r\n}`);
     }
     if(needHopFn){
       fns.push(`E1_DesktopHop() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return\r\n  cls := ""\r\n  try cls := WinGetClass("ahk_id " hwnd)\r\n  if (cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd")\r\n    return\r\n  try {\r\n    sp := ComObject("{C2F03A33-21F5-47FA-B4BB-156362A2F239}", "{6D5140C1-7436-11CE-8034-00AA006009FA}")\r\n    avc := ComObjQuery(sp.Ptr, "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}", "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}")\r\n    build := 0\r\n    try build := Integer(RegRead("HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuildNumber"))\r\n    specs := [\r\n      ["{53F5CA0B-158F-4124-900C-057158060B27}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{A3175F2D-239C-4BD2-8AA0-EEBA8B0B138E}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{B2F925B9-5A0F-4D2E-9F4D-2B1507593C10}", "{536D3495-B208-4CC9-AE26-DE8111275BF8}", true, build >= 22483 ? 8 : 7],\r\n      ["{094AFE11-44F2-4BA0-976F-29A97E263EE0}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", true, 7],\r\n      ["{F31574D6-B682-4CDC-BD56-1827860ABEC6}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", false, 7]\r\n    ]\r\n    vdm := 0, vdIid := "", useHmon := false, idxDesk := 7\r\n    for spec in specs {\r\n      try {\r\n        vdm := ComObjQuery(sp.Ptr, "{C5E0CDCA-7B6E-41B2-9FC4-D93975CC467B}", spec[1])\r\n        if vdm {\r\n          vdIid := spec[2], useHmon := spec[3], idxDesk := spec[4]\r\n          break\r\n        }\r\n      }\r\n    }\r\n    if !vdm {\r\n      E1_WinNotice("창월담 실패: 현재 Windows 가상 데스크톱 인터페이스를 찾지 못했습니다.")\r\n      return\r\n    }\r\n    pView := 0\r\n    try ComCall(6, avc, "Ptr", hwnd, "Ptr*", &pView)\r\n    if !pView {\r\n      root := DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr")\r\n      if root\r\n        try ComCall(6, avc, "Ptr", root, "Ptr*", &pView)\r\n    }\r\n    if !pView {\r\n      E1_WinNotice("창월담 실패: 이동할 수 없는 창입니다.")\r\n      return\r\n    }\r\n    pCur := 0\r\n    if useHmon\r\n      ComCall(6, vdm, "Ptr", 0, "Ptr*", &pCur)\r\n    else\r\n      ComCall(6, vdm, "Ptr*", &pCur)\r\n    curGuid := Buffer(16, 0)\r\n    if pCur {\r\n      ComCall(4, pCur, "Ptr", curGuid.Ptr)\r\n      ObjRelease(pCur)\r\n    }\r\n    pArr := 0\r\n    if useHmon\r\n      ComCall(idxDesk, vdm, "Ptr", 0, "Ptr*", &pArr)\r\n    else\r\n      ComCall(idxDesk, vdm, "Ptr*", &pArr)\r\n    count := 0\r\n    ComCall(3, pArr, "UInt*", &count)\r\n    if (count <= 1) {\r\n      ObjRelease(pArr)\r\n      ObjRelease(pView)\r\n      E1_WinNotice("가상 데스크톱이 1개뿐입니다. (Win+Ctrl+D로 추가)")\r\n      return\r\n    }\r\n    iidBuf := Buffer(16, 0)\r\n    DllCall("ole32\\CLSIDFromString", "WStr", vdIid, "Ptr", iidBuf.Ptr)\r\n    curIdx := 0\r\n    tmpGuid := Buffer(16, 0)\r\n    Loop count {\r\n      pD := 0\r\n      ComCall(4, pArr, "UInt", A_Index - 1, "Ptr", iidBuf.Ptr, "Ptr*", &pD)\r\n      if pD {\r\n        ComCall(4, pD, "Ptr", tmpGuid.Ptr)\r\n        ObjRelease(pD)\r\n        if (DllCall("ntdll\\RtlCompareMemory", "Ptr", curGuid.Ptr, "Ptr", tmpGuid.Ptr, "UPtr", 16, "UPtr") = 16) {\r\n          curIdx := A_Index - 1\r\n          break\r\n        }\r\n      }\r\n    }\r\n    nextIdx := Mod(curIdx + 1, count)\r\n    pNext := 0\r\n    ComCall(4, pArr, "UInt", nextIdx, "Ptr", iidBuf.Ptr, "Ptr*", &pNext)\r\n    if pNext {\r\n      ComCall(4, vdm, "Ptr", pView, "Ptr", pNext)\r\n      ObjRelease(pNext)\r\n      E1_WinNotice("창월담 → 데스크톱 " (nextIdx + 1) "/" count)\r\n    }\r\n    ObjRelease(pArr)\r\n    ObjRelease(pView)\r\n  } catch as err {\r\n    E1_WinNotice("창월담 실패: " err.Message)\r\n  }\r\n}`);
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
