@@ -4865,7 +4865,7 @@ W_CleanTitle(title) {
     {id:'right',group:'snap',label:'우측 배치',desc:'오른쪽 1/2 배치 · 반복 입력 시 2/3 → 1/3 → 1/2 순환'},
     {id:'widen',group:'resize',label:'가로폭 확대',desc:'현재 창의 가로폭을 단계별로 넓힙니다.'},
     {id:'shrink',group:'resize',label:'가로폭 축소',desc:'현재 창의 가로폭을 단계별로 좁힙니다.'},
-    {id:'fill',group:'fill',label:'화면 채우기',desc:'현재 활성 창을 윈도우 화면 최대화로 전환합니다.'}
+    {id:'fill',group:'fill',label:'화면 채우기',desc:'현재 활성 창을 최대화합니다. 최대화 상태에서 다시 누르면 해제됩니다.'}
   ];
   function syncWinSlots14(){
     if(!Array.isArray(state.windowSlotGroups))return;
@@ -5164,7 +5164,7 @@ W_CleanTitle(title) {
       <section class="clip13-card">
         <div class="clip13-card-title">기능 3 · 화면 채우기</div>
         <div class="clip13-grid">${fillDefs.map(renderKeyField).join('')}</div>
-        <div class="clip13-note" style="margin-top:10px">현재 활성 창을 윈도우의 화면 최대화(WinMaximize)로 꽉 채웁니다.</div>
+        <div class="clip13-note" style="margin-top:10px">현재 활성 창을 윈도우 화면 최대화(WinMaximize)합니다. 이미 최대화된 상태에서 한 번 더 누르면 최대화가 해제(WinRestore)됩니다.</div>
       </section>
       <section class="clip13-card">
         <div class="clip13-card-title">창 유틸리티 · 창고정 / 창월담 / 창워프</div>
@@ -6018,7 +6018,7 @@ W_CleanTitle(title) {
     if(needWinLayoutFn){
       fns.push(`E1_WinLayoutSnap(side) {\r\n  global E1_LayLastHwnd, E1_LayLastSide, E1_LayStep, E1_LayAnchorHwnd, E1_LayAnchorSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  if (hwnd = E1_LayLastHwnd && side = E1_LayLastSide)\r\n    E1_LayStep := Mod(E1_LayStep, 3) + 1\r\n  else\r\n    E1_LayStep := 1\r\n  E1_LayLastHwnd := hwnd, E1_LayLastSide := side\r\n  E1_LayAnchorHwnd := hwnd, E1_LayAnchorSide := side\r\n  wa := E1_WinWorkArea(hwnd)\r\n  ratios := [0.5, 2/3, 1/3]\r\n  w := Round(wa.w * ratios[E1_LayStep])\r\n  x := (side = "left") ? wa.l : (wa.r - w)\r\n  E1_WinMoveExact(hwnd, x, wa.t, w, wa.h)\r\n}`);
       fns.push(`E1_WinLayoutResizeW(dir, stepPct := 10) {\r\n  global E1_LayLastSide, E1_LayAnchorHwnd, E1_LayAnchorSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  E1_LayLastSide := ""\r\n  try {\r\n    if (WinGetMinMax("ahk_id " hwnd) != 0)\r\n      WinRestore("ahk_id " hwnd)\r\n  }\r\n  wa := E1_WinWorkArea(hwnd)\r\n  fr := E1_WinFrameRect(hwnd)\r\n  delta := Max(40, Round(wa.w * (stepPct / 100.0))) * dir\r\n  newW := Max(240, Min(wa.w, fr.w + delta))\r\n  nearL := (Abs(fr.l - wa.l) <= 24)\r\n  nearR := (Abs(fr.r - wa.r) <= 24)\r\n  if (nearL && nearR) {\r\n    side := (hwnd = E1_LayAnchorHwnd && E1_LayAnchorSide != "") ? E1_LayAnchorSide : "left"\r\n  } else if (nearL) {\r\n    side := "left"\r\n  } else if (nearR) {\r\n    side := "right"\r\n  } else {\r\n    side := ((fr.l - wa.l) <= (wa.r - fr.r)) ? "left" : "right"\r\n  }\r\n  E1_LayAnchorHwnd := hwnd, E1_LayAnchorSide := side\r\n  if (side = "left") {\r\n    newX := nearL ? wa.l : Max(wa.l, Min(wa.r - newW, fr.l))\r\n  } else {\r\n    newX := nearR ? (wa.r - newW) : Max(wa.l, Min(wa.r - newW, fr.r - newW))\r\n  }\r\n  E1_WinMoveExact(hwnd, newX, fr.t, newW, fr.h)\r\n}`);
-      fns.push(`E1_WinLayoutFill() {\r\n  global E1_LayLastSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  E1_LayLastSide := ""\r\n  try WinMaximize("ahk_id " hwnd)\r\n}`);
+      fns.push(`E1_WinLayoutFill() {\r\n  global E1_LayLastSide\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  E1_LayLastSide := ""\r\n  try {\r\n    if (WinGetMinMax("ahk_id " hwnd) = 1)\r\n      WinRestore("ahk_id " hwnd)\r\n    else\r\n      WinMaximize("ahk_id " hwnd)\r\n  }\r\n}`);
     }
     if(needMonitorHopFn){
       fns.push(`E1_MonitorHop() {\r\n  hwnd := E1_WinLayoutActive()\r\n  if !hwnd\r\n    return\r\n  monCount := MonitorGetCount()\r\n  if (monCount <= 1) {\r\n    E1_WinNotice("모니터가 1개뿐입니다.")\r\n    return\r\n  }\r\n  wasMax := false\r\n  try wasMax := (WinGetMinMax("ahk_id " hwnd) = 1)\r\n  fr := E1_WinFrameRect(hwnd)\r\n  cx := fr.l + fr.w / 2, cy := fr.t + fr.h / 2\r\n  curMon := 1, bestDist := 1e18\r\n  Loop monCount {\r\n    MonitorGetWorkArea(A_Index, &ml, &mt, &mr, &mb)\r\n    if (cx >= ml && cx <= mr && cy >= mt && cy <= mb) {\r\n      curMon := A_Index\r\n      break\r\n    }\r\n    mx := (ml + mr) / 2, my := (mt + mb) / 2\r\n    dist := (cx - mx) ** 2 + (cy - my) ** 2\r\n    if (dist < bestDist) {\r\n      bestDist := dist, curMon := A_Index\r\n    }\r\n  }\r\n  nextMon := Mod(curMon, monCount) + 1\r\n  MonitorGetWorkArea(curMon, &cL, &cT, &cR, &cB)\r\n  MonitorGetWorkArea(nextMon, &nL, &nT, &nR, &nB)\r\n  cW := Max(1, cR - cL), cH := Max(1, cB - cT)\r\n  nW := Max(1, nR - nL), nH := Max(1, nB - nT)\r\n  if wasMax {\r\n    try WinRestore("ahk_id " hwnd)\r\n    E1_WinMoveExact(hwnd, nL + 40, nT + 40, Min(nW - 80, Max(320, Round(nW * 0.7))), Min(nH - 80, Max(240, Round(nH * 0.7))))\r\n    try WinMaximize("ahk_id " hwnd)\r\n  } else {\r\n    newW := Max(240, Min(nW, Round(fr.w * (nW / cW))))\r\n    newH := Max(160, Min(nH, Round(fr.h * (nH / cH))))\r\n    newX := Max(nL, Min(nR - newW, nL + Round((fr.l - cL) * (nW / cW))))\r\n    newY := Max(nT, Min(nB - newH, nT + Round((fr.t - cT) * (nH / cH))))\r\n    E1_WinMoveExact(hwnd, newX, newY, newW, newH)\r\n  }\r\n  E1_WinNotice("창월담 → 모니터 " nextMon "/" monCount)\r\n}`);
