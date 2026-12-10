@@ -1,0 +1,6412 @@
+{
+  "version": "1.3",
+  "groups": [
+    {
+      "id": "grp_mwsrfwa8_p5rrl",
+      "name": "파일/폴더 열기 (ent+.)",
+      "automations": [
+        {
+          "id": "auto_mwsrfwa8_3ttn9",
+          "name": "계약관리 3.0",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": "on"
+          },
+          "nodes": [
+            {
+              "id": "node_mwt7yph1_gacl3",
+              "type": "folderOpen",
+              "targetKind": "file",
+              "path": "\"C:\\Users\\user\\Desktop\\★ 2026 계약관리  3.0.xlsx\"",
+              "behavior": "reuse",
+              "delay": 100,
+              "name": "★ 2026 계약관리  3.0.xlsx"
+            }
+          ],
+          "enabled": true
+        },
+        {
+          "id": "auto_mwt8523i_vib6q",
+          "name": "다운로드 폴더",
+          "enabled": true,
+          "shortcut": {
+            "ctrl": "",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": "on"
+          },
+          "nodes": [
+            {
+              "id": "node_mwt8565v_dxuy2",
+              "type": "folderOpen",
+              "targetKind": "folder",
+              "path": "\"C:\\Users\\user\\Downloads\"",
+              "behavior": "reuse",
+              "delay": 100
+            }
+          ]
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "grp_mwycksxk_qj25q",
+      "name": "ㅁㄴㅇㅁㄴㅇㄴㅁㅇ",
+      "automations": [],
+      "enabled": true
+    }
+  ],
+  "actionSets": [],
+  "replaceGroups": [
+    {
+      "id": "rgrp_mwsrfwcb_y0uy3",
+      "name": "기본",
+      "rules": [
+        {
+          "id": "rule_mwy6be7o_nhdhw",
+          "name": "",
+          "trigger": ";21",
+          "replacement": "2198300311",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwy6sz4z_8765q",
+          "name": "",
+          "trigger": ";목",
+          "replacement": "목동사업과",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwt7e3eo_osmnc",
+          "name": "",
+          "trigger": ";령에",
+          "replacement": "지방계약법 시행령에 따름",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwy6sfqe_mlhgz",
+          "name": "",
+          "trigger": ";스마",
+          "replacement": "스포츠마케팅과",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwt7dmq1_gsitj",
+          "name": "",
+          "trigger": ";서",
+          "replacement": "서울특별시",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwvh5hns_2okvb",
+          "name": "",
+          "trigger": ";감",
+          "replacement": "감사합니다.",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwy6ss8l_l11ws",
+          "name": "",
+          "trigger": ";시",
+          "replacement": "시설개선과",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwvh6eff_kqcje",
+          "name": "",
+          "trigger": ";안",
+          "replacement": "안녕하세요.",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwvgzvr5_f9nxz",
+          "name": "",
+          "trigger": ";안체",
+          "replacement": "안녕하세요. 체육시설관리사업소의 이지원입니다.",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwy6smg1_r3u6o",
+          "name": "",
+          "trigger": ";운",
+          "replacement": "운영기획과",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwt7ekf3_p5fc7",
+          "name": "",
+          "trigger": ";임과",
+          "replacement": "붙임과 같이 계약하고자 함",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        },
+        {
+          "id": "rule_mwt01j6m_0k5ee",
+          "name": "",
+          "trigger": ";체",
+          "replacement": "체육시설관리사업소",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": true,
+          "enabled": true
+        }
+      ],
+      "customOrder": true,
+      "enabled": true
+    },
+    {
+      "id": "rgrp_mx42j8px_f76xn",
+      "name": "계약",
+      "enabled": true,
+      "rules": [
+        {
+          "id": "rule_mx42j9yr_adgnn",
+          "name": "",
+          "trigger": ";서보보",
+          "replacement": "서울보증보험주식회사",
+          "mode": "ko",
+          "caseSensitive": false,
+          "triggerOnSpace": true,
+          "keepSpace": false,
+          "enabled": true
+        }
+      ],
+      "customOrder": false
+    }
+  ],
+  "keymapGroups": [
+    {
+      "id": "kgrp_mwsrfwcc_9jhc3",
+      "name": "기본",
+      "enabled": true,
+      "rules": []
+    }
+  ],
+  "clipboardTools": {
+    "slots": [
+      {
+        "id": "cslot_mx3y4y2s_569aq",
+        "name": "(e0) 넘* _한글숫자",
+        "enabled": true,
+        "copy": {
+          "ctrl": "",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "NumpadMult",
+          "numLock": "on"
+        },
+        "rich": false,
+        "trim": true,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "numberKorean",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mx3y4zg2_jo2sx",
+        "name": "(e0) 넘/ _쉼표숫자",
+        "enabled": true,
+        "copy": {
+          "ctrl": "",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "NumpadDiv",
+          "numLock": "on"
+        },
+        "rich": false,
+        "trim": true,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "digitsComma",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mx3xj2sy_4oajd",
+        "name": "(e0. → e0) 넘1",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "Numpad1",
+          "numLock": "on"
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "Numpad1",
+          "numLock": "on"
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mx3xzb4c_juase",
+        "name": "(e0. → e0) 넘2",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "Numpad2",
+          "numLock": "on"
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "Numpad2",
+          "numLock": "on"
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mx3xzptg_dbuz1",
+        "name": "(e0. → e0) 넘3",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "Numpad3",
+          "numLock": "on"
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "Numpad3",
+          "numLock": "on"
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mwymxi0i_nenpy",
+        "name": "(쉬컨V) 민짜",
+        "enabled": true,
+        "copy": {
+          "ctrl": "",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": ""
+        },
+        "paste": {
+          "ctrl": "L",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "V",
+          "numLock": ""
+        },
+        "rich": false,
+        "trim": true,
+        "removeLineBreaks": true,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mwt70ame_ffi65",
+        "name": ", 숫자붙",
+        "enabled": true,
+        "copy": {
+          "ctrl": "",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": false,
+        "trim": true,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "digitsComma",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mwt6zjda_ivuqw",
+        "name": "K 한글붙",
+        "enabled": true,
+        "copy": {
+          "ctrl": "",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": false,
+        "trim": true,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "numberKorean",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_11d27",
+        "name": "1",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_qegpb",
+        "name": "2",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_ez0y1",
+        "name": "3",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_r1dxy",
+        "name": "4",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_aghon",
+        "name": "5",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_n8sd1",
+        "name": "6",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_43vy6",
+        "name": "7",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_wrfod",
+        "name": "8",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_f2f5m",
+        "name": "9",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_v9op9",
+        "name": "0",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_plrph",
+        "name": "-",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_4e83j",
+        "name": "=",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F24",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F24",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_7urq6",
+        "name": "Q",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_m4x5w",
+        "name": "W",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_6sjyk",
+        "name": "E",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_qf9rt",
+        "name": "R",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_snuc6",
+        "name": "T",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_h71lv",
+        "name": "Y",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_vi5c0",
+        "name": "U",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_zrdoa",
+        "name": "I",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_2v3e4",
+        "name": "O",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_p356q",
+        "name": "P",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_k5j1f",
+        "name": "[",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_u0oun",
+        "name": "]",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "R",
+          "shift": "L",
+          "win": "",
+          "key": "F24",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "",
+          "shift": "L",
+          "win": "",
+          "key": "F24",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_h1fdj",
+        "name": "A",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_z8jrq",
+        "name": "S",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_2eq43",
+        "name": "D",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_6t6pe",
+        "name": "F",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_sui88",
+        "name": "G",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_3nl5e",
+        "name": "H",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_tjhg0",
+        "name": "J",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_d1pcu",
+        "name": "K",
+        "enabled": false,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_gnys7",
+        "name": "L",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_2sy2f",
+        "name": ";",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_jl7wt",
+        "name": "'",
+        "enabled": true,
+        "copy": {
+          "ctrl": "B",
+          "alt": "R",
+          "shift": "",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "B",
+          "alt": "",
+          "shift": "",
+          "win": "",
+          "key": "F23",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_fh0pw",
+        "name": "Z",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F21",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_1uryt",
+        "name": "X",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F22",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_2wv95",
+        "name": "C",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F13",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_5q724",
+        "name": "V",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F14",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_n3xce",
+        "name": "B",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F15",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_bffmp",
+        "name": "N",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F16",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_z3dxp",
+        "name": "M",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F17",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_sqtyu",
+        "name": ",",
+        "enabled": false,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F18",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_qgmjz",
+        "name": ".",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F19",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      },
+      {
+        "id": "cslot_mxh5sppn_o8ty7",
+        "name": "/",
+        "enabled": true,
+        "copy": {
+          "ctrl": "R",
+          "alt": "B",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "paste": {
+          "ctrl": "R",
+          "alt": "L",
+          "shift": "",
+          "win": "",
+          "key": "F20",
+          "numLock": ""
+        },
+        "rich": true,
+        "trim": false,
+        "removeLineBreaks": false,
+        "transformSource": "slot",
+        "transform": {
+          "mode": "none",
+          "extra": "",
+          "replacement": ""
+        }
+      }
+    ],
+    "smart": []
+  },
+  "fileJobs": [
+    {
+      "id": "filejob_mwvgirp5_rojwe",
+      "name": "(.2) ezPDFEditor.exe",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "R",
+        "shift": "",
+        "win": "",
+        "key": "Numpad2",
+        "numLock": "on"
+      },
+      "operation": "openWith",
+      "target": "",
+      "programPath": "ezPDFEditor.exe",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true,
+      "targetKind": "folder",
+      "path": "",
+      "behavior": "reuse"
+    },
+    {
+      "id": "filejob_mwx2ngqd_dox2e",
+      "name": "(.3) whale.exe",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "R",
+        "shift": "",
+        "win": "",
+        "key": "Numpad3",
+        "numLock": "on"
+      },
+      "operation": "openWith",
+      "target": "",
+      "programPath": "whale.exe",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true,
+      "targetKind": "folder",
+      "path": "",
+      "behavior": "reuse"
+    },
+    {
+      "id": "filejob_mwvgni8q_rk75t",
+      "name": "(.1) Hpdf.exe",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "R",
+        "shift": "",
+        "win": "",
+        "key": "Numpad1",
+        "numLock": "on"
+      },
+      "operation": "openWith",
+      "target": "",
+      "programPath": "C:\\Program Files (x86)\\Hnc\\Office 2024\\HOffice130\\Bin\\Hpdf.exe",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true,
+      "targetKind": "folder",
+      "path": "",
+      "behavior": "reuse"
+    },
+    {
+      "id": "filejob_mwynth5k_kqjw5",
+      "name": "(sM) 대화받은파일",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F17",
+        "numLock": ""
+      },
+      "operation": "openPath",
+      "target": "",
+      "programPath": "",
+      "targetKind": "folder",
+      "path": "\"C:\\Users\\user\\Documents\\서울시메신저 받은 파일\\대화 받은 파일\"",
+      "behavior": "reuse",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true
+    },
+    {
+      "id": "filejob_mx4ddv7h_unt72",
+      "name": "(sW) 지원개인자료",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F22",
+        "numLock": ""
+      },
+      "operation": "openPath",
+      "target": "",
+      "programPath": "",
+      "targetKind": "folder",
+      "path": "\"C:\\Users\\user\\Desktop\\★2026 문서함\\W 지원개인자료\"",
+      "behavior": "reuse",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true
+    },
+    {
+      "id": "filejob_mwzqubit_kei86",
+      "name": "(s6) ★2026 문서함",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F16",
+        "numLock": ""
+      },
+      "operation": "openPath",
+      "target": "",
+      "programPath": "",
+      "targetKind": "folder",
+      "path": "C:\\Users\\user\\Desktop\\★2026 문서함",
+      "behavior": "reuse",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true
+    },
+    {
+      "id": "filejob_mwzrgcax_acaju",
+      "name": "(sC) ★C 계약",
+      "shortcut": {
+        "ctrl": "",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F13",
+        "numLock": ""
+      },
+      "operation": "openPath",
+      "target": "",
+      "programPath": "",
+      "targetKind": "folder",
+      "path": "\"C:\\Users\\user\\Desktop\\★2026 문서함\\★C 계약\"",
+      "behavior": "reuse",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true
+    },
+    {
+      "id": "filejob_mwzre2fn_01dwa",
+      "name": "(sD) Downloads",
+      "shortcut": {
+        "ctrl": "L",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F13",
+        "numLock": ""
+      },
+      "operation": "openPath",
+      "target": "",
+      "programPath": "",
+      "targetKind": "folder",
+      "path": "C:\\Users\\user\\Downloads",
+      "behavior": "reuse",
+      "renameMode": "none",
+      "prefix": "",
+      "suffix": "",
+      "find": "",
+      "replacement": "",
+      "collision": "number",
+      "createTarget": true,
+      "openTarget": false,
+      "enabled": true
+    }
+  ],
+  "actionCollections": [
+    {
+      "id": "acol_mwsrfwcg_mp2ti",
+      "name": "기본",
+      "collapsed": false
+    }
+  ],
+  "clipboardGroups": [
+    {
+      "id": "cgrp_mwt6vo3t_6vyhj",
+      "name": "NP(e0)",
+      "slots": [
+        {
+          "id": "cslot_mx3y4y2s_569aq",
+          "name": "(e0) 넘* _한글숫자",
+          "enabled": true,
+          "copy": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "NumpadMult",
+            "numLock": "on"
+          },
+          "rich": false,
+          "trim": true,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "numberKorean",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mx3y4zg2_jo2sx",
+          "name": "(e0) 넘/ _쉼표숫자",
+          "enabled": true,
+          "copy": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "NumpadDiv",
+            "numLock": "on"
+          },
+          "rich": false,
+          "trim": true,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "digitsComma",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mx3xj2sy_4oajd",
+          "name": "(e0. → e0) 넘1",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad1",
+            "numLock": "on"
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "Numpad1",
+            "numLock": "on"
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mx3xzb4c_juase",
+          "name": "(e0. → e0) 넘2",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad2",
+            "numLock": "on"
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "Numpad2",
+            "numLock": "on"
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mx3xzptg_dbuz1",
+          "name": "(e0. → e0) 넘3",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad3",
+            "numLock": "on"
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "Numpad3",
+            "numLock": "on"
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cgrp_mx3z8dta_i2dc9",
+      "name": "키보드",
+      "enabled": true,
+      "slots": [
+        {
+          "id": "cslot_mwymxi0i_nenpy",
+          "name": "(쉬컨V) 민짜",
+          "enabled": true,
+          "copy": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "paste": {
+            "ctrl": "L",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "V",
+            "numLock": ""
+          },
+          "rich": false,
+          "trim": true,
+          "removeLineBreaks": true,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mwt70ame_ffi65",
+          "name": ", 숫자붙",
+          "enabled": true,
+          "copy": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": false,
+          "trim": true,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "digitsComma",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mwt6zjda_ivuqw",
+          "name": "K 한글붙",
+          "enabled": true,
+          "copy": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": false,
+          "trim": true,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "numberKorean",
+            "extra": "",
+            "replacement": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "cgrp_mxh5rh13_wptrf",
+      "name": "fn2",
+      "enabled": true,
+      "slots": [
+        {
+          "id": "cslot_mxh5sppn_11d27",
+          "name": "1",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_qegpb",
+          "name": "2",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_ez0y1",
+          "name": "3",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_r1dxy",
+          "name": "4",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_aghon",
+          "name": "5",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_n8sd1",
+          "name": "6",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_43vy6",
+          "name": "7",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_wrfod",
+          "name": "8",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_f2f5m",
+          "name": "9",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_v9op9",
+          "name": "0",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_plrph",
+          "name": "-",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_4e83j",
+          "name": "=",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_7urq6",
+          "name": "Q",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_m4x5w",
+          "name": "W",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_6sjyk",
+          "name": "E",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_qf9rt",
+          "name": "R",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_snuc6",
+          "name": "T",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_h71lv",
+          "name": "Y",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_vi5c0",
+          "name": "U",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_zrdoa",
+          "name": "I",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_2v3e4",
+          "name": "O",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_p356q",
+          "name": "P",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_k5j1f",
+          "name": "[",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_u0oun",
+          "name": "]",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "R",
+            "shift": "L",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_h1fdj",
+          "name": "A",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_z8jrq",
+          "name": "S",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_2eq43",
+          "name": "D",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_6t6pe",
+          "name": "F",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_sui88",
+          "name": "G",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_3nl5e",
+          "name": "H",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_tjhg0",
+          "name": "J",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_d1pcu",
+          "name": "K",
+          "enabled": false,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_gnys7",
+          "name": "L",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_2sy2f",
+          "name": ";",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_jl7wt",
+          "name": "'",
+          "enabled": true,
+          "copy": {
+            "ctrl": "B",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_fh0pw",
+          "name": "Z",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_1uryt",
+          "name": "X",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_2wv95",
+          "name": "C",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_5q724",
+          "name": "V",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_n3xce",
+          "name": "B",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_bffmp",
+          "name": "N",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_z3dxp",
+          "name": "M",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_sqtyu",
+          "name": ",",
+          "enabled": false,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_qgmjz",
+          "name": ".",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        },
+        {
+          "id": "cslot_mxh5sppn_o8ty7",
+          "name": "/",
+          "enabled": true,
+          "copy": {
+            "ctrl": "R",
+            "alt": "B",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "paste": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "rich": true,
+          "trim": false,
+          "removeLineBreaks": false,
+          "transformSource": "slot",
+          "transform": {
+            "mode": "none",
+            "extra": "",
+            "replacement": ""
+          }
+        }
+      ]
+    }
+  ],
+  "runtimeSettings": {
+    "stopHotkey": {
+      "ctrl": "A",
+      "alt": "A",
+      "shift": "",
+      "win": "",
+      "key": "F4"
+    },
+    "addActionHotkey": {
+      "ctrl": "",
+      "alt": "",
+      "shift": "",
+      "win": "",
+      "key": ""
+    },
+    "defaultActionDelayMs": 100,
+    "winHotkeys": {
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "pinTop": {
+        "ctrl": "",
+        "alt": "L",
+        "shift": "L",
+        "win": "",
+        "key": "T",
+        "numLock": ""
+      },
+      "desktopHop": {
+        "ctrl": "",
+        "alt": "L",
+        "shift": "L",
+        "win": "",
+        "key": "H",
+        "numLock": ""
+      },
+      "monitorHop": {
+        "ctrl": "",
+        "alt": "L",
+        "shift": "L",
+        "win": "",
+        "key": "X",
+        "numLock": ""
+      }
+    },
+    "winLayout": {
+      "enabled": true,
+      "stepPct": 5,
+      "hotkeys": {
+        "left": {
+          "ctrl": "",
+          "alt": "L",
+          "shift": "L",
+          "win": "",
+          "key": "A",
+          "numLock": ""
+        },
+        "right": {
+          "ctrl": "",
+          "alt": "L",
+          "shift": "L",
+          "win": "",
+          "key": "D",
+          "numLock": ""
+        },
+        "widen": {
+          "ctrl": "",
+          "alt": "L",
+          "shift": "L",
+          "win": "",
+          "key": "G",
+          "numLock": ""
+        },
+        "shrink": {
+          "ctrl": "",
+          "alt": "L",
+          "shift": "L",
+          "win": "",
+          "key": "S",
+          "numLock": ""
+        },
+        "fill": {
+          "ctrl": "",
+          "alt": "L",
+          "shift": "L",
+          "win": "",
+          "key": "F",
+          "numLock": ""
+        }
+      }
+    }
+  },
+  "windowPresets": [
+    {
+      "id": "wp_mwsrfwci_bjmt1",
+      "name": "Excel",
+      "targetMode": "exe",
+      "target": "EXCEL.EXE"
+    },
+    {
+      "id": "wp_mwsrfwci_hy7ax",
+      "name": "이호조",
+      "targetMode": "title",
+      "target": "지방재정관리시스템"
+    }
+  ],
+  "windowSlots": [
+    {
+      "id": "wslot_mx4o7rwx_c96fd",
+      "name": "창 1",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F21",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "1",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_crasz",
+      "name": "창 2",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F22",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "2",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_qeiou",
+      "name": "창 3",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F13",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "3",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_f644h",
+      "name": "창 4",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F14",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "4",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_zhkxl",
+      "name": "창 5",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F15",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "5",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_g9kzc",
+      "name": "창 6",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F16",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "6",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_uq7rz",
+      "name": "창 7",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F17",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "7",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_agh3i",
+      "name": "창 8",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F18",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "8",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_fgk06",
+      "name": "창 9",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F19",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "9",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_6ycc0",
+      "name": "창 0",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F20",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "0",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_yzwvo",
+      "name": "창 -",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F23",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "-",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_fgbiv",
+      "name": "창 =",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F24",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "=",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_bvng1",
+      "name": "창 Q 미리보기",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "Q",
+        "numLock": ""
+      },
+      "appRun": "\"C:\\Users\\user\\AppData\\Local\\PowerToys\\WinUI3Apps\\PowerToys.Peek.UI.exe\"",
+      "appExe": "PowerToys.Peek.UI.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_axsro",
+      "name": "창 Whale",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "W",
+        "numLock": ""
+      },
+      "appRun": "\"C:\\Program Files\\Naver\\Naver Whale\\Application\\5.41.429.7\\whale.exe\"",
+      "appExe": "whale.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_46v7s",
+      "name": "창 Explorer",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "E",
+        "numLock": ""
+      },
+      "appExe": "explorer.exe",
+      "appRun": "explorer.exe",
+      "appCycleView": "list",
+      "appCycleGrid": true
+    },
+    {
+      "id": "wslot_mx4o7rwx_1li33",
+      "name": "창 R",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F14",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "R",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_k0yed",
+      "name": "창 T",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F15",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "T",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_gpt23",
+      "name": "창 Y",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F16",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "Y",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_kcxfa",
+      "name": "창 U",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F17",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "U",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_65gmg",
+      "name": "창 I",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F18",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "I",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_txtw6",
+      "name": "창 O",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F19",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "O",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_elj2h",
+      "name": "창 P",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F20",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "P",
+        "numLock": ""
+      },
+      "appRun": "\"C:\\Program Files\\Naver\\Naver Whale\\Application\\5.41.429.7\\whale.exe\"",
+      "appExe": "whale.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_5112h",
+      "name": "창 [",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F23",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "[",
+        "numLock": ""
+      },
+      "chromeTabAuto": true
+    },
+    {
+      "id": "wslot_mx4o7rwx_8ix04",
+      "name": "창 ]",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F24",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "]",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_b6hk2",
+      "name": "창 A",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F21",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "A",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_nwfy3",
+      "name": "창 S",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F22",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "S",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_l4ivf",
+      "name": "창 D",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F13",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "D",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_61feb",
+      "name": "창 F",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F14",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "F",
+        "numLock": ""
+      },
+      "appExe": "explorer.exe",
+      "appRun": "explorer.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_dleqt",
+      "name": "창 G",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F15",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "G",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_e1z18",
+      "name": "창 HWP",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "H",
+        "numLock": ""
+      },
+      "appExe": "Hwp.exe",
+      "appRun": "Hwp.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_n0waq",
+      "name": "창 J",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F17",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "J",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_cp9nx",
+      "name": "창 K",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F18",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "K",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_t2gio",
+      "name": "창 L",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F19",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "L",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_lrsp2",
+      "name": "창 ;",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F20",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": ";",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_vbrve",
+      "name": "창 '",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "B",
+        "alt": "",
+        "shift": "R",
+        "win": "",
+        "key": "F23",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "'",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_erz1i",
+      "name": "창 Z 엣지",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F21",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "Z",
+        "numLock": ""
+      },
+      "recallMode": "appCycle",
+      "appExe": "edge.com"
+    },
+    {
+      "id": "wslot_mx4o7rwx_23u39",
+      "name": "창 X excel",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "X",
+        "numLock": ""
+      },
+      "appExe": "EXCEL.EXE",
+      "appRun": "excel.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_s39fm",
+      "name": "창 Chrome",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "C",
+        "numLock": ""
+      },
+      "appExe": "chrome.exe",
+      "appRun": "chrome.exe",
+      "appCycleView": "list",
+      "appCycleGrid": true
+    },
+    {
+      "id": "wslot_mx4o7rwx_2mxrc",
+      "name": "창 V",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F14",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "V",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_2uegl",
+      "name": "창 B",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F15",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "B",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_7s9ey",
+      "name": "창 Notepad",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "N",
+        "numLock": ""
+      },
+      "appExe": "notepad.exe",
+      "appRun": "notepad.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_p10km",
+      "name": "창 Messenger",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "M",
+        "numLock": ""
+      },
+      "appRun": "\"C:\\Program Files (x86)\\AtMessenger\\AtMessenger.exe\"",
+      "appExe": "AtMessenger.exe"
+    },
+    {
+      "id": "wslot_mx4o7rwx_yytel",
+      "name": "창 <",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F18",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": ",",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_ceqo8",
+      "name": "창 >",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F19",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": ".",
+        "numLock": ""
+      }
+    },
+    {
+      "id": "wslot_mx4o7rwx_aqsuc",
+      "name": "창 /",
+      "memo": "",
+      "enabled": true,
+      "remember": {
+        "ctrl": "R",
+        "alt": "L",
+        "shift": "R",
+        "win": "",
+        "key": "F20",
+        "numLock": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "L",
+        "win": "",
+        "key": "/",
+        "numLock": ""
+      },
+      "chromeTabAuto": true
+    },
+    {
+      "id": "wslot_mxfozr13_3a5by",
+      "name": "[ 그리드",
+      "memo": "",
+      "enabled": false,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F23",
+        "numLock": ""
+      },
+      "recallMode": "appGrid",
+      "appExe": "chrome.exe"
+    },
+    {
+      "id": "wslot_mxfp4qju_e1wgy",
+      "name": "] 그리드",
+      "memo": "",
+      "enabled": false,
+      "remember": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "",
+        "win": "",
+        "key": ""
+      },
+      "recall": {
+        "ctrl": "",
+        "alt": "",
+        "shift": "B",
+        "win": "",
+        "key": "F24",
+        "numLock": ""
+      },
+      "recallMode": "appGrid",
+      "appExe": "explorer.exe"
+    }
+  ],
+  "windowSlotGroups": [
+    {
+      "id": "wgrp_mx4nji3q_r4qp6",
+      "name": "L shift",
+      "enabled": true,
+      "slots": [
+        {
+          "id": "wslot_mx4o7rwx_c96fd",
+          "name": "창 1",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "1",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_crasz",
+          "name": "창 2",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "2",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_qeiou",
+          "name": "창 3",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "3",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_f644h",
+          "name": "창 4",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "4",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_zhkxl",
+          "name": "창 5",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "5",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_g9kzc",
+          "name": "창 6",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "6",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_uq7rz",
+          "name": "창 7",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "7",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_agh3i",
+          "name": "창 8",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "8",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_fgk06",
+          "name": "창 9",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "9",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_6ycc0",
+          "name": "창 0",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "0",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_yzwvo",
+          "name": "창 -",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "-",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_fgbiv",
+          "name": "창 =",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "=",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_bvng1",
+          "name": "창 Q 미리보기",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "Q",
+            "numLock": ""
+          },
+          "appRun": "\"C:\\Users\\user\\AppData\\Local\\PowerToys\\WinUI3Apps\\PowerToys.Peek.UI.exe\"",
+          "appExe": "PowerToys.Peek.UI.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_axsro",
+          "name": "창 Whale",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "W",
+            "numLock": ""
+          },
+          "appRun": "\"C:\\Program Files\\Naver\\Naver Whale\\Application\\5.41.429.7\\whale.exe\"",
+          "appExe": "whale.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_46v7s",
+          "name": "창 Explorer",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "E",
+            "numLock": ""
+          },
+          "appExe": "explorer.exe",
+          "appRun": "explorer.exe",
+          "appCycleView": "list",
+          "appCycleGrid": true
+        },
+        {
+          "id": "wslot_mx4o7rwx_1li33",
+          "name": "창 R",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "R",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_k0yed",
+          "name": "창 T",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "T",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_gpt23",
+          "name": "창 Y",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "Y",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_kcxfa",
+          "name": "창 U",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "U",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_65gmg",
+          "name": "창 I",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "I",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_txtw6",
+          "name": "창 O",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "O",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_elj2h",
+          "name": "창 P",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "P",
+            "numLock": ""
+          },
+          "appRun": "\"C:\\Program Files\\Naver\\Naver Whale\\Application\\5.41.429.7\\whale.exe\"",
+          "appExe": "whale.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_5112h",
+          "name": "창 [",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "[",
+            "numLock": ""
+          },
+          "chromeTabAuto": true
+        },
+        {
+          "id": "wslot_mx4o7rwx_8ix04",
+          "name": "창 ]",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "]",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_b6hk2",
+          "name": "창 A",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "A",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_nwfy3",
+          "name": "창 S",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "S",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_l4ivf",
+          "name": "창 D",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "D",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_61feb",
+          "name": "창 F",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "F",
+            "numLock": ""
+          },
+          "appExe": "explorer.exe",
+          "appRun": "explorer.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_dleqt",
+          "name": "창 G",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "G",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_e1z18",
+          "name": "창 HWP",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "H",
+            "numLock": ""
+          },
+          "appExe": "Hwp.exe",
+          "appRun": "Hwp.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_n0waq",
+          "name": "창 J",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "J",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_cp9nx",
+          "name": "창 K",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "K",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_t2gio",
+          "name": "창 L",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "L",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_lrsp2",
+          "name": "창 ;",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": ";",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_vbrve",
+          "name": "창 '",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "B",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "'",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_erz1i",
+          "name": "창 Z 엣지",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F21",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "Z",
+            "numLock": ""
+          },
+          "recallMode": "appCycle",
+          "appExe": "edge.com"
+        },
+        {
+          "id": "wslot_mx4o7rwx_23u39",
+          "name": "창 X excel",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "X",
+            "numLock": ""
+          },
+          "appExe": "EXCEL.EXE",
+          "appRun": "excel.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_s39fm",
+          "name": "창 Chrome",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "C",
+            "numLock": ""
+          },
+          "appExe": "chrome.exe",
+          "appRun": "chrome.exe",
+          "appCycleView": "list",
+          "appCycleGrid": true
+        },
+        {
+          "id": "wslot_mx4o7rwx_2mxrc",
+          "name": "창 V",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F14",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "V",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_2uegl",
+          "name": "창 B",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F15",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "B",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_7s9ey",
+          "name": "창 Notepad",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "N",
+            "numLock": ""
+          },
+          "appExe": "notepad.exe",
+          "appRun": "notepad.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_p10km",
+          "name": "창 Messenger",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "M",
+            "numLock": ""
+          },
+          "appRun": "\"C:\\Program Files (x86)\\AtMessenger\\AtMessenger.exe\"",
+          "appExe": "AtMessenger.exe"
+        },
+        {
+          "id": "wslot_mx4o7rwx_yytel",
+          "name": "창 <",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F18",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": ",",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_ceqo8",
+          "name": "창 >",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F19",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": ".",
+            "numLock": ""
+          }
+        },
+        {
+          "id": "wslot_mx4o7rwx_aqsuc",
+          "name": "창 /",
+          "memo": "",
+          "enabled": true,
+          "remember": {
+            "ctrl": "R",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F20",
+            "numLock": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "L",
+            "win": "",
+            "key": "/",
+            "numLock": ""
+          },
+          "chromeTabAuto": true
+        }
+      ]
+    },
+    {
+      "id": "wgrp_mxfozlwi_6qpad",
+      "name": "창그",
+      "enabled": true,
+      "slots": [
+        {
+          "id": "wslot_mxfozr13_3a5by",
+          "name": "[ 그리드",
+          "memo": "",
+          "enabled": false,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F23",
+            "numLock": ""
+          },
+          "recallMode": "appGrid",
+          "appExe": "chrome.exe"
+        },
+        {
+          "id": "wslot_mxfp4qju_e1wgy",
+          "name": "] 그리드",
+          "memo": "",
+          "enabled": false,
+          "remember": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "",
+            "win": "",
+            "key": ""
+          },
+          "recall": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F24",
+            "numLock": ""
+          },
+          "recallMode": "appGrid",
+          "appExe": "explorer.exe"
+        }
+      ]
+    }
+  ],
+  "fileJobGroups": [
+    {
+      "id": "fgrp_mwycjl1u_vjwby",
+      "name": "프로그램으로 열기_NP",
+      "enabled": true,
+      "jobs": [
+        {
+          "id": "filejob_mwvgirp5_rojwe",
+          "name": "(.2) ezPDFEditor.exe",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad2",
+            "numLock": "on"
+          },
+          "operation": "openWith",
+          "target": "",
+          "programPath": "ezPDFEditor.exe",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true,
+          "targetKind": "folder",
+          "path": "",
+          "behavior": "reuse"
+        },
+        {
+          "id": "filejob_mwx2ngqd_dox2e",
+          "name": "(.3) whale.exe",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad3",
+            "numLock": "on"
+          },
+          "operation": "openWith",
+          "target": "",
+          "programPath": "whale.exe",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true,
+          "targetKind": "folder",
+          "path": "",
+          "behavior": "reuse"
+        },
+        {
+          "id": "filejob_mwvgni8q_rk75t",
+          "name": "(.1) Hpdf.exe",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "R",
+            "shift": "",
+            "win": "",
+            "key": "Numpad1",
+            "numLock": "on"
+          },
+          "operation": "openWith",
+          "target": "",
+          "programPath": "C:\\Program Files (x86)\\Hnc\\Office 2024\\HOffice130\\Bin\\Hpdf.exe",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true,
+          "targetKind": "folder",
+          "path": "",
+          "behavior": "reuse"
+        }
+      ]
+    },
+    {
+      "id": "fgrp_mwzra78s_ewld0",
+      "name": "Fn2_파일/폴더열기",
+      "enabled": true,
+      "jobs": [
+        {
+          "id": "filejob_mwynth5k_kqjw5",
+          "name": "(sM) 대화받은파일",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F17",
+            "numLock": ""
+          },
+          "operation": "openPath",
+          "target": "",
+          "programPath": "",
+          "targetKind": "folder",
+          "path": "\"C:\\Users\\user\\Documents\\서울시메신저 받은 파일\\대화 받은 파일\"",
+          "behavior": "reuse",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true
+        },
+        {
+          "id": "filejob_mx4ddv7h_unt72",
+          "name": "(sW) 지원개인자료",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "B",
+            "win": "",
+            "key": "F22",
+            "numLock": ""
+          },
+          "operation": "openPath",
+          "target": "",
+          "programPath": "",
+          "targetKind": "folder",
+          "path": "\"C:\\Users\\user\\Desktop\\★2026 문서함\\W 지원개인자료\"",
+          "behavior": "reuse",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true
+        },
+        {
+          "id": "filejob_mwzqubit_kei86",
+          "name": "(s6) ★2026 문서함",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F16",
+            "numLock": ""
+          },
+          "operation": "openPath",
+          "target": "",
+          "programPath": "",
+          "targetKind": "folder",
+          "path": "C:\\Users\\user\\Desktop\\★2026 문서함",
+          "behavior": "reuse",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true
+        },
+        {
+          "id": "filejob_mwzrgcax_acaju",
+          "name": "(sC) ★C 계약",
+          "shortcut": {
+            "ctrl": "",
+            "alt": "L",
+            "shift": "R",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "operation": "openPath",
+          "target": "",
+          "programPath": "",
+          "targetKind": "folder",
+          "path": "\"C:\\Users\\user\\Desktop\\★2026 문서함\\★C 계약\"",
+          "behavior": "reuse",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true
+        },
+        {
+          "id": "filejob_mwzre2fn_01dwa",
+          "name": "(sD) Downloads",
+          "shortcut": {
+            "ctrl": "L",
+            "alt": "",
+            "shift": "R",
+            "win": "",
+            "key": "F13",
+            "numLock": ""
+          },
+          "operation": "openPath",
+          "target": "",
+          "programPath": "",
+          "targetKind": "folder",
+          "path": "C:\\Users\\user\\Downloads",
+          "behavior": "reuse",
+          "renameMode": "none",
+          "prefix": "",
+          "suffix": "",
+          "find": "",
+          "replacement": "",
+          "collision": "number",
+          "createTarget": true,
+          "openTarget": false,
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "fn2Config": {
+    "enabled": true,
+    "map": [
+      {
+        "label": "1",
+        "row": 0,
+        "mod": "",
+        "key": "F21"
+      },
+      {
+        "label": "2",
+        "row": 0,
+        "mod": "",
+        "key": "F22"
+      },
+      {
+        "label": "3",
+        "row": 0,
+        "mod": "",
+        "key": "F13"
+      },
+      {
+        "label": "4",
+        "row": 0,
+        "mod": "",
+        "key": "F14"
+      },
+      {
+        "label": "5",
+        "row": 0,
+        "mod": "",
+        "key": "F15"
+      },
+      {
+        "label": "6",
+        "row": 0,
+        "mod": "",
+        "key": "F16"
+      },
+      {
+        "label": "7",
+        "row": 0,
+        "mod": "",
+        "key": "F17"
+      },
+      {
+        "label": "8",
+        "row": 0,
+        "mod": "",
+        "key": "F18"
+      },
+      {
+        "label": "9",
+        "row": 0,
+        "mod": "",
+        "key": "F19"
+      },
+      {
+        "label": "0",
+        "row": 0,
+        "mod": "",
+        "key": "F20"
+      },
+      {
+        "label": "-",
+        "row": 0,
+        "mod": "",
+        "key": "F23"
+      },
+      {
+        "label": "=",
+        "row": 0,
+        "mod": "",
+        "key": "F24"
+      },
+      {
+        "label": "Q",
+        "row": 1,
+        "mod": "shift",
+        "key": "F21"
+      },
+      {
+        "label": "W",
+        "row": 1,
+        "mod": "shift",
+        "key": "F22"
+      },
+      {
+        "label": "E",
+        "row": 1,
+        "mod": "shift",
+        "key": "F13"
+      },
+      {
+        "label": "R",
+        "row": 1,
+        "mod": "shift",
+        "key": "F14"
+      },
+      {
+        "label": "T",
+        "row": 1,
+        "mod": "shift",
+        "key": "F15"
+      },
+      {
+        "label": "Y",
+        "row": 1,
+        "mod": "shift",
+        "key": "F16"
+      },
+      {
+        "label": "U",
+        "row": 1,
+        "mod": "shift",
+        "key": "F17"
+      },
+      {
+        "label": "I",
+        "row": 1,
+        "mod": "shift",
+        "key": "F18"
+      },
+      {
+        "label": "O",
+        "row": 1,
+        "mod": "shift",
+        "key": "F19"
+      },
+      {
+        "label": "P",
+        "row": 1,
+        "mod": "shift",
+        "key": "F20"
+      },
+      {
+        "label": "[",
+        "row": 1,
+        "mod": "shift",
+        "key": "F23"
+      },
+      {
+        "label": "]",
+        "row": 1,
+        "mod": "shift",
+        "key": "F24"
+      },
+      {
+        "label": "A",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F21"
+      },
+      {
+        "label": "S",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F22"
+      },
+      {
+        "label": "D",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F13"
+      },
+      {
+        "label": "F",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F14"
+      },
+      {
+        "label": "G",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F15"
+      },
+      {
+        "label": "H",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F16"
+      },
+      {
+        "label": "J",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F17"
+      },
+      {
+        "label": "K",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F18"
+      },
+      {
+        "label": "L",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F19"
+      },
+      {
+        "label": ";",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F20"
+      },
+      {
+        "label": "'",
+        "row": 2,
+        "mod": "ctrl",
+        "key": "F23"
+      },
+      {
+        "label": "Z",
+        "row": 3,
+        "mod": "alt",
+        "key": "F21"
+      },
+      {
+        "label": "X",
+        "row": 3,
+        "mod": "alt",
+        "key": "F22"
+      },
+      {
+        "label": "C",
+        "row": 3,
+        "mod": "alt",
+        "key": "F13"
+      },
+      {
+        "label": "V",
+        "row": 3,
+        "mod": "alt",
+        "key": "F14"
+      },
+      {
+        "label": "B",
+        "row": 3,
+        "mod": "alt",
+        "key": "F15"
+      },
+      {
+        "label": "N",
+        "row": 3,
+        "mod": "alt",
+        "key": "F16"
+      },
+      {
+        "label": "M",
+        "row": 3,
+        "mod": "alt",
+        "key": "F17"
+      },
+      {
+        "label": ",",
+        "row": 3,
+        "mod": "alt",
+        "key": "F18"
+      },
+      {
+        "label": ".",
+        "row": 3,
+        "mod": "alt",
+        "key": "F19"
+      },
+      {
+        "label": "/",
+        "row": 3,
+        "mod": "alt",
+        "key": "F20"
+      }
+    ]
+  }
+}
