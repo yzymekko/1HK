@@ -809,17 +809,21 @@ function toggleModSide15(cur,side){
   if(side==='R')return cur==='R'?'':cur==='L'?'B':cur==='B'?'L':'R';
   return '';
 }
+const FN2_PRESET_VER19=2;
 const FN2_DEFAULT_MAP19=[
-  {label:'1',row:0,mod:'',key:'F21'},{label:'2',row:0,mod:'',key:'F22'},{label:'3',row:0,mod:'',key:'F13'},{label:'4',row:0,mod:'',key:'F14'},{label:'5',row:0,mod:'',key:'F15'},{label:'6',row:0,mod:'',key:'F16'},{label:'7',row:0,mod:'',key:'F17'},{label:'8',row:0,mod:'',key:'F18'},{label:'9',row:0,mod:'',key:'F19'},{label:'0',row:0,mod:'',key:'F20'},{label:'-',row:0,mod:'',key:'F23'},{label:'=',row:0,mod:'',key:'F24'},
-  {label:'Q',row:1,mod:'shift',key:'F21'},{label:'W',row:1,mod:'shift',key:'F22'},{label:'E',row:1,mod:'shift',key:'F13'},{label:'R',row:1,mod:'shift',key:'F14'},{label:'T',row:1,mod:'shift',key:'F15'},{label:'Y',row:1,mod:'shift',key:'F16'},{label:'U',row:1,mod:'shift',key:'F17'},{label:'I',row:1,mod:'shift',key:'F18'},{label:'O',row:1,mod:'shift',key:'F19'},{label:'P',row:1,mod:'shift',key:'F20'},{label:'[',row:1,mod:'shift',key:'F23'},{label:']',row:1,mod:'shift',key:'F24'},
-  {label:'A',row:2,mod:'ctrl',key:'F21'},{label:'S',row:2,mod:'ctrl',key:'F22'},{label:'D',row:2,mod:'ctrl',key:'F13'},{label:'F',row:2,mod:'ctrl',key:'F14'},{label:'G',row:2,mod:'ctrl',key:'F15'},{label:'H',row:2,mod:'ctrl',key:'F16'},{label:'J',row:2,mod:'ctrl',key:'F17'},{label:'K',row:2,mod:'ctrl',key:'F18'},{label:'L',row:2,mod:'ctrl',key:'F19'},{label:';',row:2,mod:'ctrl',key:'F20'},{label:"'",row:2,mod:'ctrl',key:'F23'},
-  {label:'Z',row:3,mod:'alt',key:'F21'},{label:'X',row:3,mod:'alt',key:'F22'},{label:'C',row:3,mod:'alt',key:'F13'},{label:'V',row:3,mod:'alt',key:'F14'},{label:'B',row:3,mod:'alt',key:'F15'},{label:'N',row:3,mod:'alt',key:'F16'},{label:'M',row:3,mod:'alt',key:'F17'},{label:',',row:3,mod:'alt',key:'F18'},{label:'.',row:3,mod:'alt',key:'F19'},{label:'/',row:3,mod:'alt',key:'F20'}
+  {label:'1',row:0,mod:'',key:'F13'},{label:'2',row:0,mod:'',key:'F14'},{label:'3',row:0,mod:'',key:'F15'},{label:'4',row:0,mod:'alt',key:'F13'},{label:'5',row:0,mod:'alt',key:'F14'},{label:'6',row:0,mod:'alt',key:'F15'},{label:'7',row:0,mod:'shift',key:'F13'},{label:'8',row:0,mod:'shift',key:'F14'},{label:'9',row:0,mod:'shift',key:'F15'},{label:'0',row:0,mod:'ctrl',key:'F13'},{label:'-',row:0,mod:'ctrl',key:'F14'},{label:'=',row:0,mod:'ctrl',key:'F15'},
+  {label:'Q',row:1,mod:'',key:'F16'},{label:'W',row:1,mod:'',key:'F17'},{label:'E',row:1,mod:'',key:'F18'},{label:'R',row:1,mod:'alt',key:'F16'},{label:'T',row:1,mod:'alt',key:'F17'},{label:'Y',row:1,mod:'alt',key:'F18'},{label:'U',row:1,mod:'shift',key:'F16'},{label:'I',row:1,mod:'shift',key:'F17'},{label:'O',row:1,mod:'shift',key:'F18'},{label:'P',row:1,mod:'ctrl',key:'F16'},{label:'[',row:1,mod:'ctrl',key:'F17'},{label:']',row:1,mod:'ctrl',key:'F18'},
+  {label:'A',row:2,mod:'',key:'F19'},{label:'S',row:2,mod:'',key:'F20'},{label:'D',row:2,mod:'',key:'F21'},{label:'F',row:2,mod:'alt',key:'F19'},{label:'G',row:2,mod:'alt',key:'F20'},{label:'H',row:2,mod:'alt',key:'F21'},{label:'J',row:2,mod:'shift',key:'F19'},{label:'K',row:2,mod:'shift',key:'F20'},{label:'L',row:2,mod:'shift',key:'F21'},{label:';',row:2,mod:'ctrl',key:'F19'},{label:"'",row:2,mod:'ctrl',key:'F20'},
+  {label:'Z',row:3,mod:'',key:'F22'},{label:'X',row:3,mod:'',key:'F23'},{label:'C',row:3,mod:'',key:'F24'},{label:'V',row:3,mod:'alt',key:'F22'},{label:'B',row:3,mod:'alt',key:'F23'},{label:'N',row:3,mod:'alt',key:'F24'},{label:'M',row:3,mod:'shift',key:'F22'},{label:',',row:3,mod:'shift',key:'F23'},{label:'.',row:3,mod:'shift',key:'F24'},{label:'/',row:3,mod:'ctrl',key:'F21'}
 ];
 function fn2Ensure19(){
-  if(typeof state==='undefined'||!state)return {enabled:true,map:FN2_DEFAULT_MAP19.map(x=>({...x}))};
-  if(!state.fn2Config||typeof state.fn2Config!=='object')state.fn2Config={enabled:true,map:FN2_DEFAULT_MAP19.map(x=>({...x}))};
+  if(typeof state==='undefined'||!state)return {enabled:true,presetVer:FN2_PRESET_VER19,map:FN2_DEFAULT_MAP19.map(x=>({...x}))};
+  if(!state.fn2Config||typeof state.fn2Config!=='object')state.fn2Config={enabled:true,presetVer:FN2_PRESET_VER19,map:FN2_DEFAULT_MAP19.map(x=>({...x}))};
   if(typeof state.fn2Config.enabled!=='boolean')state.fn2Config.enabled=true;
-  if(!Array.isArray(state.fn2Config.map)||!state.fn2Config.map.length)state.fn2Config.map=FN2_DEFAULT_MAP19.map(x=>({...x}));
+  if(!Array.isArray(state.fn2Config.map)||!state.fn2Config.map.length||Number(state.fn2Config.presetVer||0)<FN2_PRESET_VER19){
+    state.fn2Config.map=FN2_DEFAULT_MAP19.map(x=>({...x}));
+    state.fn2Config.presetVer=FN2_PRESET_VER19;
+  }
   return state.fn2Config;
 }
 function fn2Map19(){return fn2Ensure19().map}
@@ -9320,7 +9324,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     o.onclick=e=>{if(e.target===o)close()};
     o.querySelector('#fn2Reset19').onclick=()=>{
       if(!confirm('FN2 45개 매핑을 기본 K-Key 배열로 초기화할까요?'))return;
-      commit(()=>{state.fn2Config={enabled:true,map:FN2_DEFAULT_MAP19.map(x=>({...x}))}},{render:false});
+      commit(()=>{state.fn2Config={enabled:true,presetVer:FN2_PRESET_VER19,map:FN2_DEFAULT_MAP19.map(x=>({...x}))}},{render:false});
       refreshAllViews19();
       draw();
       toast('FN2 매핑을 기본값으로 초기화했습니다.','good');
