@@ -5349,27 +5349,34 @@ W_CleanTitle(title) {
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div class="clip13-grid">
+          <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
             <div class="clip13-field">
-              <label>창호출 동작 방식</label>
+              <label>창호출 방식</label>
               <select id="wu14PeekMode">
                 <option value="0" ${!peekMode?'selected':''}>일반 호출 (전환 유지)</option>
-                <option value="1" ${peekMode?'selected':''}>창깜빡 (누르는 동안 위로 · 떼면 복귀)</option>
+                <option value="1" ${peekMode?'selected':''}>창깜빡 (누르는 동안 위로)</option>
               </select>
             </div>
             ${!hasRem?`<div class="clip13-field">
-              <label>단독 창호출 모드 (창기억 없이 창호출만 사용)</label>
+              <label>단독 창호출 모드</label>
               <select id="wu14RecallMode">
                 <option value="" ${recallMode===''?'selected':''}>선택 안 함 (일반 창기억·창호출)</option>
                 <option value="appCycle" ${recallMode==='appCycle'?'selected':''}>프로그램 실행·순환 (없으면 실행 / 여러 개면 순환)</option>
               </select>
             </div>`:`<div class="clip13-field">
-              <label>크롬 탭 자동 통합</label>
+              <label>크롬 탭 통합</label>
               <select id="wu14ChromeTabAuto">
-                <option value="1" ${chromeTabAuto?'selected':''}>사용 (크롬에서는 탭기억)</option>
-                <option value="0" ${!chromeTabAuto?'selected':''}>사용 안 함 (일반 창으로 기억)</option>
+                <option value="1" ${chromeTabAuto?'selected':''}>사용 (탭기억)</option>
+                <option value="0" ${!chromeTabAuto?'selected':''}>사용 안 함 (일반 창)</option>
               </select>
             </div>`}
+            ${hasRem&&!peekMode?`<div class="clip13-field">
+              <label>스택 표시 (2개+)</label>
+              <select id="wu14StackView">
+                <option value="list" ${(s.stackView||'list')==='list'?'selected':''}>리스트 (세로 목록)</option>
+                <option value="grid" ${s.stackView==='grid'?'selected':''}>그리드 (타일)</option>
+              </select>
+            </div>`:''}
           </div>
           ${!hasRem&&recallMode==='appCycle'?`<div class="clip13-grid" style="margin-top:8px">
             <div class="clip13-field"><label>프로그램 프리셋</label><select id="wu14AppPreset">${APP_CYCLE_PRESETS19.map(p=>`<option value="${p.id}" ${(matchedPreset?.id||'')===p.id?'selected':''}>${esc(p.label)}</option>`).join('')}${appExe&&!matchedPreset?'<option value="__custom__" selected>직접 입력</option>':''}</select></div>
@@ -5378,15 +5385,6 @@ W_CleanTitle(title) {
           <div class="clip13-grid" style="margin-top:8px">
             <div class="clip13-field"><label>실행 명령 / 전체 경로 (비워두면 EXE 이름으로 실행)</label><input id="wu14AppRun" value="${esc(appRun)}" placeholder="예: chrome.exe 또는 C:\\Program Files\\...\\app.exe"></div>
             <div class="clip13-field"><label>순환 시 창 목록 표시</label><select id="wu14AppCycleView"><option value="" ${appCycleView===''?'selected':''}>표시 안 함 (순환만)</option><option value="grid" ${appCycleView==='grid'?'selected':''}>그리드 (타일)</option><option value="list" ${appCycleView==='list'?'selected':''}>리스트 (세로 목록)</option></select></div>
-          </div>`:''}
-          ${hasRem&&!peekMode?`<div class="clip13-grid" style="margin-top:8px">
-            <div class="clip13-field">
-              <label>창기억 스택 표시 형태 (2개 이상 기억 시)</label>
-              <select id="wu14StackView">
-                <option value="list" ${(s.stackView||'list')==='list'?'selected':''}>리스트 (세로 목록)</option>
-                <option value="grid" ${s.stackView==='grid'?'selected':''}>그리드 (타일)</option>
-              </select>
-            </div>
           </div>`:''}
         </div>
         <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드</b>: <b>창호출</b> 단축키를 누르고 있는 동안에만 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 키에서 손을 떼면 원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.${appCycleView?` 전환과 동시에 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
