@@ -4914,7 +4914,9 @@ W_CleanTitle(title) {
   const WIN_HOTKEY_DEFS14=[
     {id:'pinTop',label:'창고정',desc:'현재 활성 창의 항상 위(AlwaysOnTop)를 토글합니다.'},
     {id:'monitorHop',label:'창월담',desc:'현재 활성 창을 다른 모니터로 보냅니다 (반복 시 모니터 순환).'},
-    {id:'desktopHop',label:'창워프',desc:'현재 활성 창만 다음 가상 데스크톱으로 보냅니다 (화면 유지 · 끝→1).'}
+    {id:'desktopHop',label:'창워프',desc:'현재 활성 창만 다음 가상 데스크톱으로 보냅니다 (화면 유지 · 끝→1).'},
+    {id:'winRewind',label:'창되감기',desc:'가장 최근에 활성화했던 창 순서대로 이전 창으로 돌아갑니다.'},
+    {id:'winForward',label:'창감기',desc:'창되감기로 되돌아간 창 이력에서 다시 다음(최근) 창으로 이동합니다.'}
   ];
   const WIN_LAYOUT_DEFS19=[
     {id:'left',group:'snap',label:'좌측 배치',desc:'왼쪽 1/2 배치 · 반복 시 2/3 → 2/2(꽉 채움) → 1/3 → 1/2 순환'},
@@ -5145,7 +5147,7 @@ W_CleanTitle(title) {
     $('#wu14FootLabel').textContent='Window Layout';
     $('#wu14Kicker').textContent='WINDOW LAYOUT';
     $('#wu14Title').textContent='창배치';
-    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창고정·창월담·창워프 단축키를 설정합니다.';
+    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창되감기·창감기·창고정·창월담·창워프 단축키를 설정합니다.';
     $('#wu14Batch').style.display='none';
     $('#wu14Dup').style.display='none';
     $('#wu14Del').style.display='none';
@@ -5194,6 +5196,8 @@ W_CleanTitle(title) {
     const snapDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='snap');
     const resizeDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='resize');
     const fillDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='fill');
+    const histDefs=WIN_HOTKEY_DEFS14.filter(d=>d.id==='winRewind'||d.id==='winForward');
+    const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>d.id!=='winRewind'&&d.id!=='winForward');
     const ed=$('#wu14Editor');
     ed.innerHTML=`<div class="clip13-editor">
       ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치(좌·우/확대·축소/채우기)</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
@@ -5223,8 +5227,13 @@ W_CleanTitle(title) {
         <div class="clip13-note" style="margin-top:10px">현재 활성 창을 윈도우 화면 최대화(WinMaximize)합니다. 이미 최대화된 상태에서 한 번 더 누르면 최대화가 해제(WinRestore)됩니다.</div>
       </section>
       <section class="clip13-card">
+        <div class="clip13-card-title">창 이력 이동 · 창되감기 / 창감기</div>
+        <div class="clip13-grid">${histDefs.map(renderUtilField).join('')}</div>
+        <div class="clip13-note" style="margin-top:10px">브라우저 뒤로/앞으로처럼 최근에 활성화했던 창 순서를 자동 기록합니다. <b>창되감기</b>로 직전 창으로 거슬러 올라가고, <b>창감기</b>로 다시 최근 창 방향으로 돌아옵니다.</div>
+      </section>
+      <section class="clip13-card">
         <div class="clip13-card-title">창 유틸리티 · 창고정 / 창월담 / 창워프</div>
-        <div class="clip13-grid">${WIN_HOTKEY_DEFS14.map(renderUtilField).join('')}</div>
+        <div class="clip13-grid">${otherUtilDefs.map(renderUtilField).join('')}</div>
       </section>
       <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
     </div>`;
@@ -6011,17 +6020,18 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false;
-    for(const d of [{id:'pinTop',fn:'E1_WinPinTop'},{id:'monitorHop',fn:'E1_MonitorHop'},{id:'desktopHop',fn:'E1_DesktopHop'}]){
+    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false;
+    for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
       const lbl=api.hotkeyLabel(hk);
       if(!lbl)continue;
       const cond=api.hotIfExpr?.(hk)||'';
-      bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.fn}()\r\n${cond?'#HotIf\r\n':''}`);
+      bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.call}\r\n${cond?'#HotIf\r\n':''}`);
       if(d.id==='pinTop')needPinFn=true;
       if(d.id==='monitorHop')needMonitorHopFn=true;
       if(d.id==='desktopHop')needHopFn=true;
+      if(d.id==='winRewind'||d.id==='winForward')needWinHistFn=true;
     }
     if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
       const lay=state.runtimeSettings.winLayout;
@@ -6161,7 +6171,15 @@ W_CleanTitle(title) {
     if(needHopFn){
       fns.push(`E1_DesktopHop() {\r\n  hwnd := WinExist("A")\r\n  if !hwnd\r\n    return\r\n  cls := ""\r\n  try cls := WinGetClass("ahk_id " hwnd)\r\n  if (cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd")\r\n    return\r\n  try {\r\n    sp := ComObject("{C2F03A33-21F5-47FA-B4BB-156362A2F239}", "{6D5140C1-7436-11CE-8034-00AA006009FA}")\r\n    avc := ComObjQuery(sp.Ptr, "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}", "{1841C6D7-4F9D-42C0-AF41-8747538F10E5}")\r\n    build := 0\r\n    try build := Integer(RegRead("HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuildNumber"))\r\n    specs := [\r\n      ["{53F5CA0B-158F-4124-900C-057158060B27}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{A3175F2D-239C-4BD2-8AA0-EEBA8B0B138E}", "{3F07F4BE-B107-441A-AF0F-39D82529072C}", false, 7],\r\n      ["{B2F925B9-5A0F-4D2E-9F4D-2B1507593C10}", "{536D3495-B208-4CC9-AE26-DE8111275BF8}", true, build >= 22483 ? 8 : 7],\r\n      ["{094AFE11-44F2-4BA0-976F-29A97E263EE0}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", true, 7],\r\n      ["{F31574D6-B682-4CDC-BD56-1827860ABEC6}", "{FF72FFDD-BE7E-43FC-9C03-AD81681E88E4}", false, 7]\r\n    ]\r\n    vdm := 0, vdIid := "", useHmon := false, idxDesk := 7\r\n    for spec in specs {\r\n      try {\r\n        vdm := ComObjQuery(sp.Ptr, "{C5E0CDCA-7B6E-41B2-9FC4-D93975CC467B}", spec[1])\r\n        if vdm {\r\n          vdIid := spec[2], useHmon := spec[3], idxDesk := spec[4]\r\n          break\r\n        }\r\n      }\r\n    }\r\n    if !vdm {\r\n      E1_WinNotice("창워프 실패: 현재 Windows 가상 데스크톱 인터페이스를 찾지 못했습니다.")\r\n      return\r\n    }\r\n    pView := 0\r\n    try ComCall(6, avc, "Ptr", hwnd, "Ptr*", &pView)\r\n    if !pView {\r\n      root := DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr")\r\n      if root\r\n        try ComCall(6, avc, "Ptr", root, "Ptr*", &pView)\r\n    }\r\n    if !pView {\r\n      E1_WinNotice("창워프 실패: 이동할 수 없는 창입니다.")\r\n      return\r\n    }\r\n    pCur := 0\r\n    if useHmon\r\n      ComCall(6, vdm, "Ptr", 0, "Ptr*", &pCur)\r\n    else\r\n      ComCall(6, vdm, "Ptr*", &pCur)\r\n    curGuid := Buffer(16, 0)\r\n    if pCur {\r\n      ComCall(4, pCur, "Ptr", curGuid.Ptr)\r\n      ObjRelease(pCur)\r\n    }\r\n    pArr := 0\r\n    if useHmon\r\n      ComCall(idxDesk, vdm, "Ptr", 0, "Ptr*", &pArr)\r\n    else\r\n      ComCall(idxDesk, vdm, "Ptr*", &pArr)\r\n    count := 0\r\n    ComCall(3, pArr, "UInt*", &count)\r\n    if (count <= 1) {\r\n      ObjRelease(pArr)\r\n      ObjRelease(pView)\r\n      E1_WinNotice("가상 데스크톱이 1개뿐입니다. (Win+Ctrl+D로 추가)")\r\n      return\r\n    }\r\n    iidBuf := Buffer(16, 0)\r\n    DllCall("ole32\\CLSIDFromString", "WStr", vdIid, "Ptr", iidBuf.Ptr)\r\n    curIdx := 0\r\n    tmpGuid := Buffer(16, 0)\r\n    Loop count {\r\n      pD := 0\r\n      ComCall(4, pArr, "UInt", A_Index - 1, "Ptr", iidBuf.Ptr, "Ptr*", &pD)\r\n      if pD {\r\n        ComCall(4, pD, "Ptr", tmpGuid.Ptr)\r\n        ObjRelease(pD)\r\n        if (DllCall("ntdll\\RtlCompareMemory", "Ptr", curGuid.Ptr, "Ptr", tmpGuid.Ptr, "UPtr", 16, "UPtr") = 16) {\r\n          curIdx := A_Index - 1\r\n          break\r\n        }\r\n      }\r\n    }\r\n    nextIdx := Mod(curIdx + 1, count)\r\n    pNext := 0\r\n    ComCall(4, pArr, "UInt", nextIdx, "Ptr", iidBuf.Ptr, "Ptr*", &pNext)\r\n    if pNext {\r\n      ComCall(4, vdm, "Ptr", pView, "Ptr", pNext)\r\n      ObjRelease(pNext)\r\n      E1_WinNotice("창워프 → 데스크톱 " (nextIdx + 1) "/" count)\r\n    }\r\n    ObjRelease(pArr)\r\n    ObjRelease(pView)\r\n  } catch as err {\r\n    E1_WinNotice("창워프 실패: " err.Message)\r\n  }\r\n}`);
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    if(needWinHistFn){
+      fns.push(`E1_WinHistValid(hwnd) {\r\n  if (!hwnd || !WinExist("ahk_id " hwnd))\r\n    return false\r\n  cls := ""\r\n  try cls := WinGetClass("ahk_id " hwnd)\r\n  if (cls = "" || cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd" || cls = "NotifyIconOverflowWindow" || cls = "MultitaskingViewFrame" || cls = "ForegroundStaging" || cls = "Windows.UI.Core.CoreWindow" || cls = "tooltips_class32")\r\n    return false\r\n  t := ""\r\n  try t := Trim(WinGetTitle("ahk_id " hwnd))\r\n  if (t = "" || t = "E1_WinCycleHud")\r\n    return false\r\n  st := 0, ex := 0\r\n  try st := WinGetStyle("ahk_id " hwnd)\r\n  try ex := WinGetExStyle("ahk_id " hwnd)\r\n  mm := 0\r\n  try mm := WinGetMinMax("ahk_id " hwnd)\r\n  if (mm != -1 && !(st & 0x10000000))\r\n    return false\r\n  if ((ex & 0x80) && !(ex & 0x40000))\r\n    return false\r\n  return true\r\n}`);
+      fns.push(`E1_WinHistPrune() {\r\n  global E1_WinHist, E1_WinHistIdx\r\n  live := []\r\n  newIdx := 0\r\n  for i, h in E1_WinHist {\r\n    if WinExist("ahk_id " h) {\r\n      live.Push(h)\r\n      if (i <= E1_WinHistIdx)\r\n        newIdx := live.Length\r\n    }\r\n  }\r\n  E1_WinHist := live\r\n  if (E1_WinHist.Length = 0)\r\n    E1_WinHistIdx := 0\r\n  else if (newIdx < 1)\r\n    E1_WinHistIdx := 1\r\n  else if (newIdx > E1_WinHist.Length)\r\n    E1_WinHistIdx := E1_WinHist.Length\r\n  else\r\n    E1_WinHistIdx := newIdx\r\n}`);
+      fns.push(`E1_WinHistRecord(hwnd) {\r\n  global E1_WinHist, E1_WinHistIdx\r\n  if !E1_WinHistValid(hwnd)\r\n    return\r\n  E1_WinHistPrune()\r\n  if (E1_WinHistIdx > 0 && E1_WinHistIdx <= E1_WinHist.Length && E1_WinHist[E1_WinHistIdx] = hwnd)\r\n    return\r\n  while (E1_WinHist.Length > E1_WinHistIdx)\r\n    E1_WinHist.Pop()\r\n  for i, h in E1_WinHist {\r\n    if (h = hwnd) {\r\n      E1_WinHist.RemoveAt(i)\r\n      break\r\n    }\r\n  }\r\n  E1_WinHist.Push(hwnd)\r\n  while (E1_WinHist.Length > 40)\r\n    E1_WinHist.RemoveAt(1)\r\n  E1_WinHistIdx := E1_WinHist.Length\r\n}`);
+      fns.push(`E1_WinHistTick() {\r\n  global E1_WinHistLast, E1_WinHistExpect, E1_WinHistNavUntil\r\n  cur := WinExist("A")\r\n  if E1_WinHistExpect {\r\n    if (cur = E1_WinHistExpect) {\r\n      E1_WinHistExpect := 0\r\n      E1_WinHistLast := cur\r\n      return\r\n    }\r\n    if (A_TickCount <= E1_WinHistNavUntil)\r\n      return\r\n    E1_WinHistExpect := 0\r\n  }\r\n  if (!cur || cur = E1_WinHistLast)\r\n    return\r\n  if E1_WinHistValid(cur) {\r\n    E1_WinHistLast := cur\r\n    E1_WinHistRecord(cur)\r\n  }\r\n}`);
+      fns.push(`E1_WinHistInit() {\r\n  global E1_WinHist, E1_WinHistIdx, E1_WinHistLast\r\n  wins := WinGetList()\r\n  Loop wins.Length {\r\n    h := wins[wins.Length - A_Index + 1]\r\n    if !E1_WinHistValid(h)\r\n      continue\r\n    cloaked := 0\r\n    try DllCall("dwmapi\\DwmGetWindowAttribute", "Ptr", h, "UInt", 14, "Int*", &cloaked, "UInt", 4)\r\n    if cloaked\r\n      continue\r\n    E1_WinHist.Push(h)\r\n  }\r\n  while (E1_WinHist.Length > 40)\r\n    E1_WinHist.RemoveAt(1)\r\n  E1_WinHistIdx := E1_WinHist.Length\r\n  cur := WinExist("A")\r\n  if E1_WinHistValid(cur) {\r\n    E1_WinHistLast := cur\r\n    E1_WinHistRecord(cur)\r\n  }\r\n  SetTimer(E1_WinHistTick, 120)\r\n}`);
+      fns.push(`E1_WinHistStep(dir) {\r\n  global E1_WinHist, E1_WinHistIdx, E1_WinHistLast, E1_WinHistExpect, E1_WinHistNavUntil\r\n  E1_WinHistPrune()\r\n  cur := WinExist("A")\r\n  if (!E1_WinHistExpect && cur && cur != E1_WinHistLast && E1_WinHistValid(cur)) {\r\n    E1_WinHistLast := cur\r\n    E1_WinHistRecord(cur)\r\n  }\r\n  if (E1_WinHist.Length = 0) {\r\n    E1_WinNotice(dir < 0 ? "창되감기: 기록된 창이 없습니다." : "창감기: 기록된 창이 없습니다.")\r\n    return\r\n  }\r\n  idx := E1_WinHistIdx + dir\r\n  while (idx >= 1 && idx <= E1_WinHist.Length) {\r\n    target := E1_WinHist[idx]\r\n    if (target && WinExist("ahk_id " target) && target != cur) {\r\n      E1_WinHistIdx := idx\r\n      E1_WinHistLast := target\r\n      E1_WinHistExpect := target\r\n      E1_WinHistNavUntil := A_TickCount + 450\r\n      try {\r\n        if (WinGetMinMax("ahk_id " target) = -1)\r\n          WinRestore("ahk_id " target)\r\n        WinActivate("ahk_id " target)\r\n      }\r\n      return\r\n    }\r\n    idx += dir\r\n  }\r\n  E1_WinNotice(dir < 0 ? "창되감기: 더 이상 이전 창이 없습니다." : "창감기: 가장 최근 창입니다.")\r\n}`);
+    }
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0\r\nE1_WinHistInit()\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
