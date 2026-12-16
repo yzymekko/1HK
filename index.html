@@ -4997,6 +4997,7 @@ W_CleanTitle(title) {
   const V='0.14', EMPTY14=()=>({ctrl:'',alt:'',shift:'',win:'',key:''});
   const DEFAULT_STOP={ctrl:'A',alt:'A',shift:'',win:'',key:'F4'};
   const WIN_HOTKEY_DEFS14=[
+    {id:'winCapture',label:'창포획',desc:'드래그로 화면 영역을 캡처해 항상 최상단에 고정합니다 (드래그 이동 · 우클릭/ESC 닫기 · 휠 크기 · Ctrl+휠 투명도 · 더블클릭/Ctrl+C 복사).'},
     {id:'pinTop',label:'창고정',desc:'현재 활성 창의 항상 위(AlwaysOnTop)를 토글합니다.'},
     {id:'monitorHop',label:'창월담',desc:'현재 활성 창을 다른 모니터로 보냅니다 (반복 시 모니터 순환).'},
     {id:'desktopHop',label:'창워프',desc:'현재 활성 창만 다음 가상 데스크톱으로 보냅니다 (화면 유지 · 끝→1).'},
@@ -5096,7 +5097,7 @@ W_CleanTitle(title) {
     if(state.runtimeSettings?.winLayout?.enabled!==false){
       for(const d of WIN_LAYOUT_DEFS19){
         const hk=state.runtimeSettings?.winLayout?.hotkeys?.[d.id];
-        add(`__wlay_${d.id}__`,'창버튼 · 창배치',d.label,hk);
+        add(`__wlay_${d.id}__`,'창버튼 · 창기능',d.label,hk);
       }
     }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false)add(j.id,'파일작업',`${fg.name} / ${j.name||'파일작업'}`,j.shortcut);
@@ -5109,7 +5110,7 @@ W_CleanTitle(title) {
     if(except!=='__addAction__'&&hotkeysConflict15(state.runtimeSettings.addActionHotkey,h))return{id:'__addAction__',section:'실행 설정',name:'동작 추가 단축키'};
     for(const d of WIN_HOTKEY_DEFS14){
       const eid=`__win_${d.id}__`;
-      if(except!==eid&&hotkeysConflict15(state.runtimeSettings.winHotkeys?.[d.id],h))return{id:eid,section:'창버튼 · 창배치',name:d.label};
+      if(except!==eid&&hotkeysConflict15(state.runtimeSettings.winHotkeys?.[d.id],h))return{id:eid,section:'창버튼 · 창기능',name:d.label};
     }
     if(isBarePause14(h)&&except!=='__pause__')return{id:'__pause__',section:'실행 설정',name:'보조 긴급 종료 키 Pause'};
     return hotkeyEntries14('all').find(x=>x.id!==except&&hotkeysConflict15(x.h,h))||null;
@@ -5218,7 +5219,7 @@ W_CleanTitle(title) {
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
   const WIN_LAYOUT_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>';
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기억·호출</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창배치</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span id="wu14FootLabel">Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p id="wu14Desc">창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기억·호출</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span id="wu14FootLabel">Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p id="wu14Desc">창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
   }
   function renderWinLayout19(){
     ensure14();
@@ -5235,14 +5236,14 @@ W_CleanTitle(title) {
     $('#wu14GroupRow').style.display='none';
     $('#wu14SearchWrap').style.display='none';
     $('#wu14RuleHead').style.display='none';
-    $('#wu14FootLabel').textContent='Window Layout';
-    $('#wu14Kicker').textContent='WINDOW LAYOUT';
-    $('#wu14Title').textContent='창배치';
-    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창되감기·창앞감기·탭되감기·탭앞감기·창고정·창월담·창워프 단축키를 설정합니다.';
+    $('#wu14FootLabel').textContent='Window Tools';
+    $('#wu14Kicker').textContent='WINDOW TOOLS';
+    $('#wu14Title').textContent='창기능';
+    $('#wu14Desc').textContent='창포획(영역 캡처·상단 고정), 좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다.';
     $('#wu14Batch').style.display='none';
     $('#wu14Dup').style.display='none';
     $('#wu14Del').style.display='none';
-    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent='창배치';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent='창배치';$('#statusNodes').textContent=`단축키 ${activeCount}/${totalDefs}`}
+    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent='창기능';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent='창기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${totalDefs}`}
     const laySideHtml=WIN_LAYOUT_DEFS19.map(d=>{
       const hk=lay.hotkeys[d.id]||EMPTY14();
       const set=Boolean(hk.key||modifierOnlyInfo156(hk));
@@ -5287,13 +5288,22 @@ W_CleanTitle(title) {
     const snapDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='snap');
     const resizeDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='resize');
     const fillDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='fill');
+    const capDefs=WIN_HOTKEY_DEFS14.filter(d=>d.id==='winCapture');
     const histIds=['winRewind','winForward','tabRewind','tabForward'];
     const histDefs=WIN_HOTKEY_DEFS14.filter(d=>histIds.includes(d.id));
-    const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>!histIds.includes(d.id));
+    const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>!histIds.includes(d.id)&&d.id!=='winCapture');
     const ed=$('#wu14Editor');
     ed.innerHTML=`<div class="clip13-editor">
       ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치(좌·우/확대·축소/채우기)</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong>창배치 · 창 유틸리티</strong><small>설정된 단축키 ${activeCount} / ${totalDefs}개 · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
+      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong>창기능 · 배치 / 유틸리티 / 창포획</strong><small>설정된 단축키 ${activeCount} / ${totalDefs}개 · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
+      <section class="clip13-card">
+        <div class="clip13-card-title">신기능 · 창포획 (화면 영역 캡처 &amp; 최상단 고정)</div>
+        <div class="clip13-grid">${capDefs.map(renderUtilField).join('')}</div>
+        <div class="clip13-note" style="margin-top:10px">
+          <b>캡처:</b> 단축키 실행 → 화면이 어두워지면 <b>좌클릭 드래그</b>로 영역 지정 (<b>ESC</b> 또는 <b>우클릭</b>으로 취소)<br>
+          <b>고정 창 조작 (다중 창 지원):</b> <b>드래그</b> 이동 · <b>우클릭 / ESC</b> 닫기 · <b>마우스 휠</b> 크기 조절 · <b>Ctrl + 휠</b> 투명도 조절 · <b>더블클릭 / Ctrl+C</b> 클립보드 복사
+        </div>
+      </section>
       <section class="clip13-card">
         <div class="clip13-card-title">기능 1 · 좌 / 우 배치 (1/2 → 2/3 → 2/2 → 1/3 순환)</div>
         <div class="clip13-grid">${snapDefs.map(renderKeyField).join('')}</div>
@@ -5350,7 +5360,7 @@ W_CleanTitle(title) {
     };
     ed.querySelectorAll('[data-wlay-pick]').forEach(btn=>{
       const id=btn.dataset.wlayPick,def=WIN_LAYOUT_DEFS19.find(x=>x.id===id);
-      btn.onclick=()=>openHotkeyEditor({title:`창배치 · ${def?.label||id}`,value:lay.hotkeys[id]||EMPTY14(),exceptAutoId:`__wlay_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+      btn.onclick=()=>openHotkeyEditor({title:`창기능 · ${def?.label||id}`,value:lay.hotkeys[id]||EMPTY14(),exceptAutoId:`__wlay_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
     });
     ed.querySelectorAll('[data-wlay-clear]').forEach(btn=>{
       const id=btn.dataset.wlayClear;
@@ -5358,7 +5368,7 @@ W_CleanTitle(title) {
     });
     ed.querySelectorAll('[data-winhk-pick]').forEach(btn=>{
       const id=btn.dataset.winhkPick,def=WIN_HOTKEY_DEFS14.find(x=>x.id===id);
-      btn.onclick=()=>openHotkeyEditor({title:`창배치 · ${def?.label||id}`,value:whk[id]||EMPTY14(),exceptAutoId:`__win_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+      btn.onclick=()=>openHotkeyEditor({title:`창기능 · ${def?.label||id}`,value:whk[id]||EMPTY14(),exceptAutoId:`__win_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
     });
     ed.querySelectorAll('[data-winhk-clear]').forEach(btn=>{
       const id=btn.dataset.winhkClear;
@@ -6130,14 +6140,15 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false;
-    for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'}]){
+    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false;
+    for(const d of [{id:'winCapture',call:'E1_WinCapture()'},{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
       const lbl=api.hotkeyLabel(hk);
       if(!lbl)continue;
       const cond=api.hotIfExpr?.(hk)||'';
       bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.call}\r\n${cond?'#HotIf\r\n':''}`);
+      if(d.id==='winCapture')needWinCapFn=true;
       if(d.id==='pinTop')needPinFn=true;
       if(d.id==='monitorHop')needMonitorHopFn=true;
       if(d.id==='desktopHop')needHopFn=true;
@@ -6324,7 +6335,22 @@ W_CleanTitle(title) {
       fns.push(`E1_WinClearAll() {\r\n  global E1_ClearedWins\r\n  SetWinDelay(-1)\r\n  visible := E1_WinVisibleNormalList()\r\n  if !visible.Length {\r\n    E1_WinNotice("창치우기: 치울 창이 없습니다.")\r\n    return\r\n  }\r\n  animHwnds := []\r\n  for item in visible\r\n    animHwnds.Push(item.hwnd)\r\n  E1_WinDwmNoAnim(animHwnds, 1)\r\n  for item in visible\r\n    DllCall("ShowWindowAsync", "Ptr", item.hwnd, "Int", 7)\r\n  SetTimer(E1_WinDwmNoAnim.Bind(animHwnds, 0), -120)\r\n  merged := visible.Clone()\r\n  for prev in E1_ClearedWins {\r\n    if (!prev.hwnd || !DllCall("IsWindow", "Ptr", prev.hwnd))\r\n      continue\r\n    dup := false\r\n    for c in merged {\r\n      if (c.hwnd = prev.hwnd) {\r\n        dup := true\r\n        break\r\n      }\r\n    }\r\n    if !dup\r\n      merged.Push(prev)\r\n  }\r\n  E1_ClearedWins := merged\r\n  E1_WinNotice("창치우기: " visible.Length "개 창 숨김")\r\n}`);
       fns.push(`E1_WinRestoreAll() {\r\n  global E1_ClearedWins\r\n  SetWinDelay(-1)\r\n  if !E1_ClearedWins.Length {\r\n    E1_WinNotice("창채우기: 원복할 창이 없습니다.")\r\n    return\r\n  }\r\n  curVisItems := E1_WinVisibleNormalList()\r\n  keepHwnds := []\r\n  for it in curVisItems\r\n    keepHwnds.Push(it.hwnd)\r\n  curAct := WinExist("A")\r\n  keepAct := 0\r\n  for kh in keepHwnds {\r\n    if (kh = curAct) {\r\n      keepAct := kh\r\n      break\r\n    }\r\n  }\r\n  if (!keepAct && keepHwnds.Length)\r\n    keepAct := keepHwnds[1]\r\n  restHwnds := []\r\n  for item in E1_ClearedWins {\r\n    if (item.hwnd && DllCall("IsWindow", "Ptr", item.hwnd))\r\n      restHwnds.Push(item.hwnd)\r\n  }\r\n  E1_WinDwmNoAnim(restHwnds, 1)\r\n  restored := 0\r\n  topHwnd := 0\r\n  Loop E1_ClearedWins.Length {\r\n    item := E1_ClearedWins[E1_ClearedWins.Length - A_Index + 1]\r\n    h := item.hwnd\r\n    if (!h || !DllCall("IsWindow", "Ptr", h))\r\n      continue\r\n    if DllCall("IsIconic", "Ptr", h)\r\n      DllCall("ShowWindowAsync", "Ptr", h, "Int", item.wasMax ? 3 : 9)\r\n    restored += 1\r\n    topHwnd := h\r\n  }\r\n  if keepHwnds.Length {\r\n    E1_WinBringFrontList(keepHwnds, keepAct)\r\n    SetTimer(E1_WinBringFrontList.Bind(keepHwnds, keepAct), -80)\r\n  } else if (topHwnd && DllCall("IsWindow", "Ptr", topHwnd)) {\r\n    try WinActivate("ahk_id " topHwnd)\r\n  }\r\n  SetTimer(E1_WinDwmNoAnim.Bind(restHwnds, 0), -120)\r\n  E1_ClearedWins := []\r\n  if restored\r\n    E1_WinNotice("창채우기: " restored "개 창 원복" (keepHwnds.Length ? " (새 창 상단 유지)" : ""))\r\n  else\r\n    E1_WinNotice("창채우기: 원복할 창이 없습니다.")\r\n}`);
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    if(needWinCapFn){
+      fns.push(`E1_CapGetRoot(hwnd) {\r\n  global E1_CapPins\r\n  if !hwnd\r\n    return 0\r\n  if E1_CapPins.Has(hwnd)\r\n    return hwnd\r\n  root := DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr")\r\n  return (root && E1_CapPins.Has(root)) ? root : 0\r\n}`);
+      fns.push(`E1_CapCopyBitmap(hBmp) {\r\n  if !hBmp\r\n    return false\r\n  hCopy := DllCall("CopyImage", "Ptr", hBmp, "UInt", 0, "Int", 0, "Int", 0, "UInt", 0x2000, "Ptr")\r\n  if !hCopy\r\n    return false\r\n  if !DllCall("OpenClipboard", "Ptr", 0) {\r\n    DllCall("DeleteObject", "Ptr", hCopy)\r\n    return false\r\n  }\r\n  DllCall("EmptyClipboard")\r\n  ok := DllCall("SetClipboardData", "UInt", 2, "Ptr", hCopy, "Ptr")\r\n  DllCall("CloseClipboard")\r\n  if !ok {\r\n    DllCall("DeleteObject", "Ptr", hCopy)\r\n    return false\r\n  }\r\n  return true\r\n}`);
+      fns.push(`E1_CapScaleBitmap(srcBmp, srcW, srcH, dstW, dstH) {\r\n  hdcScreen := DllCall("GetDC", "Ptr", 0, "Ptr")\r\n  hdcSrc := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")\r\n  hdcDst := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")\r\n  oldSrc := DllCall("SelectObject", "Ptr", hdcSrc, "Ptr", srcBmp, "Ptr")\r\n  dstBmp := DllCall("CreateCompatibleBitmap", "Ptr", hdcScreen, "Int", dstW, "Int", dstH, "Ptr")\r\n  oldDst := DllCall("SelectObject", "Ptr", hdcDst, "Ptr", dstBmp, "Ptr")\r\n  DllCall("SetStretchBltMode", "Ptr", hdcDst, "Int", 4)\r\n  DllCall("SetBrushOrgEx", "Ptr", hdcDst, "Int", 0, "Int", 0, "Ptr", 0)\r\n  DllCall("StretchBlt", "Ptr", hdcDst, "Int", 0, "Int", 0, "Int", dstW, "Int", dstH, "Ptr", hdcSrc, "Int", 0, "Int", 0, "Int", srcW, "Int", srcH, "UInt", 0x00CC0020)\r\n  DllCall("SelectObject", "Ptr", hdcSrc, "Ptr", oldSrc)\r\n  DllCall("SelectObject", "Ptr", hdcDst, "Ptr", oldDst)\r\n  DllCall("DeleteDC", "Ptr", hdcSrc)\r\n  DllCall("DeleteDC", "Ptr", hdcDst)\r\n  DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdcScreen)\r\n  return dstBmp\r\n}`);
+      fns.push(`E1_CapScreenRect(x, y, w, h) {\r\n  hdcScreen := DllCall("GetDC", "Ptr", 0, "Ptr")\r\n  hdcMem := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")\r\n  hBmp := DllCall("CreateCompatibleBitmap", "Ptr", hdcScreen, "Int", w, "Int", h, "Ptr")\r\n  oldBmp := DllCall("SelectObject", "Ptr", hdcMem, "Ptr", hBmp, "Ptr")\r\n  DllCall("BitBlt", "Ptr", hdcMem, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", hdcScreen, "Int", x, "Int", y, "UInt", 0x40CC0020)\r\n  DllCall("SelectObject", "Ptr", hdcMem, "Ptr", oldBmp)\r\n  DllCall("DeleteDC", "Ptr", hdcMem)\r\n  DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdcScreen)\r\n  return hBmp\r\n}`);
+      fns.push(`E1_CapPinClose(hwnd, *) {\r\n  global E1_CapPins\r\n  if !E1_CapPins.Has(hwnd)\r\n    return\r\n  st := E1_CapPins[hwnd]\r\n  E1_CapPins.Delete(hwnd)\r\n  try st.gui.Destroy()\r\n  if st.hBmp\r\n    try DllCall("DeleteObject", "Ptr", st.hBmp)\r\n}`);
+      fns.push(`E1_CapPinResize(hwnd, newScale) {\r\n  global E1_CapPins\r\n  if !E1_CapPins.Has(hwnd)\r\n    return\r\n  st := E1_CapPins[hwnd]\r\n  sc := Max(0.2, Min(4.0, Round(newScale, 2)))\r\n  if (sc = st.scale)\r\n    return\r\n  nw := Max(24, Round(st.origW * sc))\r\n  nh := Max(24, Round(st.origH * sc))\r\n  WinGetPos(&wx, &wy, &ww, &wh, "ahk_id " hwnd)\r\n  nx := Round(wx + (ww - (nw + 2)) / 2)\r\n  ny := Round(wy + (wh - (nh + 2)) / 2)\r\n  scaledBmp := E1_CapScaleBitmap(st.hBmp, st.origW, st.origH, nw, nh)\r\n  if !scaledBmp\r\n    return\r\n  st.scale := sc\r\n  st.pic.Move(1, 1, nw, nh)\r\n  st.pic.Value := "HBITMAP:" scaledBmp\r\n  try WinMove(nx, ny, nw + 2, nh + 2, "ahk_id " hwnd)\r\n  E1_WinNotice("창포획 크기: " Round(sc * 100) "%")\r\n}`);
+      fns.push(`E1_CapOnLButtonDown(wParam, lParam, msg, hwnd) {\r\n  root := E1_CapGetRoot(hwnd)\r\n  if root {\r\n    PostMessage(0x00A1, 2, 0, , "ahk_id " root)\r\n    return 0\r\n  }\r\n}`);
+      fns.push(`E1_CapOnLButtonDblClk(wParam, lParam, msg, hwnd) {\r\n  global E1_CapPins\r\n  root := E1_CapGetRoot(hwnd)\r\n  if root {\r\n    if E1_CapCopyBitmap(E1_CapPins[root].hBmp)\r\n      E1_WinNotice("창포획: 클립보드에 복사했습니다.")\r\n    return 0\r\n  }\r\n}`);
+      fns.push(`E1_CapOnRButtonUp(wParam, lParam, msg, hwnd) {\r\n  root := E1_CapGetRoot(hwnd)\r\n  if root {\r\n    SetTimer(E1_CapPinClose.Bind(root), -10)\r\n    return 0\r\n  }\r\n}`);
+      fns.push(`E1_CapOnWheel(wParam, lParam, msg, hwnd) {\r\n  global E1_CapPins\r\n  root := E1_CapGetRoot(hwnd)\r\n  if !root {\r\n    MouseGetPos(, , &mWin)\r\n    root := E1_CapGetRoot(mWin)\r\n  }\r\n  if !root\r\n    return\r\n  d := (wParam >> 16) & 0xFFFF\r\n  if (d >= 0x8000)\r\n    d -= 0x10000\r\n  step := d > 0 ? 1 : -1\r\n  st := E1_CapPins[root]\r\n  if GetKeyState("Ctrl", "P") {\r\n    st.alpha := Max(60, Min(255, st.alpha + step * 20))\r\n    try WinSetTransparent(st.alpha, "ahk_id " root)\r\n    E1_WinNotice("창포획 투명도: " Round(st.alpha / 255 * 100) "%")\r\n  } else {\r\n    E1_CapPinResize(root, st.scale + step * 0.1)\r\n  }\r\n  return 0\r\n}`);
+      fns.push(`E1_CapOnKeyDown(wParam, lParam, msg, hwnd) {\r\n  global E1_CapPins\r\n  root := E1_CapGetRoot(hwnd)\r\n  if (root && wParam = 0x43 && GetKeyState("Ctrl", "P")) {\r\n    if E1_CapCopyBitmap(E1_CapPins[root].hBmp)\r\n      E1_WinNotice("창포획: 클립보드에 복사했습니다.")\r\n    return 0\r\n  }\r\n}`);
+      fns.push(`E1_CapPinCreate(hBmp, x, y, w, h) {\r\n  global E1_CapPins, E1_CapMsgReady\r\n  if !E1_CapMsgReady {\r\n    OnMessage(0x0201, E1_CapOnLButtonDown)\r\n    OnMessage(0x0203, E1_CapOnLButtonDblClk)\r\n    OnMessage(0x00A3, E1_CapOnLButtonDblClk)\r\n    OnMessage(0x0205, E1_CapOnRButtonUp)\r\n    OnMessage(0x020A, E1_CapOnWheel)\r\n    OnMessage(0x0100, E1_CapOnKeyDown)\r\n    E1_CapMsgReady := true\r\n  }\r\n  g := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow", "E1_CapPin")\r\n  g.BackColor := "38BDF8"\r\n  g.MarginX := 0, g.MarginY := 0\r\n  pic := g.Add("Picture", "x1 y1 w" w " h" h " +0xE +0x40 +0x100", "HBITMAP:*" hBmp)\r\n  hwnd := g.Hwnd\r\n  g.OnEvent("Escape", E1_CapPinClose.Bind(hwnd))\r\n  g.OnEvent("Close", E1_CapPinClose.Bind(hwnd))\r\n  E1_CapPins[hwnd] := {gui: g, pic: pic, hBmp: hBmp, origW: w, origH: h, scale: 1.0, alpha: 255}\r\n  g.Show("x" (x - 1) " y" (y - 1) " w" (w + 2) " h" (h + 2))\r\n}`);
+      fns.push(`E1_WinCapture() {\r\n  global E1_CapActive\r\n  if E1_CapActive\r\n    return\r\n  E1_CapActive := true\r\n  CoordMode("Mouse", "Screen")\r\n  vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)\r\n  ov := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow", "E1_CapOverlay")\r\n  ov.BackColor := "000000"\r\n  ov.Show("x" vx " y" vy " w" vw " h" vh)\r\n  try WinSetTransparent(95, ov.Hwnd)\r\n  bT := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bT.BackColor := "38BDF8"\r\n  bB := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bB.BackColor := "38BDF8"\r\n  bL := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bL.BackColor := "38BDF8"\r\n  bR := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bR.BackColor := "38BDF8"\r\n  canceled := false\r\n  sx := 0, sy := 0, rx := 0, ry := 0, rw := 0, rh := 0\r\n  try {\r\n    while !GetKeyState("LButton", "P") {\r\n      if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n        canceled := true\r\n        break\r\n      }\r\n      ToolTip("창포획: 좌클릭 드래그로 영역 지정 · ESC/우클릭 취소")\r\n      Sleep(12)\r\n    }\r\n    if !canceled {\r\n      MouseGetPos(&sx, &sy)\r\n      while GetKeyState("LButton", "P") {\r\n        if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n          canceled := true\r\n          break\r\n        }\r\n        MouseGetPos(&cx, &cy)\r\n        rx := Min(sx, cx), ry := Min(sy, cy)\r\n        rw := Abs(cx - sx), rh := Abs(cy - sy)\r\n        if (rw >= 2 && rh >= 2) {\r\n          bT.Show("NA x" rx " y" ry " w" rw " h2")\r\n          bB.Show("NA x" rx " y" (ry + rh - 2) " w" rw " h2")\r\n          bL.Show("NA x" rx " y" ry " w2 h" rh)\r\n          bR.Show("NA x" (rx + rw - 2) " y" ry " w2 h" rh)\r\n          ToolTip(rw " × " rh)\r\n        }\r\n        Sleep(10)\r\n      }\r\n    }\r\n  } finally {\r\n    ToolTip()\r\n    try ov.Destroy()\r\n    try bT.Destroy()\r\n    try bB.Destroy()\r\n    try bL.Destroy()\r\n    try bR.Destroy()\r\n    E1_CapActive := false\r\n  }\r\n  if (canceled || rw < 8 || rh < 8)\r\n    return\r\n  Sleep(45)\r\n  hBmp := E1_CapScreenRect(rx, ry, rw, rh)\r\n  if !hBmp {\r\n    E1_WinNotice("창포획 실패")\r\n    return\r\n  }\r\n  E1_CapPinCreate(hBmp, rx, ry, rw, rh)\r\n}`);
+    }
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
@@ -10314,7 +10340,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
   const CAT_META={
     auto:{label:'자동화',color:'#2563eb'},
     winSlot:{label:'창버튼',color:'#7c3aed'},
-    winLayout:{label:'창배치·유틸',color:'#ea580c'},
+    winLayout:{label:'창기능',color:'#ea580c'},
     file:{label:'파일작업',color:'#16a34a'},
     clip:{label:'클립보드',color:'#db2777'},
     keymap:{label:'키매핑',color:'#0891b2'},
@@ -10499,16 +10525,17 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const layOn=state.runtimeSettings?.winLayout?.enabled!==false;
     const layNames={left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'};
     for(const [id,lbl] of Object.entries(layNames)){
-      push('winLayout','창배치',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
+      push('winLayout','창기능',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
     }
     const utilNames={
+      winCapture:'창포획',
       pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',
       winClear:'창치우기',winRestoreAll:'창채우기',
       winRewind:'창되감기',winForward:'창앞감기',
       tabRewind:'탭되감기',tabForward:'탭앞감기'
     };
     for(const [id,lbl] of Object.entries(utilNames)){
-      push('winLayout','창 유틸',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
+      push('winLayout','창기능',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
     }
     for(const fg of state.fileJobGroups||[]){
       const gOn=fg.enabled!==false;
