@@ -397,7 +397,7 @@ function E1_applyDefaultDelay145(node){
     <button class="rail-logo" id="railHome" title="자동화"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></button>
     <button class="nav-btn active" id="automationNavBtn" title="자동화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 5 11 7-11 7z"/></svg></button>
     <button class="nav-btn" id="winUtilNavBtn" title="창버튼"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></button>
-    <button class="nav-btn" id="filesNavBtn" title="파일작업"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
+    <button class="nav-btn" id="filesNavBtn" title="기타AHK"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
     <button class="nav-btn" id="clipboardNavBtn" title="클립보드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 8h6"/></svg></button>
     <button class="nav-btn" id="replaceNavBtn" title="텍스트 대치"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
     <button class="nav-btn" id="keymapNavBtn" title="키매핑"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M19 10h.01M8 14h8"/></svg></button>
@@ -604,18 +604,19 @@ function E1_applyDefaultDelay145(node){
     <section class="files-layout" id="filesLayout" hidden aria-live="polite">
       <aside class="files-sidebar" id="filesSidebar">
         <div class="files-side-head">
-          <div class="files-side-title"><strong>파일작업</strong><button type="button" class="keymap-group-toggle1510" id="filesGroupToggle" title="현재 그룹 활성/비활성">ON</button><span id="filesTotalCount">0</span></div>
-          <div class="keymap-group-row" style="margin-top:8px"><select id="filesGroup"></select><button type="button" class="keymap-square" id="filesGroupAdd" title="그룹 추가">+</button><button type="button" class="keymap-square" id="filesGroupMore" title="그룹 관리">⋯</button></div>
+          <div class="files-side-title"><strong>기타AHK</strong><button type="button" class="keymap-group-toggle1510" id="filesGroupToggle" title="현재 그룹 활성/비활성">ON</button><span id="filesTotalCount">0</span></div>
+          <div id="filesSubtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="filesTabCustom" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="filesTabSolo" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">단독기능</button></div>
+          <div class="keymap-group-row" id="filesGroupRow" style="margin-top:6px"><select id="filesGroup"></select><button type="button" class="keymap-square" id="filesGroupAdd" title="그룹 추가">+</button><button type="button" class="keymap-square" id="filesGroupMore" title="그룹 관리">⋯</button></div>
         </div>
-        <label class="files-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="filesSearch" placeholder="파일 작업 검색"></label>
-        <div class="files-rule-head"><span>PORTALS</span><button type="button" id="filesJobAdd">+ 새 작업</button></div>
+        <label class="files-search" id="filesSearchWrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="filesSearch" placeholder="작업 검색"></label>
+        <div class="files-rule-head" id="filesRuleHead"><span>TASKS</span><button type="button" id="filesJobAdd">+ 새 작업</button></div>
         <div class="files-list" id="filesList"></div>
-        <div class="files-side-foot"><span>1.4</span><span>Local portals</span></div>
+        <div class="files-side-foot"><span>2.0</span><span id="filesFootLabel">Custom AHK</span></div>
       </aside>
       <section class="files-main">
         <div class="files-main-inner">
           <div class="files-head">
-            <div class="files-title"><span class="files-kicker">FILE PORTAL</span><h1 id="filesPageTitle">파일작업</h1><p>Windows 탐색기에서 선택한 파일을 지정한 규칙으로 이동·복사·이름변경합니다.</p></div>
+            <div class="files-title"><span class="files-kicker" id="filesKicker">ETC AHK</span><h1 id="filesPageTitle">기타AHK</h1><p id="filesPageDesc">파일 이동·복사·열기, 링크 열기, 신규다운복사 등 사용자 설정 작업을 관리합니다.</p></div>
             <div class="files-head-actions"><button type="button" class="btn files-mobile-list" id="filesMobileList"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="txt">목록</span></button><button type="button" class="btn" id="filesDuplicateBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><span class="txt">복제</span></button><button type="button" class="btn danger" id="filesDeleteBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/></svg><span class="txt">삭제</span></button></div>
           </div>
           <div id="filesEditor"></div>
@@ -1965,17 +1966,28 @@ body.module-view #addActionTop{display:none}
 (()=>{
   const layout=$('#filesLayout'); if(!layout)return;
   const EMPTY11=()=>({ctrl:'',alt:'',shift:'',win:'',key:''});
+  const ETC_SOLO_DEFS24=[
+    {id:'copyExplorerPath',badge:'탐색기',badgeClass:'blue',label:'경로복사',sub:'현재 활성화된 탐색기(폴더) 창의 주소를 클립보드로 복사',desc:'Windows 탐색기 창(Windows 11 다중 탭의 활성 탭 포함) 또는 바탕화면에서 단축키를 누르면 현재 폴더의 전체 경로가 클립보드에 즉시 복사됩니다.'}
+  ];
+  window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
   const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사'};
   const BROWSER_LABEL={chrome:'크롬 (Chrome)',default:'기본 브라우저',edge:'엣지 (Edge)',whale:'웨일 (Whale)',firefox:'파이어폭스 (Firefox)',custom:'직접 지정 (EXE)'};
   const RENAME_LABEL={none:'변경 없음',prefix:'앞에 붙이기',suffix:'뒤에 붙이기',replace:'찾아 바꾸기'};
   const COLLISION_LABEL={number:'번호 붙이기',skip:'건너뛰기',overwrite:'덮어쓰기'};
-  const fu={groupId:loadLastGroups18().files||'',id:'',query:''};
+  const fu={groupId:loadLastGroups18().files||'',id:'',query:'',subtab:'custom'};
   function syncFiles11(){
     if(!Array.isArray(state.fileJobGroups))return;
     state.fileJobs=state.fileJobGroups.flatMap(g=>Array.isArray(g.jobs)?g.jobs:[]);
   }
   function ensure11(){
     let changed=false;
+    state.runtimeSettings=state.runtimeSettings||{};
+    if(!state.runtimeSettings.etcSolo||typeof state.runtimeSettings.etcSolo!=='object')state.runtimeSettings.etcSolo={enabled:true,hotkeys:{}};
+    if(typeof state.runtimeSettings.etcSolo.enabled!=='boolean')state.runtimeSettings.etcSolo.enabled=true;
+    if(!state.runtimeSettings.etcSolo.hotkeys||typeof state.runtimeSettings.etcSolo.hotkeys!=='object')state.runtimeSettings.etcSolo.hotkeys={};
+    for(const d of ETC_SOLO_DEFS24){
+      if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
+    }
     if(!Array.isArray(state.fileJobGroups)||!state.fileJobGroups.length){
       const legacy=Array.isArray(state.fileJobs)?state.fileJobs.slice():[];
       state.fileJobGroups=[{id:uid('fgrp'),name:'기본',enabled:true,jobs:legacy}];
@@ -2020,7 +2032,7 @@ body.module-view #addActionTop{display:none}
   ensure11();
   function fGroup(){ensure11();return state.fileJobGroups.find(g=>g.id===fu.groupId)||state.fileJobGroups[0]||null}
   function job11(){const g=fGroup();return g?.jobs?.find(x=>x.id===fu.id)||g?.jobs?.[0]||null}
-  function fresh11(){return{id:uid('filejob'),name:'새 파일 작업',shortcut:EMPTY11(),operation:'move',target:'',programPath:'',targetKind:'folder',path:'',url:'',browser:'chrome',browserPath:'',sourceDir:'',downAction:'copy',downSort:'created',behavior:'reuse',renameMode:'none',prefix:'',suffix:'',find:'',replacement:'',collision:'number',createTarget:true,openTarget:false,enabled:true}}
+  function fresh11(){return{id:uid('filejob'),name:'새 작업',shortcut:EMPTY11(),operation:'move',target:'',programPath:'',targetKind:'folder',path:'',url:'',browser:'chrome',browserPath:'',sourceDir:'',downAction:'copy',downSort:'created',behavior:'reuse',renameMode:'none',prefix:'',suffix:'',find:'',replacement:'',collision:'number',createTarget:true,openTarget:false,enabled:true}}
   function opts11(items,val){return items.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}
   function splitName11(name){const i=name.lastIndexOf('.');return i>0?{base:name.slice(0,i),ext:name.slice(i)}:{base:name,ext:''}}
   function renamed11(name,j){const p=splitName11(name);let b=p.base;switch(j.renameMode){case'prefix':b=(j.prefix||'')+b;break;case'suffix':b=b+(j.suffix||'');break;case'replace':if(j.find)b=b.split(j.find).join(j.replacement||'');break}return b+p.ext}
@@ -2050,16 +2062,103 @@ body.module-view #addActionTop{display:none}
     if(j.renameMode==='replace'&&!j.find)out.push('찾을 내용을 입력하세요.');
     return out;
   }
-  // Extend the single 1.3 shortcut namespace to file portals.
+  // Extend the single 1.3 shortcut namespace to 기타AHK.
   const baseConflict11=findHotkeyConflict;
   findHotkeyConflict=function(h,exceptId=''){
     const base=baseConflict11(h,exceptId);if(base)return base;const sig=hotkeySignature(h);if(!sig)return null;
     for(const g of state.fileJobGroups||[]){
       if(g.enabled===false)continue;
-      for(const j of g.jobs||[])if(j.enabled!==false&&j.id!==exceptId&&hotkeySignature(j.shortcut)===sig)return{g:{name:`파일작업 · ${g.name}`},a:{name:j.name||'파일 작업'}};
+      for(const j of g.jobs||[])if(j.enabled!==false&&j.id!==exceptId&&hotkeySignature(j.shortcut)===sig)return{g:{name:`기타AHK · ${g.name}`},a:{name:j.name||'기타AHK'}};
+    }
+    if(state.runtimeSettings?.etcSolo?.enabled!==false){
+      for(const d of ETC_SOLO_DEFS24){
+        const eid=`__etcsolo_${d.id}__`;
+        if(eid!==exceptId&&hotkeySignature(state.runtimeSettings.etcSolo.hotkeys?.[d.id])===sig)return{g:{name:'기타AHK · 단독기능'},a:{name:d.label}};
+      }
     }
     return null;
   };
+  function renderSolo11(){
+    ensure11();
+    const solo=state.runtimeSettings.etcSolo;
+    const isOn=solo.enabled!==false;
+    const hasKey=hk=>Boolean(hk?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk)));
+    const activeCount=ETC_SOLO_DEFS24.filter(d=>hasKey(solo.hotkeys[d.id])).length;
+    $('#filesTotalCount').textContent=`${activeCount}/${ETC_SOLO_DEFS24.length}`;
+    const gt=$('#filesGroupToggle');
+    if(gt){gt.textContent=isOn?'ON':'OFF';gt.classList.toggle('off',!isOn);gt.setAttribute('aria-pressed',isOn?'true':'false')}
+    $('#filesGroupRow').style.display='none';
+    $('#filesSearchWrap').style.display='none';
+    $('#filesRuleHead').style.display='none';
+    $('#filesFootLabel').textContent='Solo AHK';
+    $('#filesKicker').textContent='ETC AHK · SOLO';
+    $('#filesPageTitle').textContent='단독기능';
+    $('#filesPageDesc').textContent='별도 세부 설정 없이 고정된 기능에 단축키만 지정해 바로 사용합니다.';
+    $('#filesDuplicateBtn').style.display='none';
+    $('#filesDeleteBtn').style.display='none';
+    if(!layout.hidden){$('#crumbGroup').textContent='기타AHK';$('#crumbAuto').textContent='단독기능';$('#statusGroup').textContent='기타AHK';$('#statusAuto').textContent='단독기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
+    $('#filesList').innerHTML=ETC_SOLO_DEFS24.map(d=>{
+      const hk=solo.hotkeys[d.id]||EMPTY11();
+      const set=hasKey(hk);
+      const txt=set?formatHotkey(hk):'미지정';
+      return `<button type="button" class="files-item ${set?'active':''} ${!isOn?'off':''}" data-etcsolo-jump="${d.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="files-item-badge">${set?'SET':'-'}</span></button>`;
+    }).join('');
+    $$('[data-etcsolo-jump]',layout).forEach(b=>b.onclick=()=>{
+      const target=$(`#etcSoloCard_${b.dataset.etcsoloJump}`);
+      if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+      layout.classList.remove('list-open');
+    });
+    const ed=$('#filesEditor');
+    ed.innerHTML=`<div class="files-editor wf23-wrap">
+      ${!isOn?`<div class="files-warning">현재 <b>기타AHK · 단독기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 단독기능 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
+      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타AHK · 단독기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>단독기능 활성</label></section>
+      ${ETC_SOLO_DEFS24.map(d=>{
+        const hk=solo.hotkeys[d.id]||EMPTY11();
+        const set=hasKey(hk);
+        const txt=set?formatHotkey(hk):'미지정';
+        const cf=isOn?findHotkeyConflict(hk,`__etcsolo_${d.id}__`):null;
+        const cfTxt=cf?`${cf.g?.name||''} / ${cf.a?.name||''}`:'';
+        return `<section class="files-card wf23-card" id="etcSoloCard_${d.id}">
+          <div class="wf23-head">
+            <span class="wf23-badge ${esc(d.badgeClass||'blue')}">${esc(d.badge||'기능')}</span>
+            <div class="wf23-head-txt">
+              <h3>${esc(d.label)}</h3>
+              <span>${esc(d.sub)}</span>
+            </div>
+          </div>
+          <div class="files-grid">
+            <div class="files-field wide">
+              <span>실행 단축키</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button type="button" class="files-shortcut-button" style="flex:1" data-etcsolo-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>설정</em></button>
+                <button type="button" class="btn" data-etcsolo-clear="${d.id}" ${set?'':'disabled'} title="단축키 해제">해제</button>
+              </div>
+            </div>
+          </div>
+          ${cfTxt?`<div class="files-warning" style="margin-top:8px">충돌 · ${esc(cfTxt)}</div>`:''}
+          <div class="files-folder-note" style="margin-top:10px">${esc(d.desc)}</div>
+        </section>`;
+      }).join('')}
+    </div>`;
+    $('#etcSoloEnabled').onchange=()=>{
+      commit(()=>{state.runtimeSettings.etcSolo.enabled=$('#etcSoloEnabled').checked},{render:false});
+      markSaving();renderFiles11();
+    };
+    $$('[data-etcsolo-pick]',ed).forEach(btn=>{
+      const id=btn.dataset.etcsoloPick,def=ETC_SOLO_DEFS24.find(x=>x.id===id);
+      btn.onclick=()=>openHotkeyEditor({mode:'shortcut',title:`기타AHK · ${def?.label||id}`,value:solo.hotkeys[id]||EMPTY11(),exceptAutoId:`__etcsolo_${id}__`,onApply:v=>{
+        commit(()=>{state.runtimeSettings.etcSolo.hotkeys[id]=v||EMPTY11()},{render:false});
+        markSaving();renderFiles11();toast(`${def?.label||id} 단축키를 저장했습니다.`,'good');
+      }});
+    });
+    $$('[data-etcsolo-clear]',ed).forEach(btn=>{
+      const id=btn.dataset.etcsoloClear;
+      btn.onclick=()=>{
+        commit(()=>{state.runtimeSettings.etcSolo.hotkeys[id]=EMPTY11()},{render:false});
+        markSaving();renderFiles11();
+      };
+    });
+  }
   function renderList11(){
     ensure11();
     const g=fGroup(),q=fu.query.trim().toLowerCase();
@@ -2074,13 +2173,23 @@ body.module-view #addActionTop{display:none}
       gt.classList.toggle('off',off);
       gt.setAttribute('aria-pressed',off?'false':'true');
     }
-    $('#filesList').innerHTML=items.length?items.map(j=>`<button type="button" class="files-item ${j.id===fu.id?'active':''} ${j.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-file-id="${j.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(j.name||'파일 작업')}</strong><small>${esc(formatHotkey(j.shortcut))}</small></span><span class="files-item-badge">${esc(j.enabled===false?'OFF':(j.operation==='openPath'?(j.targetKind==='file'?'파일 열기':'폴더 열기'):(OP_LABEL[j.operation]||'작업')))}</span></button>`).join(''):`<div class="files-list-empty">${q?'검색 결과가 없습니다.':'이 그룹에 파일 작업이 없습니다.<br>「새 작업」으로 시작하세요.'}</div>`;
+    $('#filesList').innerHTML=items.length?items.map(j=>`<button type="button" class="files-item ${j.id===fu.id?'active':''} ${j.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-file-id="${j.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(j.name||'작업')}</strong><small>${esc(formatHotkey(j.shortcut))}</small></span><span class="files-item-badge">${esc(j.enabled===false?'OFF':(j.operation==='openPath'?(j.targetKind==='file'?'파일 열기':'폴더 열기'):(OP_LABEL[j.operation]||'작업')))}</span></button>`).join(''):`<div class="files-list-empty">${q?'검색 결과가 없습니다.':'이 그룹에 작업이 없습니다.<br>「새 작업」으로 시작하세요.'}</div>`;
     $$('[data-file-id]',layout).forEach(b=>b.onclick=()=>{fu.id=b.dataset.fileId;layout.classList.remove('list-open');renderFiles11()});
   }
   function renderEditor11(){
-    const g=fGroup(),j=job11(),ed=$('#filesEditor');$('#filesPageTitle').textContent=j?.name||'파일작업';$('#filesDuplicateBtn').disabled=!j;$('#filesDeleteBtn').disabled=!j;
-    const groupOffNotice=g&&g.enabled===false?`<div class="files-warning">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 파일작업 단축키가 생성·실행됩니다.</div>`:'';
-    if(!j){ed.innerHTML=`${groupOffNotice}<div class="files-empty"><strong>파일 작업이 없습니다.</strong><span>왼쪽의 「새 작업」으로 첫 포탈을 만드세요.</span></div>`;return}
+    const g=fGroup(),j=job11(),ed=$('#filesEditor');
+    $('#filesGroupRow').style.display='';
+    $('#filesSearchWrap').style.display='';
+    $('#filesRuleHead').style.display='';
+    $('#filesFootLabel').textContent='Custom AHK';
+    $('#filesKicker').textContent='ETC AHK · CUSTOM';
+    $('#filesPageTitle').textContent=j?.name||'기타AHK';
+    $('#filesPageDesc').textContent='파일 이동·복사·열기, 링크 열기, 신규다운복사 등 사용자 설정 작업을 관리합니다.';
+    $('#filesDuplicateBtn').style.display='';
+    $('#filesDeleteBtn').style.display='';
+    $('#filesDuplicateBtn').disabled=!j;$('#filesDeleteBtn').disabled=!j;
+    const groupOffNotice=g&&g.enabled===false?`<div class="files-warning">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 기타AHK 단축키가 생성·실행됩니다.</div>`:'';
+    if(!j){ed.innerHTML=`${groupOffNotice}<div class="files-empty"><strong>등록된 작업이 없습니다.</strong><span>왼쪽의 「새 작업」으로 첫 작업을 만드세요.</span></div>`;return}
     const sample='보고서.pdf',result=renamed11(sample,j),issues=issue11(j),isOpenWith=j.operation==='openWith',isOpenPath=j.operation==='openPath',isOpenUrl=j.operation==='openUrl',isCopyDown=j.operation==='copyLatestDown',isFileKind=j.targetKind==='file';
     ed.innerHTML=`<div class="files-editor">
       ${groupOffNotice}
@@ -2116,11 +2225,26 @@ body.module-view #addActionTop{display:none}
     </div>`;
     bindEditor11();
   }
-  function renderFiles11(){ensure11();renderList11();renderEditor11();if(!layout.hidden){const g=fGroup();$('#crumbGroup').textContent=`파일작업 · ${g?.name||'기본'}`;$('#crumbAuto').textContent=job11()?.name||'포탈';$('#statusGroup').textContent=g?.name||'파일작업';$('#statusAuto').textContent=job11()?.name||'작업 없음';$('#statusNodes').textContent=`포탈 ${state.fileJobs.length}`}}
-  function saveField11(el){const g=fGroup(),j=job11();if(!g||!j)return;const k=el.dataset.fileField;let v=el.type==='checkbox'?el.checked:el.value;commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x[k]=v;syncFiles11()},{render:false});if(['operation','renameMode','targetKind','behavior','browser','downAction','downSort'].includes(k))renderFiles11();else{if(k==='name'){renderList11();$('#filesPageTitle').textContent=v||'파일작업';const h=$('.files-hero-copy strong',layout);if(h)h.textContent=v||'파일작업'}else if(k==='enabled'){renderList11()}markSaving()}}
+  function renderFiles11(){
+    ensure11();
+    const isSolo=fu.subtab==='solo';
+    const tabCustom=$('#filesTabCustom'),tabSolo=$('#filesTabSolo');
+    if(tabCustom&&tabSolo){
+      tabCustom.style.background=isSolo?'transparent':'#fff';
+      tabCustom.style.color=isSolo?'#667085':'#1d2939';
+      tabCustom.style.boxShadow=isSolo?'none':'0 1px 2px rgba(16,24,40,.08)';
+      tabSolo.style.background=isSolo?'#fff':'transparent';
+      tabSolo.style.color=isSolo?'#1d2939':'#667085';
+      tabSolo.style.boxShadow=isSolo?'0 1px 2px rgba(16,24,40,.08)':'none';
+    }
+    if(isSolo){renderSolo11();return}
+    renderList11();renderEditor11();
+    if(!layout.hidden){const g=fGroup();$('#crumbGroup').textContent=`기타AHK · ${g?.name||'기본'}`;$('#crumbAuto').textContent=job11()?.name||'설정기능';$('#statusGroup').textContent=g?.name||'기타AHK';$('#statusAuto').textContent=job11()?.name||'작업 없음';$('#statusNodes').textContent=`작업 ${state.fileJobs.length}`}
+  }
+  function saveField11(el){const g=fGroup(),j=job11();if(!g||!j)return;const k=el.dataset.fileField;let v=el.type==='checkbox'?el.checked:el.value;commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x[k]=v;syncFiles11()},{render:false});if(['operation','renameMode','targetKind','behavior','browser','downAction','downSort'].includes(k))renderFiles11();else{if(k==='name'){renderList11();$('#filesPageTitle').textContent=v||'기타AHK';const h=$('.files-hero-copy strong',layout);if(h)h.textContent=v||'기타AHK'}else if(k==='enabled'){renderList11()}markSaving()}}
   function bindEditor11(){
     $$('[data-file-field]',layout).forEach(el=>{const evt=el.type==='checkbox'||el.tagName==='SELECT'?'change':'change';el.addEventListener(evt,()=>saveField11(el));if(el.tagName==='INPUT'&&el.type!=='checkbox')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})});
-    $('#filesShortcutBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;openHotkeyEditor({mode:'shortcut',title:`${j.name} · 실행 단축키`,value:j.shortcut,exceptAutoId:j.id,onApply:v=>{commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.shortcut=v;syncFiles11()},{render:false});renderFiles11();toast('파일작업 단축키를 저장했습니다.','good')}})});
+    $('#filesShortcutBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;openHotkeyEditor({mode:'shortcut',title:`${j.name} · 실행 단축키`,value:j.shortcut,exceptAutoId:j.id,onApply:v=>{commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.shortcut=v;syncFiles11()},{render:false});renderFiles11();toast('기타AHK 단축키를 저장했습니다.','good')}})});
     $('#filesGroupMove')?.addEventListener('change',e=>{
       const g=fGroup(),j=job11(),gid=e.target.value;if(!g||!j||gid===g.id)return;
       commit(()=>{
@@ -2138,12 +2262,21 @@ body.module-view #addActionTop{display:none}
   function hideFiles11(){layout.hidden=true;layout.classList.remove('list-open');document.body.classList.remove('files-view')}
   $('#filesNavBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();showFiles11()},true);
   ['#automationNavBtn','#replaceNavBtn','#keymapNavBtn','#clipboardNavBtn','#collectionNavBtn','#railHome','#topBrand'].forEach(sel=>$(sel)?.addEventListener('click',()=>hideFiles11(),true));
+  $('#filesTabCustom')?.addEventListener('click',()=>{fu.subtab='custom';renderFiles11()});
+  $('#filesTabSolo')?.addEventListener('click',()=>{fu.subtab='solo';renderFiles11()});
   $('#filesMobileList')?.addEventListener('click',()=>layout.classList.toggle('list-open'));
   $('#filesSearch')?.addEventListener('input',e=>{fu.query=e.target.value;renderList11()});
   const gm11=$('#filesGroupMore');if(gm11&&ICONS?.more)gm11.innerHTML=ICONS.more;
   const ui13_11=()=>window.easy1HK13UI||{};
   $('#filesGroup')?.addEventListener('change',e=>{fu.groupId=e.target.value;fu.id='';renderFiles11()});
   $('#filesGroupToggle')?.addEventListener('click',()=>{
+    if(fu.subtab==='solo'){
+      const next=state.runtimeSettings.etcSolo.enabled===false;
+      commit(()=>{state.runtimeSettings.etcSolo.enabled=next},{render:false});
+      markSaving();renderFiles11();
+      toast(next?'기타AHK 단독기능을 사용합니다.':'기타AHK 단독기능을 비활성화했습니다.',next?'good':'');
+      return;
+    }
     const g=fGroup();if(!g)return;
     const next=g.enabled===false;
     commit(()=>{g.enabled=next},{render:false});
@@ -2151,7 +2284,7 @@ body.module-view #addActionTop{display:none}
     toast(next?`「${g.name}」 그룹을 사용합니다.`:`「${g.name}」 그룹을 비활성화했습니다.`,next?'good':'');
   });
   $('#filesGroupAdd')?.addEventListener('click',()=>{
-    ui13_11().openName13?.({title:'새 파일작업 그룹',value:'새 그룹',onApply:name=>{
+    ui13_11().openName13?.({title:'새 기타AHK 그룹',value:'새 그룹',onApply:name=>{
       commit(()=>{const g={id:uid('fgrp'),name,enabled:true,jobs:[]};state.fileJobGroups.push(g);fu.groupId=g.id;fu.id='';syncFiles11()},{render:false});
       markSaving();renderFiles11();toast(`「${name}」 그룹을 추가했습니다.`,'good');
     }});
@@ -2159,14 +2292,14 @@ body.module-view #addActionTop{display:none}
   $('#filesGroupMore')?.addEventListener('click',()=>{
     const g=fGroup();if(!g)return;
     ui13_11().openGroupManager13?.({
-      title:'파일작업 그룹 관리',group:g,countLabel:`작업 ${g.jobs.length}개`,canDelete:state.fileJobGroups.length>1,
+      title:'기타AHK 그룹 관리',group:g,countLabel:`작업 ${g.jobs.length}개`,canDelete:state.fileJobGroups.length>1,
       onRename:name=>{commit(()=>{g.name=name},{render:false});markSaving();renderFiles11()},
       onDelete:()=>{if(confirm(`「${g.name}」 그룹을 삭제할까요? 작업도 함께 삭제됩니다.`)){commit(()=>{state.fileJobGroups=state.fileJobGroups.filter(x=>x.id!==g.id);fu.groupId=state.fileJobGroups[0]?.id||'';fu.id='';syncFiles11()},{render:false});markSaving();renderFiles11()}}
     });
   });
-  $('#filesJobAdd')?.addEventListener('click',()=>{const g=fGroup();if(!g)return;let id='';commit(()=>{const j=fresh11();g.jobs.push(j);id=j.id;syncFiles11()},{render:false});fu.id=id;renderFiles11();toast('파일 작업을 추가했습니다.','good')});
-  $('#filesDuplicateBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;const live={};$$('[data-file-field]',layout).forEach(el=>{live[el.dataset.fileField]=el.type==='checkbox'?el.checked:el.value});let id='';commit(()=>{const cp={...clone(j),...live};cp.id=uid('filejob');cp.name=(cp.name||j.name||'파일 작업')+' 복사본';g.jobs.splice(g.jobs.indexOf(j)+1,0,cp);id=cp.id;syncFiles11()},{render:false});fu.id=id;renderFiles11();toast('파일 작업을 복제했습니다.','good')});
-  $('#filesDeleteBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j||!confirm(`「${j.name}」 파일 작업을 삭제할까요?`))return;commit(()=>{g.jobs=g.jobs.filter(x=>x.id!==j.id);syncFiles11()},{render:false});fu.id=g.jobs[0]?.id||'';renderFiles11();toast('파일 작업을 삭제했습니다.')});
+  $('#filesJobAdd')?.addEventListener('click',()=>{const g=fGroup();if(!g)return;let id='';commit(()=>{const j=fresh11();g.jobs.push(j);id=j.id;syncFiles11()},{render:false});fu.id=id;renderFiles11();toast('작업을 추가했습니다.','good')});
+  $('#filesDuplicateBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;const live={};$$('[data-file-field]',layout).forEach(el=>{live[el.dataset.fileField]=el.type==='checkbox'?el.checked:el.value});let id='';commit(()=>{const cp={...clone(j),...live};cp.id=uid('filejob');cp.name=(cp.name||j.name||'작업')+' 복사본';g.jobs.splice(g.jobs.indexOf(j)+1,0,cp);id=cp.id;syncFiles11()},{render:false});fu.id=id;renderFiles11();toast('작업을 복제했습니다.','good')});
+  $('#filesDeleteBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j||!confirm(`「${j.name}」 작업을 삭제할까요?`))return;commit(()=>{g.jobs=g.jobs.filter(x=>x.id!==j.id);syncFiles11()},{render:false});fu.id=g.jobs[0]?.id||'';renderFiles11();toast('작업을 삭제했습니다.')});
   const u11=undo,r11=redo;undo=function(){u11();ensure11();if(!layout.hidden)renderFiles11()};redo=function(){r11();ensure11();if(!layout.hidden)renderFiles11()};$('#undoBtn').onclick=()=>undo();$('#redoBtn').onclick=()=>redo();
   document.title='easy-1HK 1.7.7';
   const st11=$('.statusbar .status-pill.good b');if(st11)st11.textContent='1.7.7';
@@ -2358,7 +2491,7 @@ body.module-view #addActionTop{display:none}
     for(const fg of fGroups){
       if(fg.enabled===false)continue;
       for(const j of fg.jobs||[]){
-        if(j.enabled===false)continue;const w=`파일작업 · ${fg.name} / ${j.name}`;
+        if(j.enabled===false)continue;const w=`기타AHK · ${fg.name} / ${j.name}`;
         if(j.shortcut?.key)addHK(j.shortcut,w,j.id);else add('warn',w,'실행 단축키가 없어 생성하지 않습니다.');
         if(j.operation==='copyLatestDown'){
           continue;
@@ -2381,6 +2514,12 @@ body.module-view #addActionTop{display:none}
         if(j.renameMode==='prefix'&&!String(j.prefix||''))add('error',w,'앞에 붙일 문자가 비어 있습니다.');
         if(j.renameMode==='suffix'&&!String(j.suffix||''))add('error',w,'뒤에 붙일 문자가 비어 있습니다.');
         if(j.renameMode==='replace'&&!String(j.find||''))add('error',w,'찾아 바꾸기의 찾을 내용이 비어 있습니다.');
+      }
+    }
+    if(state.runtimeSettings?.etcSolo?.enabled!==false){
+      for(const d of window.ETC_SOLO_DEFS24||[]){
+        const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
+        if(hk?.key)addHK(hk,`기타AHK · 단독기능 / ${d.label}`,`__etcsolo_${d.id}__`);
       }
     }
     return issues;
@@ -3366,6 +3505,17 @@ body.module-view #addActionTop{display:none}
       '    return fallback',
       '}',
       '',
+      'E1_CopyExplorerPath() {',
+      '    dir := E1_GetActiveExplorerDir()',
+      '    if (dir = "") {',
+      '        E1_Notice("활성화된 탐색기(폴더) 창을 먼저 선택해 주세요.")',
+      '        return false',
+      '    }',
+      '    A_Clipboard := dir',
+      '    E1_Notice("경로복사: " dir)',
+      '    return true',
+      '}',
+      '',
       'E1_CopyLatestDown(sourceDir := "", actionMode := "copy", sortBy := "created") {',
       '    src := Trim(sourceDir)',
       '    if (src = "")',
@@ -3854,7 +4004,7 @@ body.module-view #addActionTop{display:none}
       if(fg.enabled===false)continue;
       for(const j of fg.jobs||[]){
         if(j.enabled===false||!j.shortcut?.key)continue;
-        out.push(`; 파일작업 · ${comment(fg.name)} / ${comment(j.name)}`);
+        out.push(`; 기타AHK · ${comment(fg.name)} / ${comment(j.name)}`);
         hotIfStart15(j.shortcut,out);
         out.push(`${hotkeyLabel12(j.shortcut)}::`);
         out.push('{');
@@ -3864,6 +4014,22 @@ body.module-view #addActionTop{display:none}
         else if(j.operation==='openWith')out.push(`    E1_OpenSelectedWith(${q(j.programPath||'')})`);
         else out.push(`    E1_FilePortal(${q(j.operation)}, ${q(j.target||'')}, ${q(j.renameMode||'none')}, ${q(j.prefix||'')}, ${q(j.suffix||'')}, ${q(j.find||'')}, ${q(j.replacement||'')}, ${q(j.collision||'number')}, ${j.createTarget?'true':'false'}, ${j.openTarget?'true':'false'})`);
         out.push('}');hotIfEnd15(j.shortcut,out);out.push('');
+      }
+    }
+    if(state.runtimeSettings?.etcSolo?.enabled!==false){
+      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()'};
+      for(const d of window.ETC_SOLO_DEFS24||[]){
+        const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
+        const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
+        if(!hk?.key&&!hasModOnly)continue;
+        const lbl=hotkeyLabel12(hk);
+        if(!lbl||!soloCalls[d.id])continue;
+        out.push(`; 기타AHK · 단독기능 / ${comment(d.label)}`);
+        hotIfStart15(hk,out);
+        out.push(`${lbl}::`);
+        out.push('{');
+        out.push(`    ${soloCalls[d.id]}`);
+        out.push('}');hotIfEnd15(hk,out);out.push('');
       }
     }
   }
@@ -5225,7 +5391,12 @@ W_CleanTitle(title) {
         add(`__wlay_${d.id}__`,'창버튼 · 창기능',d.label,hk);
       }
     }
-    for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false)add(j.id,'파일작업',`${fg.name} / ${j.name||'파일작업'}`,j.shortcut);
+    for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false)add(j.id,'기타AHK',`${fg.name} / ${j.name||'기타AHK'}`,j.shortcut);
+    if(state.runtimeSettings?.etcSolo?.enabled!==false){
+      for(const d of window.ETC_SOLO_DEFS24||[]){
+        add(`__etcsolo_${d.id}__`,'기타AHK · 단독기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id]);
+      }
+    }
     return out;
   }
   function isBarePause14(h){return String(h?.key||'').toLowerCase()==='pause'&&!h.ctrl&&!h.alt&&!h.shift&&!h.win}
@@ -9537,7 +9708,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     keymapNavBtn:'키매핑',
     clipboardNavBtn:'클립보드',
     winUtilNavBtn:'창버튼',
-    filesNavBtn:'파일작업',
+    filesNavBtn:'기타AHK',
     guideNavBtn:'사용 안내'
   };
 
@@ -9678,7 +9849,8 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)push(r.input,`키매핑 · ${g.name}`,r.name||'규칙');
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.copy,`클립보드 · ${g.name}`,`${s.name} (복사)`);push(s.paste,`클립보드 · ${g.name}`,`${s.name} (붙여넣기)`);}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.remember,`창버튼 · ${g.name}`,`${s.name} (기억)`);push(s.recall,`창버튼 · ${g.name}`,`${s.name} (호출)`);}
-    for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false)push(j.shortcut,`파일작업 · ${g.name}`,j.name);
+    for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false)push(j.shortcut,`기타AHK · ${g.name}`,j.name);
+    if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[])push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타AHK · 단독기능',d.label);
     return usage;
   }
 
@@ -10069,7 +10241,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
           <button type="button" class="btn primary" id="cs20UploadBtn" ${!cfg.token||loading?'disabled':''}>+ 새 슬롯 업로드</button>
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:-8px;padding-left:4px">
-          현재 작업 프로젝트: 자동화 ${curSum.autos} · 창버튼 ${curSum.wins} · 파일작업 ${curSum.files} · 클립보드 ${curSum.clips} · 텍스트대치 ${curSum.reps} · 키매핑 ${curSum.keys}
+          현재 작업 프로젝트: 자동화 ${curSum.autos} · 창버튼 ${curSum.wins} · 기타AHK ${curSum.files} · 클립보드 ${curSum.clips} · 텍스트대치 ${curSum.reps} · 키매핑 ${curSum.keys}
         </div>
       `;
 
@@ -10521,7 +10693,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     auto:{label:'자동화',color:'#2563eb'},
     winSlot:{label:'창버튼',color:'#7c3aed'},
     winLayout:{label:'창기능',color:'#ea580c'},
-    file:{label:'파일작업',color:'#16a34a'},
+    file:{label:'기타AHK',color:'#16a34a'},
     clip:{label:'클립보드',color:'#db2777'},
     keymap:{label:'키매핑',color:'#0891b2'},
     sys:{label:'실행설정',color:'#475569'}
@@ -10720,8 +10892,12 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const fg of state.fileJobGroups||[]){
       const gOn=fg.enabled!==false;
       for(const j of fg.jobs||[]){
-        push('file',`파일작업 · ${fg.name||'기본'}`,j.name||'파일작업',j.shortcut,gOn&&j.enabled!==false);
+        push('file',`기타AHK · ${fg.name||'기본'}`,j.name||'기타AHK',j.shortcut,gOn&&j.enabled!==false);
       }
+    }
+    const soloOn=state.runtimeSettings?.etcSolo?.enabled!==false;
+    for(const d of window.ETC_SOLO_DEFS24||[]){
+      push('file','기타AHK · 단독기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],soloOn);
     }
     for(const cg of state.clipboardGroups||[]){
       const gOn=cg.enabled!==false;
