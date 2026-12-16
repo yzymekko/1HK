@@ -10150,5 +10150,554 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 })();
 </script>
 
+<style id="v022-kbmap-style">
+.km22-dialog{width:min(1220px,97vw);max-height:92vh;display:flex;flex-direction:column}
+.km22-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.km22-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.km22-mods{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.km22-mod-btn{height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:.12s}
+.km22-mod-btn:hover{border-color:#3b82f6}
+.km22-mod-btn.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.km22-mod-btn.fn2.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.km22-side-sel{height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:11.5px}
+.km22-search{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;width:190px;margin-left:auto}
+.km22-search:focus{outline:none;border-color:#2563eb}
+.km22-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.km22-preset-chip{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.km22-preset-chip:hover{border-color:#3b82f6}
+.km22-preset-chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
+[data-theme="dark"] .km22-preset-chip.active{background:#e2e8f0;color:#0f172a;border-color:#e2e8f0}
+.km22-preset-chip b{font-size:10px;opacity:.75}
+.km22-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px}
+.km22-cat-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font-size:11px;font-weight:600}
+.km22-cat-chip.off{opacity:.42}
+.km22-cat-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.km22-layer-memo{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.km22-layer-memo label{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.km22-layer-memo input{flex:1;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:12px}
+.km22-layer-memo input:focus{outline:none;border-color:#2563eb}
+.km22-board-wrap{overflow-x:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.km22-board{display:flex;flex-direction:column;gap:6px;min-width:960px}
+.km22-row{display:flex;gap:5px;align-items:stretch}
+.km22-gap{width:14px;flex:none}
+.km22-key{position:relative;flex:1 1 0;min-height:58px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;overflow:hidden;transition:border-color .12s,transform .08s,box-shadow .12s}
+.km22-key:hover{border-color:#3b82f6;transform:translateY(-1px)}
+.km22-key.selected{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.28)}
+.km22-key.empty{opacity:.62}
+.km22-key.dim{opacity:.22}
+.km22-key.has-item{border-left-width:3px}
+.km22-key.conflict{box-shadow:inset 0 0 0 1px rgba(239,68,68,.65)}
+.km22-key-top{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1}
+.km22-key-badges{display:inline-flex;align-items:center;gap:2px}
+.km22-key-badge{font-size:9px;padding:1px 4px;border-radius:4px;font-weight:700;background:rgba(148,163,184,.2);color:var(--text)}
+.km22-key-badge.warn{background:rgba(239,68,68,.18);color:#ef4444}
+.km22-key-badge.memo{background:rgba(245,158,11,.2);color:#d97706}
+.km22-key-label{font-size:10.5px;font-weight:700;line-height:1.22;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;margin-top:3px}
+.km22-key-sub{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.km22-key.mod-active{background:rgba(37,99,235,.14);border-color:#2563eb}
+.km22-key.mod-fn2-active{background:rgba(124,58,237,.16);border-color:#7c3aed}
+.km22-extra-box{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.km22-extra-key{min-width:92px;max-width:160px;flex:0 1 auto}
+.km22-detail{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.km22-detail-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.km22-detail-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.km22-item-list{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto}
+.km22-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:12px}
+.km22-item-row .sec{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;color:#fff;white-space:nowrap}
+.km22-item-row .nm{font-weight:700;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.km22-item-row .hk{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.km22-memo-area{width:100%;min-height:66px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;font-family:inherit}
+.km22-memo-area:focus{outline:none;border-color:#2563eb}
+.km22-other-list{display:flex;flex-wrap:wrap;gap:5px}
+.km22-other-chip{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.km22-other-chip:hover{border-color:#3b82f6}
+@media (max-width:860px){
+  .km22-detail{grid-template-columns:1fr}
+  .km22-search{width:100%;margin-left:0}
+}
+</style>
+
+<script id="v022-kbmap-script">
+(()=>{
+  const CAT_META={
+    auto:{label:'자동화',color:'#2563eb'},
+    winSlot:{label:'창버튼',color:'#7c3aed'},
+    winLayout:{label:'창배치·유틸',color:'#ea580c'},
+    file:{label:'파일작업',color:'#16a34a'},
+    clip:{label:'클립보드',color:'#db2777'},
+    keymap:{label:'키매핑',color:'#0891b2'},
+    sys:{label:'실행설정',color:'#475569'}
+  };
+
+  const KB_ROWS=[
+    [
+      {k:'ESC',lbl:'Esc',w:1.1},{gap:1},
+      {k:'F1',lbl:'F1'},{k:'F2',lbl:'F2'},{k:'F3',lbl:'F3'},{k:'F4',lbl:'F4'},{gap:1},
+      {k:'F5',lbl:'F5'},{k:'F6',lbl:'F6'},{k:'F7',lbl:'F7'},{k:'F8',lbl:'F8'},{gap:1},
+      {k:'F9',lbl:'F9'},{k:'F10',lbl:'F10'},{k:'F11',lbl:'F11'},{k:'F12',lbl:'F12'},{gap:1},
+      {k:'PRINTSCREEN',lbl:'PrtSc'},{k:'SCROLLLOCK',lbl:'ScrLk'},{k:'PAUSE',lbl:'Pause'}
+    ],
+    [
+      {k:'`',lbl:'` ~'},{k:'1',lbl:'1'},{k:'2',lbl:'2'},{k:'3',lbl:'3'},{k:'4',lbl:'4'},{k:'5',lbl:'5'},{k:'6',lbl:'6'},{k:'7',lbl:'7'},{k:'8',lbl:'8'},{k:'9',lbl:'9'},{k:'0',lbl:'0'},{k:'-',lbl:'-'},{k:'=',lbl:'='},{k:'BACKSPACE',lbl:'Bksp',w:1.9},{gap:1},
+      {k:'INSERT',lbl:'Ins'},{k:'HOME',lbl:'Home'},{k:'PGUP',lbl:'PgUp'}
+    ],
+    [
+      {k:'TAB',lbl:'Tab',w:1.45},{k:'Q',lbl:'Q'},{k:'W',lbl:'W'},{k:'E',lbl:'E'},{k:'R',lbl:'R'},{k:'T',lbl:'T'},{k:'Y',lbl:'Y'},{k:'U',lbl:'U'},{k:'I',lbl:'I'},{k:'O',lbl:'O'},{k:'P',lbl:'P'},{k:'[',lbl:'['},{k:']',lbl:']'},{k:'\\',lbl:'\\',w:1.45},{gap:1},
+      {k:'DELETE',lbl:'Del'},{k:'END',lbl:'End'},{k:'PGDN',lbl:'PgDn'}
+    ],
+    [
+      {k:'CAPSLOCK',lbl:'Caps',w:1.75},{k:'A',lbl:'A'},{k:'S',lbl:'S'},{k:'D',lbl:'D'},{k:'F',lbl:'F'},{k:'G',lbl:'G'},{k:'H',lbl:'H'},{k:'J',lbl:'J'},{k:'K',lbl:'K'},{k:'L',lbl:'L'},{k:';',lbl:';'},{k:"'",lbl:"'"},{k:'ENTER',lbl:'Enter',w:2.2},{gap:1},
+      {spacer:3}
+    ],
+    [
+      {k:'LSHIFT',lbl:'LShift',w:2.25,mod:'shift'},{k:'Z',lbl:'Z'},{k:'X',lbl:'X'},{k:'C',lbl:'C'},{k:'V',lbl:'V'},{k:'B',lbl:'B'},{k:'N',lbl:'N'},{k:'M',lbl:'M'},{k:',',lbl:','},{k:'.',lbl:'.'},{k:'/',lbl:'/'},{k:'RSHIFT',lbl:'RShift',w:2.65,mod:'shift'},{gap:1},
+      {spacer:1},{k:'UP',lbl:'↑'},{spacer:1}
+    ],
+    [
+      {k:'LCTRL',lbl:'LCtrl',w:1.25,mod:'ctrl'},{k:'LWIN',lbl:'LWin',w:1.2,mod:'win'},{k:'LALT',lbl:'LAlt',w:1.25,mod:'alt'},{k:'SPACE',lbl:'Space',w:6.2},{k:'RALT',lbl:'RAlt',w:1.2,mod:'alt'},{k:'FN2',lbl:'FN2',w:1.2,mod:'fn2'},{k:'APPSKEY',lbl:'Apps',w:1.2},{k:'RCTRL',lbl:'RCtrl',w:1.35,mod:'ctrl'},{gap:1},
+      {k:'LEFT',lbl:'←'},{k:'DOWN',lbl:'↓'},{k:'RIGHT',lbl:'→'}
+    ]
+  ];
+
+  const STD_KEY_SET=new Set();
+  for(const row of KB_ROWS)for(const cell of row)if(cell.k)STD_KEY_SET.add(cell.k);
+
+  function ensureMemos22(){
+    if(!state.kbMapMemos||typeof state.kbMapMemos!=='object')state.kbMapMemos={};
+    if(!state.kbMapMemos.combos||typeof state.kbMapMemos.combos!=='object')state.kbMapMemos.combos={};
+    if(!state.kbMapMemos.keys||typeof state.kbMapMemos.keys!=='object')state.kbMapMemos.keys={};
+    if(!state.kbMapMemos.layers||typeof state.kbMapMemos.layers!=='object')state.kbMapMemos.layers={};
+    return state.kbMapMemos;
+  }
+
+  function normPhysKey22(raw){
+    const s=String(raw||'').trim();
+    if(!s)return '';
+    const u=s.toUpperCase();
+    const alias={
+      'ESCAPE':'ESC','RETURN':'ENTER','BS':'BACKSPACE','BACK':'BACKSPACE',
+      'DEL':'DELETE','INS':'INSERT','PGUP':'PGUP','PAGEUP':'PGUP','PRIOR':'PGUP',
+      'PGDN':'PGDN','PAGEDOWN':'PGDN','NEXT':'PGDN',
+      'PRTSC':'PRINTSCREEN','PRINT':'PRINTSCREEN','SNAPSHOT':'PRINTSCREEN',
+      'SCRLK':'SCROLLLOCK','SCROLL':'SCROLLLOCK','CAPS':'CAPSLOCK',
+      'APPS':'APPSKEY','MENU':'APPSKEY','LCONTROL':'LCTRL','RCONTROL':'RCTRL',
+      'LSHIFT':'LSHIFT','RSHIFT':'RSHIFT','LMENU':'LALT','RMENU':'RALT',
+      'BACKQUOTE':'`','GRAVE':'`','MINUS':'-','EQUAL':'=','EQUALS':'=',
+      'LBRACKET':'[','RBRACKET':']','BACKSLASH':'\\','SEMICOLON':';','QUOTE':"'",'APOSTROPHE':"'",
+      'COMMA':',','PERIOD':'.','DOT':'.','SLASH':'/'
+    };
+    return alias[u]||u;
+  }
+
+  function analyzeHotkey22(h){
+    if(!h)return null;
+    const mo=typeof modifierOnlyInfo156==='function'?modifierOnlyInfo156(h):null;
+    if(mo){
+      const side=mo.side==='R'?'R':'L';
+      const propMap={ctrl:'CTRL',alt:'ALT',shift:'SHIFT',win:'WIN'};
+      const pk=`${side}${propMap[mo.prop]||'CTRL'}`;
+      return {isFn2:false,physKey:pk,mods:{ctrl:'',alt:'',shift:'',win:''},raw:h};
+    }
+    if(!h.key)return null;
+    const fn2=typeof fn2DecodeHotkey19==='function'?fn2DecodeHotkey19(h):null;
+    if(fn2){
+      return {
+        isFn2:true,
+        physKey:normPhysKey22(fn2.label),
+        mods:{ctrl:fn2.extra?.ctrl||'',alt:fn2.extra?.alt||'',shift:fn2.extra?.shift||'',win:fn2.extra?.win||''},
+        raw:h
+      };
+    }
+    return {
+      isFn2:false,
+      physKey:normPhysKey22(h.key),
+      mods:{ctrl:h.ctrl||'',alt:h.alt||'',shift:h.shift||'',win:h.win||''},
+      raw:h
+    };
+  }
+
+  function layerKeyId(layer){
+    const parts=[];
+    if(layer.ctrl)parts.push('ctrl');
+    if(layer.alt)parts.push('alt');
+    if(layer.shift)parts.push('shift');
+    if(layer.win)parts.push('win');
+    if(layer.fn2)parts.push('fn2');
+    return parts.length?parts.join('+'):'base';
+  }
+  function layerDisplayName(layer){
+    const parts=[];
+    if(layer.ctrl)parts.push('Ctrl');
+    if(layer.alt)parts.push('Alt');
+    if(layer.shift)parts.push('Shift');
+    if(layer.win)parts.push('Win');
+    if(layer.fn2)parts.push('FN2');
+    return parts.length?parts.join(' + '):'단독 (보조키 없음)';
+  }
+
+  function matchesLayer(info,layer,sideFilter){
+    if(!info)return false;
+    if(Boolean(info.isFn2)!==Boolean(layer.fn2))return false;
+    for(const m of ['ctrl','alt','shift','win']){
+      const has=Boolean(info.mods[m]);
+      if(has!==Boolean(layer[m]))return false;
+      if(has&&sideFilter!=='all'){
+        const s=info.mods[m];
+        if(sideFilter==='L'&&s==='R')return false;
+        if(sideFilter==='R'&&s==='L')return false;
+      }
+    }
+    return true;
+  }
+
+  function collectAllEntries22(includeDisabled=false){
+    const out=[];
+    const push=(cat,section,name,h,enabled=true,extra='')=>{
+      if(!includeDisabled&&!enabled)return;
+      const info=analyzeHotkey22(h);
+      if(!info||!info.physKey)return;
+      out.push({
+        cat,section,name,extra,enabled,
+        hotkeyText:typeof formatHotkey==='function'?formatHotkey(h):(h?.key||''),
+        info
+      });
+    };
+    for(const g of state.groups||[]){
+      const gOn=g.enabled!==false;
+      for(const a of g.automations||[]){
+        push('auto',`자동화 · ${g.name||'기본'}`,a.name||'자동화',a.shortcut,gOn&&a.enabled!==false);
+      }
+    }
+    for(const g of state.windowSlotGroups||[]){
+      const gOn=g.enabled!==false;
+      for(const ws of g.slots||[]){
+        const on=gOn&&ws.enabled!==false;
+        const nm=ws.name||'창 슬롯';
+        const tag=ws.peekMode?'창깜빡':(ws.recallMode==='appCycle'?'실행·순환':'창호출');
+        push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (기억)`,ws.remember,on);
+        push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (${tag})`,ws.recall,on);
+      }
+    }
+    const layOn=state.runtimeSettings?.winLayout?.enabled!==false;
+    const layNames={left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'};
+    for(const [id,lbl] of Object.entries(layNames)){
+      push('winLayout','창배치',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
+    }
+    const utilNames={
+      pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',
+      winClear:'창치우기',winRestoreAll:'창채우기',
+      winRewind:'창되감기',winForward:'창앞감기',
+      tabRewind:'탭되감기',tabForward:'탭앞감기'
+    };
+    for(const [id,lbl] of Object.entries(utilNames)){
+      push('winLayout','창 유틸',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
+    }
+    for(const fg of state.fileJobGroups||[]){
+      const gOn=fg.enabled!==false;
+      for(const j of fg.jobs||[]){
+        push('file',`파일작업 · ${fg.name||'기본'}`,j.name||'파일작업',j.shortcut,gOn&&j.enabled!==false);
+      }
+    }
+    for(const cg of state.clipboardGroups||[]){
+      const gOn=cg.enabled!==false;
+      for(const sl of cg.slots||[]){
+        const on=gOn&&sl.enabled!==false;
+        push('clip',`클립보드 · ${cg.name||'기본'}`,`${sl.name||'슬롯'} (복사)`,sl.copy,on);
+        push('clip',`클립보드 · ${cg.name||'기본'}`,`${sl.name||'슬롯'} (붙여넣기)`,sl.paste,on);
+      }
+    }
+    for(const kg of state.keymapGroups||[]){
+      const gOn=kg.enabled!==false;
+      for(const r of kg.rules||[]){
+        const outTxt=r.output&&typeof formatHotkey==='function'?formatHotkey(r.output):'';
+        push('keymap',`키매핑 · ${kg.name||'기본'}`,r.name||(outTxt?`→ ${outTxt}`:'키매핑'),r.input,gOn&&r.enabled!==false,outTxt);
+      }
+    }
+    if(state.runtimeSettings?.stopHotkey)push('sys','실행설정','긴급 종료',state.runtimeSettings.stopHotkey,true);
+    if(state.runtimeSettings?.addActionHotkey)push('sys','실행설정','동작 추가',state.runtimeSettings.addActionHotkey,true);
+    return out;
+  }
+
+  function openKeyboardMapModal22(){
+    document.querySelector('.km22-overlay')?.remove();
+    ensureMemos22();
+
+    const layer={fn2:true,ctrl:false,alt:false,shift:false,win:false};
+    let sideFilter='all';
+    let includeDisabled=false;
+    let searchQ='';
+    let selectedKey='D';
+    const enabledCats={auto:true,winSlot:true,winLayout:true,file:true,clip:true,keymap:true,sys:true};
+
+    // If no FN2 hotkeys exist at all, default to base layer
+    const initAll=collectAllEntries22(false);
+    if(!initAll.some(e=>e.info.isFn2)){
+      layer.fn2=false;
+    }
+
+    const o=document.createElement('div');
+    o.className='overlay km22-overlay';
+    o.innerHTML=`<section class="dialog km22-dialog" role="dialog" aria-modal="true">
+      <div class="dialog-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>단축키 키보드 맵</strong>
+          <span style="font-size:11.5px;color:var(--muted)" id="km22Sub"></span>
+        </div>
+        <button type="button" class="dialog-close" title="닫기">×</button>
+      </div>
+      <div class="km22-body" id="km22Body"></div>
+    </section>`;
+    document.body.append(o);
+
+    const close=()=>o.remove();
+    o.querySelector('.dialog-close').onclick=close;
+    o.onclick=e=>{if(e.target===o)close()};
+
+    function saveMemo(bucket,key,val){
+      const m=ensureMemos22();
+      const v=String(val||'').trim();
+      if(v)m[bucket][key]=v;
+      else delete m[bucket][key];
+      if(typeof markSaving==='function')markSaving();
+    }
+
+    function render(){
+      const memos=ensureMemos22();
+      const allEntries=collectAllEntries22(includeDisabled);
+      const filteredCat=allEntries.filter(e=>enabledCats[e.cat]);
+
+      // Build active preset chips from actually used layers
+      const presetMap=new Map();
+      for(const e of filteredCat){
+        const lObj={fn2:e.info.isFn2,ctrl:!!e.info.mods.ctrl,alt:!!e.info.mods.alt,shift:!!e.info.mods.shift,win:!!e.info.mods.win};
+        const lid=layerKeyId(lObj);
+        if(!presetMap.has(lid))presetMap.set(lid,{id:lid,layer:lObj,count:0});
+        presetMap.get(lid).count++;
+      }
+      const presets=[...presetMap.values()].sort((a,b)=>b.count-a.count);
+
+      const curLayerId=layerKeyId(layer);
+      const curEntries=filteredCat.filter(e=>matchesLayer(e.info,layer,sideFilter));
+      const byKey=new Map();
+      for(const e of curEntries){
+        if(!byKey.has(e.info.physKey))byKey.set(e.info.physKey,[]);
+        byKey.get(e.info.physKey).push(e);
+      }
+      const q=searchQ.trim().toLowerCase();
+
+      o.querySelector('#km22Sub').textContent=`${layerDisplayName(layer)} · 이 레이어 ${curEntries.length}개 / 전체 ${allEntries.length}개`;
+
+      const extraKeys=[...byKey.keys()].filter(k=>!STD_KEY_SET.has(k)).sort();
+
+      const keyCellHtml=(k,lbl,w=1,modType='')=>{
+        const list=byKey.get(k)||[];
+        const comboMemoKey=`${curLayerId}::${k}`;
+        const hasComboMemo=Boolean(memos.combos[comboMemoKey]);
+        const hasKeyMemo=Boolean(memos.keys[k]);
+        const hasMemo=hasComboMemo||hasKeyMemo;
+        const first=list[0];
+        const color=first?(CAT_META[first.cat]?.color||'#2563eb'):'';
+        const matchQ=!q||k.toLowerCase().includes(q)||list.some(x=>x.name.toLowerCase().includes(q)||x.section.toLowerCase().includes(q))||(memos.combos[comboMemoKey]||'').toLowerCase().includes(q)||(memos.keys[k]||'').toLowerCase().includes(q);
+        const modActiveCls=(modType==='fn2'&&layer.fn2)?'mod-fn2-active':(modType&&modType!=='fn2'&&layer[modType])?'mod-active':'';
+        const cls=['km22-key',list.length?'has-item':'empty',selectedKey===k?'selected':'',list.length>=2?'conflict':'',!matchQ?'dim':'',modActiveCls].filter(Boolean).join(' ');
+        const style=`flex:${w} ${w} 0;${color?`border-left-color:${color}`:''}`;
+        const labelTxt=first?first.name:(hasComboMemo?memos.combos[comboMemoKey]:'');
+        const subTxt=list.length>1?`+${list.length-1}개 더`:(first?CAT_META[first.cat]?.label:'');
+        return `<button type="button" class="${cls}" style="${style}" data-km-key="${esc(k)}" title="${esc(k)}${first?' · '+esc(first.name):''}">
+          <div class="km22-key-top">
+            <span>${esc(lbl)}</span>
+            <span class="km22-key-badges">
+              ${hasMemo?'<span class="km22-key-badge memo" title="메모 있음">메모</span>':''}
+              ${list.length>=2?`<span class="km22-key-badge warn">${list.length}</span>`:''}
+            </span>
+          </div>
+          ${labelTxt?`<div class="km22-key-label">${esc(labelTxt)}</div>`:''}
+          ${subTxt?`<div class="km22-key-sub">${esc(subTxt)}</div>`:''}
+        </button>`;
+      };
+
+      const boardHtml=KB_ROWS.map(row=>`<div class="km22-row">${row.map(c=>{
+        if(c.gap)return `<div class="km22-gap"></div>`;
+        if(c.spacer)return `<div style="flex:${c.spacer} ${c.spacer} 0"></div>`;
+        return keyCellHtml(c.k,c.lbl,c.w||1,c.mod||'');
+      }).join('')}</div>`).join('');
+
+      const extraHtml=extraKeys.length?`<div class="km22-extra-box"><span style="font-size:11px;font-weight:700;color:var(--muted)">확장·특수키:</span>${extraKeys.map(k=>keyCellHtml(k,k,1,'').replace('class="km22-key','class="km22-key km22-extra-key')).join('')}</div>`:'';
+
+      // Detail panel for selectedKey
+      const selList=byKey.get(selectedKey)||[];
+      const otherLayers=filteredCat.filter(e=>e.info.physKey===selectedKey&&!matchesLayer(e.info,layer,sideFilter));
+      const comboMemoKey=`${curLayerId}::${selectedKey}`;
+      const comboMemoVal=memos.combos[comboMemoKey]||'';
+      const keyMemoVal=memos.keys[selectedKey]||'';
+      const layerMemoVal=memos.layers[curLayerId]||'';
+
+      const body=o.querySelector('#km22Body');
+      body.innerHTML=`
+        <div class="km22-toolbar">
+          <div class="km22-mods">
+            <button type="button" class="km22-mod-btn fn2 ${layer.fn2?'on':''}" data-km-mod="fn2">FN2</button>
+            <button type="button" class="km22-mod-btn ${layer.ctrl?'on':''}" data-km-mod="ctrl">Ctrl</button>
+            <button type="button" class="km22-mod-btn ${layer.alt?'on':''}" data-km-mod="alt">Alt</button>
+            <button type="button" class="km22-mod-btn ${layer.shift?'on':''}" data-km-mod="shift">Shift</button>
+            <button type="button" class="km22-mod-btn ${layer.win?'on':''}" data-km-mod="win">Win</button>
+            <select class="km22-side-sel" id="km22Side" title="보조키 좌/우 필터">
+              <option value="all" ${sideFilter==='all'?'selected':''}>좌·우 모두</option>
+              <option value="L" ${sideFilter==='L'?'selected':''}>왼쪽 보조키</option>
+              <option value="R" ${sideFilter==='R'?'selected':''}>오른쪽 보조키</option>
+            </select>
+            <button type="button" class="btn" id="km22ResetMods" style="height:32px;font-size:11.5px">단독키</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-left:4px;cursor:pointer">
+              <input type="checkbox" id="km22IncOff" ${includeDisabled?'checked':''}>비활성 포함
+            </label>
+          </div>
+          <input class="km22-search" id="km22Search" value="${esc(searchQ)}" placeholder="기능·키·메모 검색">
+        </div>
+
+        ${presets.length?`<div class="km22-presets">
+          <span style="font-size:11px;font-weight:700;color:var(--muted)">사용 중인 조합:</span>
+          ${presets.map(p=>`<button type="button" class="km22-preset-chip ${p.id===curLayerId?'active':''}" data-km-preset="${esc(p.id)}">${esc(layerDisplayName(p.layer))} <b>${p.count}</b></button>`).join('')}
+        </div>`:''}
+
+        <div class="km22-legend">
+          <span style="font-weight:700;color:var(--muted)">분류:</span>
+          ${Object.entries(CAT_META).map(([k,m])=>`<button type="button" class="km22-cat-chip ${enabledCats[k]?'':'off'}" data-km-cat="${k}"><span class="km22-cat-dot" style="background:${m.color}"></span>${m.label}</button>`).join('')}
+        </div>
+
+        <div class="km22-layer-memo">
+          <label>[${esc(layerDisplayName(layer))}] 레이어 메모</label>
+          <input id="km22LayerMemo" value="${esc(layerMemoVal)}" placeholder="예: 왼손은 창관리, 오른손은 폴더·파일 열기">
+        </div>
+
+        <div class="km22-board-wrap">
+          <div class="km22-board">
+            ${boardHtml}
+            ${extraHtml}
+          </div>
+        </div>
+
+        <div class="km22-detail">
+          <div class="km22-detail-col">
+            <div class="km22-detail-title">
+              <span>선택한 키: <code>${esc(layer.fn2?`fn2[${selectedKey}]`:selectedKey)}</code> <span style="font-size:11px;font-weight:600;color:var(--muted)">(${esc(layerDisplayName(layer))})</span></span>
+              <span style="font-size:11px;color:var(--muted)">${selList.length}개 할당됨</span>
+            </div>
+            <div class="km22-item-list">
+              ${selList.length?selList.map(it=>`<div class="km22-item-row" style="${it.enabled?'':'opacity:.5'}">
+                <span class="sec" style="background:${CAT_META[it.cat]?.color||'#475569'}">${esc(CAT_META[it.cat]?.label||it.section)}</span>
+                <span class="nm" title="${esc(it.section)} · ${esc(it.name)}">${esc(it.name)}</span>
+                <span class="hk">${esc(it.hotkeyText)}</span>
+              </div>`).join(''):`<div style="padding:14px;text-align:center;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px">이 레이어에서 <b>${esc(selectedKey)}</b> 키에 할당된 기능이 없습니다. (새 단축키로 사용 가능!)</div>`}
+            </div>
+            ${otherLayers.length?`<div style="margin-top:4px">
+              <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px">같은 [${esc(selectedKey)}] 키의 다른 레이어 할당 (${otherLayers.length}개 · 클릭해 이동):</div>
+              <div class="km22-other-list">
+                ${otherLayers.slice(0,12).map((it,idx)=>`<button type="button" class="km22-other-chip" data-km-jump="${idx}"><b>${esc(it.hotkeyText)}</b> · ${esc(it.name)}</button>`).join('')}
+              </div>
+            </div>`:''}
+          </div>
+          <div class="km22-detail-col">
+            <div class="km22-detail-title"><span>메모 (자동저장 · 클라우드 백업 포함)</span></div>
+            <div class="cs20-field">
+              <label>이 조합 전용 메모 (${esc(layerDisplayName(layer))} + ${esc(selectedKey)})</label>
+              <textarea class="km22-memo-area" id="km22ComboMemo" placeholder="예: 엑셀 메인창 호출용, 자주 쓰는 폴더 열기 등">${esc(comboMemoVal)}</textarea>
+            </div>
+            <div class="cs20-field">
+              <label>[${esc(selectedKey)}] 키 공통 메모 (모든 레이어 공통)</label>
+              <input id="km22KeyMemo" value="${esc(keyMemoVal)}" placeholder="예: 창관리 라인, 문서 작업 키 등" style="height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px">
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Wire events
+      body.querySelectorAll('[data-km-mod]').forEach(btn=>{
+        btn.onclick=()=>{const m=btn.dataset.kmMod;layer[m]=!layer[m];render()};
+      });
+      body.querySelector('#km22Side').onchange=e=>{sideFilter=e.target.value;render()};
+      body.querySelector('#km22ResetMods').onclick=()=>{layer.fn2=false;layer.ctrl=false;layer.alt=false;layer.shift=false;layer.win=false;sideFilter='all';render()};
+      body.querySelector('#km22IncOff').onchange=e=>{includeDisabled=e.target.checked;render()};
+      const sInp=body.querySelector('#km22Search');
+      sInp.oninput=e=>{searchQ=e.target.value;const pos=sInp.selectionStart;render();const n=o.querySelector('#km22Search');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}};
+
+      body.querySelectorAll('[data-km-preset]').forEach(btn=>{
+        btn.onclick=()=>{
+          const p=presetMap.get(btn.dataset.kmPreset);
+          if(!p)return;
+          Object.assign(layer,p.layer);
+          render();
+        };
+      });
+      body.querySelectorAll('[data-km-cat]').forEach(btn=>{
+        btn.onclick=()=>{const c=btn.dataset.kmCat;enabledCats[c]=!enabledCats[c];render()};
+      });
+      body.querySelectorAll('[data-km-key]').forEach(btn=>{
+        btn.onclick=()=>{selectedKey=btn.dataset.kmKey;render()};
+      });
+      body.querySelectorAll('[data-km-jump]').forEach(btn=>{
+        btn.onclick=()=>{
+          const it=otherLayers[Number(btn.dataset.kmJump)];
+          if(!it)return;
+          layer.fn2=it.info.isFn2;
+          layer.ctrl=!!it.info.mods.ctrl;
+          layer.alt=!!it.info.mods.alt;
+          layer.shift=!!it.info.mods.shift;
+          layer.win=!!it.info.mods.win;
+          render();
+        };
+      });
+
+      const lm=body.querySelector('#km22LayerMemo');
+      if(lm)lm.oninput=e=>saveMemo('layers',curLayerId,e.target.value);
+      const cm=body.querySelector('#km22ComboMemo');
+      if(cm)cm.oninput=e=>{
+        saveMemo('combos',comboMemoKey,e.target.value);
+        // Update badge on selected key cap live without losing textarea focus
+        const cap=body.querySelector(`[data-km-key="${CSS.escape(selectedKey)}"]`);
+        if(cap){
+          const hasAny=Boolean(e.target.value.trim()||(memos.keys[selectedKey]||'').trim());
+          const badges=cap.querySelector('.km22-key-badges');
+          if(badges){
+            let mb=badges.querySelector('.km22-key-badge.memo');
+            if(hasAny&&!mb){mb=document.createElement('span');mb.className='km22-key-badge memo';mb.textContent='메모';badges.prepend(mb)}
+            else if(!hasAny&&mb){mb.remove()}
+          }
+        }
+      };
+      const km=body.querySelector('#km22KeyMemo');
+      if(km)km.oninput=e=>{
+        saveMemo('keys',selectedKey,e.target.value);
+        const cap=body.querySelector(`[data-km-key="${CSS.escape(selectedKey)}"]`);
+        if(cap){
+          const hasAny=Boolean(e.target.value.trim()||(memos.combos[comboMemoKey]||'').trim());
+          const badges=cap.querySelector('.km22-key-badges');
+          if(badges){
+            let mb=badges.querySelector('.km22-key-badge.memo');
+            if(hasAny&&!mb){mb=document.createElement('span');mb.className='km22-key-badge memo';mb.textContent='메모';badges.prepend(mb)}
+            else if(!hasAny&&mb){mb.remove()}
+          }
+        }
+      };
+    }
+
+    render();
+  }
+
+  window.openKeyboardMapModal22=openKeyboardMapModal22;
+
+  const anchor=document.querySelector('#fn2MgrBtn19')||document.querySelector('#ahkBuildBtn')||document.querySelector('#backupBtn');
+  if(anchor&&!document.querySelector('#kbMapBtn22')){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='btn';
+    b.id='kbMapBtn22';
+    b.title='키보드 단축키 체계 맵 보기 · 메모';
+    b.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h2M10 8h2M14 8h2M18 8h0M6 12h2M10 12h2M14 12h4M7 16h10"/></svg><span class="txt">키보드 맵</span>`;
+    anchor.parentElement.insertBefore(b,anchor);
+    b.onclick=openKeyboardMapModal22;
+  }
+})();
+</script>
+
 </body>
 </html>
