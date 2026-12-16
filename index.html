@@ -5293,24 +5293,42 @@ W_CleanTitle(title) {
     const histDefs=WIN_HOTKEY_DEFS14.filter(d=>histIds.includes(d.id));
     const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>!histIds.includes(d.id)&&d.id!=='winCapture');
     const ed=$('#wu14Editor');
-    ed.innerHTML=`<div class="clip13-editor">
+    ed.innerHTML=`<div class="clip13-editor wf23-wrap">
       ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치(좌·우/확대·축소/채우기)</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong>창기능 · 배치 / 유틸리티 / 창포획</strong><small>설정된 단축키 ${activeCount} / ${totalDefs}개 · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">신기능 · 창포획 (화면 영역 캡처 &amp; 최상단 고정)</div>
+      <section class="clip13-card clip13-hero wf23-hero"><span class="clip13-hero-icon wf23-hero-ico">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong class="wf23-hero-title">창기능 · 배치 / 유틸리티 / 창포획</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${totalDefs}개</b> · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
+      <section class="clip13-card wf23-card wf23-featured">
+        <div class="wf23-head">
+          <span class="wf23-badge new">NEW</span>
+          <div class="wf23-head-txt">
+            <h3>창포획</h3>
+            <span>화면 영역을 드래그로 캡처해 항상 최상단에 고정</span>
+          </div>
+        </div>
         <div class="clip13-grid">${capDefs.map(renderUtilField).join('')}</div>
         <div class="clip13-note" style="margin-top:10px">
           <b>캡처:</b> 단축키 실행 → 화면이 어두워지면 <b>좌클릭 드래그</b>로 영역 지정 (<b>ESC</b> 또는 <b>우클릭</b>으로 취소)<br>
           <b>고정 창 조작 (다중 창 지원):</b> <b>드래그</b> 이동 · <b>우클릭 / ESC</b> 닫기 · <b>마우스 휠</b> 크기 조절 · <b>Ctrl + 휠</b> 투명도 조절 · <b>더블클릭 / Ctrl+C</b> 클립보드 복사
         </div>
       </section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">기능 1 · 좌 / 우 배치 (1/2 → 2/3 → 2/2 → 1/3 순환)</div>
+      <section class="clip13-card wf23-card">
+        <div class="wf23-head">
+          <span class="wf23-badge blue">01</span>
+          <div class="wf23-head-txt">
+            <h3>좌 / 우 배치</h3>
+            <span>1/2 → 2/3 → 2/2(꽉 채움) → 1/3 순환 배치</span>
+          </div>
+        </div>
         <div class="clip13-grid">${snapDefs.map(renderKeyField).join('')}</div>
         <div class="clip13-note" style="margin-top:10px">같은 방향 단축키를 반복해서 누르면 <b>1/2 → 2/3 → 2/2(화면 꽉 채움 · 비최대화) → 1/3 → 1/2</b> 순서로 순환합니다. 다른 창이나 반대 방향을 누르면 다시 1/2부터 시작합니다.</div>
       </section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">기능 2 · 가로폭 확대 / 축소</div>
+      <section class="clip13-card wf23-card">
+        <div class="wf23-head">
+          <span class="wf23-badge blue">02</span>
+          <div class="wf23-head-txt">
+            <h3>가로폭 확대 / 축소</h3>
+            <span>정렬된 방향을 기준으로 가로폭을 단계별 조절</span>
+          </div>
+        </div>
         <div class="clip13-grid">${resizeDefs.map(renderKeyField).join('')}</div>
         <div class="clip13-field" style="margin-top:10px;max-width:260px">
           <label>1회 확대·축소 폭 (화면 가로 비율)</label>
@@ -5323,13 +5341,25 @@ W_CleanTitle(title) {
         </div>
         <div class="clip13-note" style="margin-top:10px">왼쪽 정렬된 창은 <b>왼쪽 끝을 고정</b>한 채 오른쪽이 확대·축소되고, 오른쪽 정렬된 창은 <b>오른쪽 끝을 고정</b>한 채 왼쪽에서 확대·축소됩니다.</div>
       </section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">기능 3 · 화면 채우기</div>
+      <section class="clip13-card wf23-card">
+        <div class="wf23-head">
+          <span class="wf23-badge blue">03</span>
+          <div class="wf23-head-txt">
+            <h3>화면 채우기</h3>
+            <span>현재 활성 창 최대화 / 다시 누르면 원래 크기로 복원</span>
+          </div>
+        </div>
         <div class="clip13-grid">${fillDefs.map(renderKeyField).join('')}</div>
         <div class="clip13-note" style="margin-top:10px">현재 활성 창을 윈도우 화면 최대화(WinMaximize)합니다. 이미 최대화된 상태에서 한 번 더 누르면 최대화가 해제(WinRestore)됩니다.</div>
       </section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">창·탭 이력 이동 · 창되감기 / 창앞감기 · 탭되감기 / 탭앞감기</div>
+      <section class="clip13-card wf23-card">
+        <div class="wf23-head">
+          <span class="wf23-badge purple">이력</span>
+          <div class="wf23-head-txt">
+            <h3>창 · 탭 되감기 / 앞감기</h3>
+            <span>최근 활성화했던 창과 크롬 탭 순서를 앞뒤로 이동</span>
+          </div>
+        </div>
         <div class="clip13-grid">${histDefs.map(renderUtilField).join('')}</div>
         <div class="clip13-field" style="margin-top:10px;max-width:300px">
           <label>되감기 사용 인정 시간 (초 · 기본 3초, 0=끔)</label>
@@ -5341,8 +5371,14 @@ W_CleanTitle(title) {
           <button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button>
         </div>
       </section>
-      <section class="clip13-card">
-        <div class="clip13-card-title">창 유틸리티 · 창고정 / 창월담 / 창워프 · 창치우기 / 창채우기</div>
+      <section class="clip13-card wf23-card">
+        <div class="wf23-head">
+          <span class="wf23-badge amber">유틸</span>
+          <div class="wf23-head-txt">
+            <h3>창 유틸리티</h3>
+            <span>창고정 · 창월담(모니터 이동) · 창워프(가상 데스크톱) · 창치우기 / 창채우기</span>
+          </div>
+        </div>
         <div class="clip13-grid">${otherUtilDefs.map(renderUtilField).join('')}</div>
       </section>
       <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
@@ -10333,6 +10369,25 @@ html[data-theme="dark"] .group-head[data-accent-color]{
   .km22-detail{grid-template-columns:1fr}
   .km22-search{width:100%;margin-left:0}
 }
+</style>
+
+<style id="v023-winfunc-style">
+.wf23-hero{padding:16px 18px !important;border-radius:14px !important}
+.wf23-hero-ico{width:44px !important;height:44px !important;border-radius:12px !important;background:rgba(37,99,235,.09) !important;color:#2563eb !important;border-color:rgba(37,99,235,.18) !important}
+.wf23-hero-title{font-size:17px !important;font-weight:800 !important;letter-spacing:-.02em;color:var(--text)}
+.wf23-hero-sub{font-size:12.5px !important;margin-top:2px;color:var(--muted)}
+.wf23-card{padding:18px 20px !important;border-radius:14px !important}
+.wf23-featured{border-color:rgba(14,165,233,.38) !important;box-shadow:0 2px 12px rgba(14,165,233,.07)}
+.wf23-head{display:flex;align-items:center;gap:11px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.wf23-head-txt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
+.wf23-head-txt h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1.25}
+.wf23-head-txt span{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.3}
+.wf23-badge{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:34px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;flex:none}
+.wf23-badge.new{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
+.wf23-badge.blue{background:rgba(37,99,235,.12);color:#2563eb}
+.wf23-badge.purple{background:rgba(124,58,237,.12);color:#7c3aed}
+.wf23-badge.amber{background:rgba(234,88,12,.12);color:#ea580c}
+.wf23-wrap .clip13-field>label{font-size:12.5px;font-weight:700;color:var(--text)}
 </style>
 
 <script id="v022-kbmap-script">
