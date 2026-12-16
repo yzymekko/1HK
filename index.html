@@ -1965,7 +1965,7 @@ body.module-view #addActionTop{display:none}
 (()=>{
   const layout=$('#filesLayout'); if(!layout)return;
   const EMPTY11=()=>({ctrl:'',alt:'',shift:'',win:'',key:''});
-  const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기'};
+  const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사'};
   const BROWSER_LABEL={chrome:'크롬 (Chrome)',default:'기본 브라우저',edge:'엣지 (Edge)',whale:'웨일 (Whale)',firefox:'파이어폭스 (Firefox)',custom:'직접 지정 (EXE)'};
   const RENAME_LABEL={none:'변경 없음',prefix:'앞에 붙이기',suffix:'뒤에 붙이기',replace:'찾아 바꾸기'};
   const COLLISION_LABEL={number:'번호 붙이기',skip:'건너뛰기',overwrite:'덮어쓰기'};
@@ -1990,7 +1990,7 @@ body.module-view #addActionTop{display:none}
         if(!j.id){j.id=uid('filejob');changed=true}
         if(typeof j.name!=='string')j.name='파일 작업';
         if(!j.shortcut||typeof j.shortcut!=='object')j.shortcut=EMPTY11();
-        if(!['move','copy','rename','openWith','openPath','openUrl'].includes(j.operation))j.operation='move';
+        if(!['move','copy','rename','openWith','openPath','openUrl','copyLatestDown'].includes(j.operation))j.operation='move';
         if(typeof j.target!=='string')j.target='';
         if(typeof j.programPath!=='string')j.programPath='';
         if(!['folder','file'].includes(j.targetKind))j.targetKind='folder';
@@ -1998,6 +1998,9 @@ body.module-view #addActionTop{display:none}
         if(typeof j.url!=='string')j.url='';
         if(!['chrome','default','edge','whale','firefox','custom'].includes(j.browser))j.browser='chrome';
         if(typeof j.browserPath!=='string')j.browserPath='';
+        if(typeof j.sourceDir!=='string')j.sourceDir='';
+        if(!['copy','move'].includes(j.downAction))j.downAction='copy';
+        if(!['created','modified'].includes(j.downSort))j.downSort='created';
         if(!['reuse','new'].includes(j.behavior))j.behavior='reuse';
         if(!['none','prefix','suffix','replace'].includes(j.renameMode))j.renameMode='none';
         for(const k of ['prefix','suffix','find','replacement'])if(typeof j[k]!=='string')j[k]='';
@@ -2017,13 +2020,16 @@ body.module-view #addActionTop{display:none}
   ensure11();
   function fGroup(){ensure11();return state.fileJobGroups.find(g=>g.id===fu.groupId)||state.fileJobGroups[0]||null}
   function job11(){const g=fGroup();return g?.jobs?.find(x=>x.id===fu.id)||g?.jobs?.[0]||null}
-  function fresh11(){return{id:uid('filejob'),name:'새 파일 작업',shortcut:EMPTY11(),operation:'move',target:'',programPath:'',targetKind:'folder',path:'',url:'',browser:'chrome',browserPath:'',behavior:'reuse',renameMode:'none',prefix:'',suffix:'',find:'',replacement:'',collision:'number',createTarget:true,openTarget:false,enabled:true}}
+  function fresh11(){return{id:uid('filejob'),name:'새 파일 작업',shortcut:EMPTY11(),operation:'move',target:'',programPath:'',targetKind:'folder',path:'',url:'',browser:'chrome',browserPath:'',sourceDir:'',downAction:'copy',downSort:'created',behavior:'reuse',renameMode:'none',prefix:'',suffix:'',find:'',replacement:'',collision:'number',createTarget:true,openTarget:false,enabled:true}}
   function opts11(items,val){return items.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}
   function splitName11(name){const i=name.lastIndexOf('.');return i>0?{base:name.slice(0,i),ext:name.slice(i)}:{base:name,ext:''}}
   function renamed11(name,j){const p=splitName11(name);let b=p.base;switch(j.renameMode){case'prefix':b=(j.prefix||'')+b;break;case'suffix':b=b+(j.suffix||'');break;case'replace':if(j.find)b=b.split(j.find).join(j.replacement||'');break}return b+p.ext}
   function issue11(j){
     const out=[];
     if(!j.shortcut?.key)out.push('실행 단축키가 지정되지 않았습니다.');
+    if(j.operation==='copyLatestDown'){
+      return out;
+    }
     if(j.operation==='openUrl'){
       if(!String(j.url||'').trim())out.push('열 링크(URL)를 입력하세요.');
       if(j.browser==='custom'&&!String(j.browserPath||'').trim())out.push('브라우저 실행 파일 경로를 입력하세요.');
@@ -2057,7 +2063,7 @@ body.module-view #addActionTop{display:none}
   function renderList11(){
     ensure11();
     const g=fGroup(),q=fu.query.trim().toLowerCase();
-    const items=(g?.jobs||[]).filter(j=>!q||(j.name+' '+formatHotkey(j.shortcut)+' '+OP_LABEL[j.operation]+' '+(j.path||'')+' '+(j.url||'')).toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
+    const items=(g?.jobs||[]).filter(j=>!q||(j.name+' '+formatHotkey(j.shortcut)+' '+OP_LABEL[j.operation]+' '+(j.path||'')+' '+(j.url||'')+' '+(j.sourceDir||'')).toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
     $('#filesTotalCount').textContent=state.fileJobs.length;
     const gSel=$('#filesGroup');
     if(gSel)gSel.innerHTML=sortByKo18(state.fileJobGroups).map(x=>`<option value="${x.id}" ${x.id===g?.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('');
@@ -2075,17 +2081,21 @@ body.module-view #addActionTop{display:none}
     const g=fGroup(),j=job11(),ed=$('#filesEditor');$('#filesPageTitle').textContent=j?.name||'파일작업';$('#filesDuplicateBtn').disabled=!j;$('#filesDeleteBtn').disabled=!j;
     const groupOffNotice=g&&g.enabled===false?`<div class="files-warning">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 파일작업 단축키가 생성·실행됩니다.</div>`:'';
     if(!j){ed.innerHTML=`${groupOffNotice}<div class="files-empty"><strong>파일 작업이 없습니다.</strong><span>왼쪽의 「새 작업」으로 첫 포탈을 만드세요.</span></div>`;return}
-    const sample='보고서.pdf',result=renamed11(sample,j),issues=issue11(j),isOpenWith=j.operation==='openWith',isOpenPath=j.operation==='openPath',isOpenUrl=j.operation==='openUrl',isFileKind=j.targetKind==='file';
+    const sample='보고서.pdf',result=renamed11(sample,j),issues=issue11(j),isOpenWith=j.operation==='openWith',isOpenPath=j.operation==='openPath',isOpenUrl=j.operation==='openUrl',isCopyDown=j.operation==='copyLatestDown',isFileKind=j.targetKind==='file';
     ed.innerHTML=`<div class="files-editor">
       ${groupOffNotice}
-      <section class="files-hero-card"><span class="files-hero-icon">${ICONS.folder}</span><div class="files-hero-copy"><strong>${esc(j.name)}</strong><small>${isOpenUrl?'단축키를 누르면 지정한 웹 링크를 브라우저로 바로 엽니다.':(isOpenPath?'단축키를 누르면 지정한 파일 또는 폴더를 바로 엽니다.':'Windows 탐색기에서 선택한 파일을 대상으로 실행합니다.')}</small></div><label class="files-switch"><input type="checkbox" data-file-field="enabled" ${j.enabled!==false?'checked':''}>사용</label></section>
+      <section class="files-hero-card"><span class="files-hero-icon">${ICONS.folder}</span><div class="files-hero-copy"><strong>${esc(j.name)}</strong><small>${isCopyDown?'단축키를 누르면 다운로드(지정) 폴더의 최신 파일을 생성 순서대로 현재 활성 탐색기 폴더에 붙여넣습니다.':isOpenUrl?'단축키를 누르면 지정한 웹 링크를 브라우저로 바로 엽니다.':(isOpenPath?'단축키를 누르면 지정한 파일 또는 폴더를 바로 엽니다.':'Windows 탐색기에서 선택한 파일을 대상으로 실행합니다.')}</small></div><label class="files-switch"><input type="checkbox" data-file-field="enabled" ${j.enabled!==false?'checked':''}>사용</label></section>
       ${issues.length?`<div class="files-warning">설정 확인 · ${esc(issues.join(' · '))}</div>`:''}
       <section class="files-card"><div class="files-card-title">기본 설정</div><div class="files-grid">
         <label class="files-field wide"><span>작업 이름</span><input data-file-field="name" value="${esc(j.name)}" placeholder="예: 계약서 보관"></label>
-        <label class="files-field"><span>작업 방식</span><select data-file-field="operation">${opts11([['move','이동'],['copy','복사'],['rename','이름변경만'],['openWith','지정 프로그램으로 열기'],['openPath','특정 파일·폴더 열기'],['openUrl','링크 열기 (브라우저)']],j.operation)}</select></label>
+        <label class="files-field"><span>작업 방식</span><select data-file-field="operation">${opts11([['move','이동'],['copy','복사'],['rename','이름변경만'],['openWith','지정 프로그램으로 열기'],['openPath','특정 파일·폴더 열기'],['openUrl','링크 열기 (브라우저)'],['copyLatestDown','신규다운복사 (최신 파일 붙여넣기)']],j.operation)}</select></label>
         <div class="files-field"><span>실행 단축키</span><button type="button" class="files-shortcut-button" id="filesShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.shortcut))}</b><em>설정</em></button></div>
         <label class="files-field wide"><span>작업 그룹</span><select id="filesGroupMove">${sortByKo18(state.fileJobGroups).map(x=>`<option value="${x.id}" ${x.id===g?.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></label>
-        ${isOpenUrl?`
+        ${isCopyDown?`
+          <label class="files-field wide"><span>원본 폴더 (비워두면 기본 다운로드 폴더)</span><input data-file-field="sourceDir" value="${esc(j.sourceDir||'')}" placeholder="비워두면 %USERPROFILE%\\Downloads 자동 사용"></label>
+          <label class="files-field"><span>붙여넣기 방식</span><select data-file-field="downAction">${opts11([['copy','복사 (원본 유지 · 기본)'],['move','이동 (원본에서 제거)']],j.downAction||'copy')}</select></label>
+          <label class="files-field"><span>파일 순서 기준</span><select data-file-field="downSort">${opts11([['created','생성된 순서 (최신순 · 기본)'],['modified','수정된 순서 (최신순)']],j.downSort||'created')}</select></label>
+        `:isOpenUrl?`
           <label class="files-field wide"><span>열 링크 (URL)</span><input data-file-field="url" value="${esc(j.url||'')}" placeholder="예: https://www.g2b.go.kr 또는 naver.com"></label>
           <label class="files-field"><span>브라우저</span><select data-file-field="browser">${opts11([['chrome','크롬 (Chrome · 기본)'],['default','Windows 기본 브라우저'],['edge','엣지 (Edge)'],['whale','웨일 (Whale)'],['firefox','파이어폭스 (Firefox)'],['custom','직접 지정 (EXE 경로)']],j.browser||'chrome')}</select></label>
           ${j.browser==='custom'?`<label class="files-field"><span>브라우저 EXE 경로</span><input data-file-field="browserPath" value="${esc(j.browserPath||'')}" placeholder="예: C:\\Program Files\\...\\browser.exe"></label>`:''}
@@ -2094,20 +2104,20 @@ body.module-view #addActionTop{display:none}
           <label class="files-field"><span>열기 방식</span><select data-file-field="behavior">${opts11([['reuse','이미 열려 있으면 창 활성화'],['new','항상 새로 열기']],j.behavior||'reuse')}</select></label>
           <label class="files-field wide"><span>${isFileKind?'열 파일 경로':'열 폴더 경로'}</span><input data-file-field="path" value="${esc(j.path||'')}" placeholder="${isFileKind?'예: C:\\Work\\업무일지.xlsx':'예: C:\\Work\\Projects'}"></label>
         `:isOpenWith?`<label class="files-field wide"><span>실행 프로그램 경로</span><input data-file-field="programPath" value="${esc(j.programPath||'')}" placeholder="예: C:\\Program Files\\Notepad++\\notepad++.exe 또는 notepad.exe"></label>`:(j.operation==='rename'?'':`<label class="files-field wide"><span>대상 폴더</span><input data-file-field="target" value="${esc(j.target)}" placeholder="예: D:\\\\업무\\\\완료"></label>`)}
-      </div>${isOpenUrl||isOpenPath||isOpenWith||j.operation==='rename'?'':`<div class="files-options"><label><input type="checkbox" data-file-field="createTarget" ${j.createTarget?'checked':''}>대상 폴더 자동 생성</label><label><input type="checkbox" data-file-field="openTarget" ${j.openTarget?'checked':''}>작업 후 폴더 열기</label></div>`}</section>
-      ${isOpenUrl||isOpenPath||isOpenWith?'':`<section class="files-card"><div class="files-card-title">자동 이름변경</div><div class="files-grid">
+      </div>${isCopyDown||isOpenUrl||isOpenPath||isOpenWith||j.operation==='rename'?'':`<div class="files-options"><label><input type="checkbox" data-file-field="createTarget" ${j.createTarget?'checked':''}>대상 폴더 자동 생성</label><label><input type="checkbox" data-file-field="openTarget" ${j.openTarget?'checked':''}>작업 후 폴더 열기</label></div>`}</section>
+      ${isCopyDown||isOpenUrl||isOpenPath||isOpenWith?'':`<section class="files-card"><div class="files-card-title">자동 이름변경</div><div class="files-grid">
         <label class="files-field"><span>이름변경 방식</span><select data-file-field="renameMode">${opts11([['none','변경 없음'],['prefix','앞에 붙이기'],['suffix','뒤에 붙이기'],['replace','찾아 바꾸기']],j.renameMode)}</select></label>
         <label class="files-field"><span>같은 이름의 파일이 있으면</span><select data-file-field="collision">${opts11([['number','번호 붙이기 · 권장'],['skip','건너뛰기'],['overwrite','덮어쓰기']],j.collision)}</select></label>
         ${j.renameMode==='prefix'?`<label class="files-field wide"><span>앞에 붙일 문자</span><input data-file-field="prefix" value="${esc(j.prefix)}" placeholder="예: 완료_"></label>`:''}
         ${j.renameMode==='suffix'?`<label class="files-field wide"><span>뒤에 붙일 문자</span><input data-file-field="suffix" value="${esc(j.suffix)}" placeholder="예: _최종"></label>`:''}
         ${j.renameMode==='replace'?`<label class="files-field"><span>찾을 내용</span><input data-file-field="find" value="${esc(j.find)}"></label><label class="files-field"><span>바꿀 내용</span><input data-file-field="replacement" value="${esc(j.replacement)}"></label>`:''}
       </div></section>`}
-      <section class="files-card"><div class="files-card-title">작업 미리보기</div>${isOpenUrl?`<div class="files-preview"><div class="files-preview-row"><span>열 링크</span><b>${esc(j.url||'링크 미지정')}</b></div><div class="files-preview-row"><span>브라우저</span><b>${esc(BROWSER_LABEL[j.browser||'chrome']||'크롬 (Chrome)')}${j.browser==='custom'&&j.browserPath?` (${esc(j.browserPath)})`:''}</b></div></div>`:isOpenPath?`<div class="files-preview"><div class="files-preview-row"><span>대상 종류</span><b>${isFileKind?'파일':'폴더'}</b></div><div class="files-preview-row"><span>열 경로</span><b>${esc(j.path||'경로 미지정')}</b></div><div class="files-preview-row"><span>열기 방식</span><b>${j.behavior==='new'?'항상 새로 열기':'이미 열려 있으면 창 활성화'}</b></div></div>`:isOpenWith?`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>실행 프로그램</span><b>${esc(j.programPath||'프로그램 미지정')}</b></div><div class="files-preview-row"><span>동작</span><b>탐색기에서 선택한 파일을 지정 프로그램으로 실행</b></div></div>`:`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>처리 후</span><b>${esc(result)}</b></div><div class="files-preview-row"><span>작업</span><b>${esc(OP_LABEL[j.operation])}${j.operation==='rename'?'':` → ${esc(j.target||'대상 폴더 미지정')}`}</b></div><div class="files-preview-row"><span>충돌 처리</span><b>${esc(COLLISION_LABEL[j.collision])}</b></div></div>`}<div class="files-folder-note">${isOpenUrl?'지정한 단축키를 누르면 해당 링크를 선택한 브라우저(기본 크롬)로 즉시 엽니다.':(isOpenPath?'지정한 단축키를 누르면 해당 파일이나 폴더를 즉시 엽니다.':'Windows 탐색기에서 파일을 선택한 뒤 단축키를 누르면 즉시 실행됩니다.')}</div></section>
+      <section class="files-card"><div class="files-card-title">작업 미리보기</div>${isCopyDown?`<div class="files-preview"><div class="files-preview-row"><span>원본 폴더</span><b>${esc(j.sourceDir||'%USERPROFILE%\\Downloads (기본 다운로드 폴더)')}</b></div><div class="files-preview-row"><span>대상 폴더</span><b>현재 활성화된 탐색기 창 폴더 (또는 바탕화면)</b></div><div class="files-preview-row"><span>동작</span><b>${j.downAction==='move'?'이동 (원본에서 제거)':'복사 (원본 유지)'} · ${j.downSort==='modified'?'수정된 순서 (최신순)':'생성된 순서 (최신순)'}</b></div></div>`:isOpenUrl?`<div class="files-preview"><div class="files-preview-row"><span>열 링크</span><b>${esc(j.url||'링크 미지정')}</b></div><div class="files-preview-row"><span>브라우저</span><b>${esc(BROWSER_LABEL[j.browser||'chrome']||'크롬 (Chrome)')}${j.browser==='custom'&&j.browserPath?` (${esc(j.browserPath)})`:''}</b></div></div>`:isOpenPath?`<div class="files-preview"><div class="files-preview-row"><span>대상 종류</span><b>${isFileKind?'파일':'폴더'}</b></div><div class="files-preview-row"><span>열 경로</span><b>${esc(j.path||'경로 미지정')}</b></div><div class="files-preview-row"><span>열기 방식</span><b>${j.behavior==='new'?'항상 새로 열기':'이미 열려 있으면 창 활성화'}</b></div></div>`:isOpenWith?`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>실행 프로그램</span><b>${esc(j.programPath||'프로그램 미지정')}</b></div><div class="files-preview-row"><span>동작</span><b>탐색기에서 선택한 파일을 지정 프로그램으로 실행</b></div></div>`:`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>처리 후</span><b>${esc(result)}</b></div><div class="files-preview-row"><span>작업</span><b>${esc(OP_LABEL[j.operation])}${j.operation==='rename'?'':` → ${esc(j.target||'대상 폴더 미지정')}`}</b></div><div class="files-preview-row"><span>충돌 처리</span><b>${esc(COLLISION_LABEL[j.collision])}</b></div></div>`}<div class="files-folder-note">${isCopyDown?'탐색기 폴더 창을 활성화한 상태에서 단축키를 누를 때마다 아직 붙여넣지 않은 최신 파일이 1번째 → 2번째 → 3번째 순서대로 자동 복사됩니다. (다운로드 중 임시파일 제외)':isOpenUrl?'지정한 단축키를 누르면 해당 링크를 선택한 브라우저(기본 크롬)로 즉시 엽니다.':(isOpenPath?'지정한 단축키를 누르면 해당 파일이나 폴더를 즉시 엽니다.':'Windows 탐색기에서 파일을 선택한 뒤 단축키를 누르면 즉시 실행됩니다.')}</div></section>
     </div>`;
     bindEditor11();
   }
   function renderFiles11(){ensure11();renderList11();renderEditor11();if(!layout.hidden){const g=fGroup();$('#crumbGroup').textContent=`파일작업 · ${g?.name||'기본'}`;$('#crumbAuto').textContent=job11()?.name||'포탈';$('#statusGroup').textContent=g?.name||'파일작업';$('#statusAuto').textContent=job11()?.name||'작업 없음';$('#statusNodes').textContent=`포탈 ${state.fileJobs.length}`}}
-  function saveField11(el){const g=fGroup(),j=job11();if(!g||!j)return;const k=el.dataset.fileField;let v=el.type==='checkbox'?el.checked:el.value;commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x[k]=v;syncFiles11()},{render:false});if(['operation','renameMode','targetKind','behavior','browser'].includes(k))renderFiles11();else{if(k==='name'){renderList11();$('#filesPageTitle').textContent=v||'파일작업';const h=$('.files-hero-copy strong',layout);if(h)h.textContent=v||'파일작업'}else if(k==='enabled'){renderList11()}markSaving()}}
+  function saveField11(el){const g=fGroup(),j=job11();if(!g||!j)return;const k=el.dataset.fileField;let v=el.type==='checkbox'?el.checked:el.value;commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x[k]=v;syncFiles11()},{render:false});if(['operation','renameMode','targetKind','behavior','browser','downAction','downSort'].includes(k))renderFiles11();else{if(k==='name'){renderList11();$('#filesPageTitle').textContent=v||'파일작업';const h=$('.files-hero-copy strong',layout);if(h)h.textContent=v||'파일작업'}else if(k==='enabled'){renderList11()}markSaving()}}
   function bindEditor11(){
     $$('[data-file-field]',layout).forEach(el=>{const evt=el.type==='checkbox'||el.tagName==='SELECT'?'change':'change';el.addEventListener(evt,()=>saveField11(el));if(el.tagName==='INPUT'&&el.type!=='checkbox')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})});
     $('#filesShortcutBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;openHotkeyEditor({mode:'shortcut',title:`${j.name} · 실행 단축키`,value:j.shortcut,exceptAutoId:j.id,onApply:v=>{commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.shortcut=v;syncFiles11()},{render:false});renderFiles11();toast('파일작업 단축키를 저장했습니다.','good')}})});
@@ -2350,6 +2360,9 @@ body.module-view #addActionTop{display:none}
       for(const j of fg.jobs||[]){
         if(j.enabled===false)continue;const w=`파일작업 · ${fg.name} / ${j.name}`;
         if(j.shortcut?.key)addHK(j.shortcut,w,j.id);else add('warn',w,'실행 단축키가 없어 생성하지 않습니다.');
+        if(j.operation==='copyLatestDown'){
+          continue;
+        }
         if(j.operation==='openUrl'){
           if(!String(j.url||'').trim())add('error',w,'열 링크(URL)가 비어 있습니다.');
           if(j.browser==='custom'&&!String(j.browserPath||'').trim())add('error',w,'브라우저 실행 파일 경로가 비어 있습니다.');
@@ -3313,6 +3326,117 @@ body.module-view #addActionTop{display:none}
       '    return result',
       '}',
       '',
+      'E1_GetActiveExplorerDir() {',
+      '    hwnd := WinExist("A")',
+      '    if !hwnd',
+      '        return ""',
+      '    cls := ""',
+      '    try cls := WinGetClass("ahk_id " hwnd)',
+      '    if (cls = "Progman" || cls = "WorkerW")',
+      '        return A_Desktop',
+      '    if (cls != "CabinetWClass" && cls != "ExploreWClass")',
+      '        return ""',
+      '    activeTab := 0',
+      '    try activeTab := ControlGetHwnd("ShellTabWindowClass1", "ahk_id " hwnd)',
+      '    fallback := ""',
+      '    try {',
+      '        shell := ComObject("Shell.Application")',
+      '        for win in shell.Windows {',
+      '            try {',
+      '                if (win.HWND != hwnd)',
+      '                    continue',
+      '                p := ""',
+      '                try p := win.Document.Folder.Self.Path',
+      '                if (p = "" || !DirExist(p))',
+      '                    continue',
+      '                if activeTab {',
+      '                    try {',
+      '                        sb := ComObjQuery(win, "{000214E2-0000-0000-C000-000000000046}", "{000214E2-0000-0000-C000-000000000046}")',
+      '                        tabHwnd := 0',
+      '                        ComCall(3, sb, "Ptr*", &tabHwnd)',
+      '                        if (tabHwnd = activeTab)',
+      '                            return p',
+      '                    }',
+      '                }',
+      '                if (fallback = "")',
+      '                    fallback := p',
+      '            }',
+      '        }',
+      '    }',
+      '    return fallback',
+      '}',
+      '',
+      'E1_CopyLatestDown(sourceDir := "", actionMode := "copy", sortBy := "created") {',
+      '    src := Trim(sourceDir)',
+      '    if (src = "")',
+      '        src := EnvGet("USERPROFILE") "\\Downloads"',
+      '    else',
+      '        src := E1_ExpandPath(src)',
+      '    src := RTrim(src, "\\")',
+      '    if !DirExist(src) {',
+      '        E1_Notice("원본 폴더를 찾을 수 없습니다: " src)',
+      '        return false',
+      '    }',
+      '    dest := E1_GetActiveExplorerDir()',
+      '    if (dest = "") {',
+      '        E1_Notice("활성화된 탐색기(폴더) 창을 먼저 선택해 주세요.")',
+      '        return false',
+      '    }',
+      '    dest := RTrim(dest, "\\")',
+      '    if (StrLower(src) = StrLower(dest)) {',
+      '        E1_Notice("원본 폴더와 대상 폴더가 같습니다.")',
+      '        return false',
+      '    }',
+      '    items := []',
+      '    Loop Files, src "\\*", "F" {',
+      '        if (InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S"))',
+      '            continue',
+      '        ln := StrLower(A_LoopFileName)',
+      '        if (ln = "desktop.ini" || SubStr(ln, 1, 2) = "~$" || RegExMatch(ln, "\\.(crdownload|tmp|part|download)$"))',
+      '            continue',
+      '        ts := (sortBy = "modified") ? A_LoopFileTimeModified : A_LoopFileTimeCreated',
+      '        items.Push({path: A_LoopFileFullPath, name: A_LoopFileName, ts: ts, mod: A_LoopFileTimeModified})',
+      '    }',
+      '    if !items.Length {',
+      '        E1_Notice("원본 폴더에 복사할 파일이 없습니다.")',
+      '        return false',
+      '    }',
+      '    Loop items.Length - 1 {',
+      '        i := A_Index + 1',
+      '        cur := items[i]',
+      '        j := i - 1',
+      '        while (j >= 1 && (items[j].ts < cur.ts || (items[j].ts = cur.ts && items[j].mod < cur.mod))) {',
+      '            items[j + 1] := items[j]',
+      '            j -= 1',
+      '        }',
+      '        items[j + 1] := cur',
+      '    }',
+      '    picked := 0, rank := 0',
+      '    for idx, it in items {',
+      '        if !FileExist(dest "\\" it.name) {',
+      '            picked := it',
+      '            rank := idx',
+      '            break',
+      '        }',
+      '    }',
+      '    if !IsObject(picked) {',
+      '        E1_Notice("신규다운복사: 복사할 새 파일이 없습니다.")',
+      '        return false',
+      '    }',
+      '    destFile := dest "\\" picked.name',
+      '    try {',
+      '        if (actionMode = "move")',
+      '            FileMove picked.path, destFile',
+      '        else',
+      '            FileCopy picked.path, destFile',
+      '        E1_Notice((actionMode = "move" ? "신규다운이동" : "신규다운복사") " (" rank "/" items.Length "): " picked.name)',
+      '        return true',
+      '    } catch {',
+      '        E1_Notice("파일 붙여넣기 실패: " picked.name)',
+      '        return false',
+      '    }',
+      '}',
+      '',
       'E1_RenameBase(name, mode, prefix := "", suffix := "", find := "", repl := "") {',
       '    SplitPath name, &file, , &ext, &stem',
       '    if (mode = "prefix")',
@@ -3734,7 +3858,8 @@ body.module-view #addActionTop{display:none}
         hotIfStart15(j.shortcut,out);
         out.push(`${hotkeyLabel12(j.shortcut)}::`);
         out.push('{');
-        if(j.operation==='openUrl')out.push(`    E1_OpenLink(${q(j.url||'')}, ${q(j.browser||'chrome')}${j.browser==='custom'?`, ${q(j.browserPath||'')}`:''})`);
+        if(j.operation==='copyLatestDown')out.push(`    E1_CopyLatestDown(${q(j.sourceDir||'')}, ${q(j.downAction==='move'?'move':'copy')}, ${q(j.downSort==='modified'?'modified':'created')})`);
+        else if(j.operation==='openUrl')out.push(`    E1_OpenLink(${q(j.url||'')}, ${q(j.browser||'chrome')}${j.browser==='custom'?`, ${q(j.browserPath||'')}`:''})`);
         else if(j.operation==='openPath')out.push(`    E1_OpenPath(${q(j.path||'')}, ${q(j.targetKind==='file'?'file':'folder')}, ${j.behavior==='new'?'false':'true'})`);
         else if(j.operation==='openWith')out.push(`    E1_OpenSelectedWith(${q(j.programPath||'')})`);
         else out.push(`    E1_FilePortal(${q(j.operation)}, ${q(j.target||'')}, ${q(j.renameMode||'none')}, ${q(j.prefix||'')}, ${q(j.suffix||'')}, ${q(j.find||'')}, ${q(j.replacement||'')}, ${q(j.collision||'number')}, ${j.createTarget?'true':'false'}, ${j.openTarget?'true':'false'})`);
