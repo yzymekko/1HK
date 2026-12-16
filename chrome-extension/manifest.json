@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "yzy-1HK Chrome Tab Bridge",
+  "version": "1.0.0",
+  "description": "1HK 창·탭 기억/호출/깜빡/되감기를 크롬 고유 tabId로 연동합니다 (페이지 이동·새 창 분리 지원).",
+  "permissions": [
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:41973/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "yzy-1HK Chrome Tab Bridge (127.0.0.1:41973)"
+  }
+}
