@@ -10263,9 +10263,15 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .km22-layer-memo input{flex:1;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:12.5px;min-width:140px}
 .km22-layer-memo input:focus{outline:none;border-color:#2563eb}
 .km22-board-wrap{flex:none;overflow-x:auto;overflow-y:visible;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.km22-board{display:flex;flex-direction:column;gap:6px;min-width:1040px}
+.km22-board{display:flex;flex-direction:column;gap:6px;min-width:1180px}
+.km22-board.no-numpad{min-width:980px}
+.km22-board-sections{display:flex;gap:14px;align-items:stretch}
+.km22-main-nav{flex:18.5 1 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.km22-numpad{flex:4.2 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:5px;min-width:0}
+.km22-numpad .km22-key{min-height:0;height:100%}
+.km22-numpad-head{grid-column:1 / -1;display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px 4px;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;border-bottom:1px dashed var(--line)}
 .km22-row{display:flex;gap:5px;align-items:stretch}
-.km22-gap{width:16px;flex:none}
+.km22-gap{width:14px;flex:none}
 .km22-key{position:relative;flex:1 1 0;min-height:clamp(46px,6.8vh,74px);padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;overflow:hidden;transition:border-color .12s,transform .08s,box-shadow .12s}
 .km22-key:hover{border-color:#3b82f6;transform:translateY(-1px)}
 .km22-key.selected{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.28)}
@@ -10345,8 +10351,29 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     ]
   ];
 
+  const NUMPAD_KEYS=[
+    {k:'NUMLOCK',lbl:'Num',gc:'1',gr:'2'},
+    {k:'NUMPADDIV',lbl:'/',gc:'2',gr:'2'},
+    {k:'NUMPADMULT',lbl:'*',gc:'3',gr:'2'},
+    {k:'NUMPADSUB',lbl:'-',gc:'4',gr:'2'},
+    {k:'NUMPAD7',lbl:'7',gc:'1',gr:'3'},
+    {k:'NUMPAD8',lbl:'8',gc:'2',gr:'3'},
+    {k:'NUMPAD9',lbl:'9',gc:'3',gr:'3'},
+    {k:'NUMPADADD',lbl:'+',gc:'4',gr:'3 / span 2'},
+    {k:'NUMPAD4',lbl:'4',gc:'1',gr:'4'},
+    {k:'NUMPAD5',lbl:'5',gc:'2',gr:'4'},
+    {k:'NUMPAD6',lbl:'6',gc:'3',gr:'4'},
+    {k:'NUMPAD1',lbl:'1',gc:'1',gr:'5'},
+    {k:'NUMPAD2',lbl:'2',gc:'2',gr:'5'},
+    {k:'NUMPAD3',lbl:'3',gc:'3',gr:'5'},
+    {k:'NUMPADENTER',lbl:'Ent',gc:'4',gr:'5 / span 2'},
+    {k:'NUMPAD0',lbl:'0',gc:'1 / span 2',gr:'6'},
+    {k:'NUMPADDOT',lbl:'.',gc:'3',gr:'6'}
+  ];
+
   const STD_KEY_SET=new Set();
   for(const row of KB_ROWS)for(const cell of row)if(cell.k)STD_KEY_SET.add(cell.k);
+  for(const cell of NUMPAD_KEYS)STD_KEY_SET.add(cell.k);
 
   function ensureMemos22(){
     if(!state.kbMapMemos||typeof state.kbMapMemos!=='object')state.kbMapMemos={};
@@ -10370,7 +10397,12 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       'LSHIFT':'LSHIFT','RSHIFT':'RSHIFT','LMENU':'LALT','RMENU':'RALT',
       'BACKQUOTE':'`','GRAVE':'`','MINUS':'-','EQUAL':'=','EQUALS':'=',
       'LBRACKET':'[','RBRACKET':']','BACKSLASH':'\\','SEMICOLON':';','QUOTE':"'",'APOSTROPHE':"'",
-      'COMMA':',','PERIOD':'.','DOT':'.','SLASH':'/'
+      'COMMA':',','PERIOD':'.','DOT':'.','SLASH':'/',
+      'NUMPADSUBTRACT':'NUMPADSUB','NUMPADMULTIPLY':'NUMPADMULT','NUMPADDIVIDE':'NUMPADDIV',
+      'NUMPADDECIMAL':'NUMPADDOT','NUMPADINS':'NUMPAD0','NUMPADEND':'NUMPAD1',
+      'NUMPADDOWN':'NUMPAD2','NUMPADPGDN':'NUMPAD3','NUMPADLEFT':'NUMPAD4',
+      'NUMPADCLEAR':'NUMPAD5','NUMPADRIGHT':'NUMPAD6','NUMPADHOME':'NUMPAD7',
+      'NUMPADUP':'NUMPAD8','NUMPADPGUP':'NUMPAD9','NUMPADDEL':'NUMPADDOT'
     };
     return alias[u]||u;
   }
@@ -10511,6 +10543,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const layer={fn2:true,ctrl:false,alt:false,shift:false,win:false};
     let sideFilter='all';
     let includeDisabled=false;
+    let showNumpad=true;
     let searchQ='';
     let selectedKey='D';
     const enabledCats={auto:true,winSlot:true,winLayout:true,file:true,clip:true,keymap:true,sys:true};
@@ -10575,7 +10608,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
       const extraKeys=[...byKey.keys()].filter(k=>!STD_KEY_SET.has(k)).sort();
 
-      const keyCellHtml=(k,lbl,w=1,modType='')=>{
+      const keyCellHtml=(k,lbl,w=1,modType='',extraStyle='')=>{
         const list=byKey.get(k)||[];
         const comboMemoKey=`${curLayerId}::${k}`;
         const hasComboMemo=Boolean(memos.combos[comboMemoKey]);
@@ -10586,7 +10619,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
         const matchQ=!q||k.toLowerCase().includes(q)||list.some(x=>x.name.toLowerCase().includes(q)||x.section.toLowerCase().includes(q))||(memos.combos[comboMemoKey]||'').toLowerCase().includes(q)||(memos.keys[k]||'').toLowerCase().includes(q);
         const modActiveCls=(modType==='fn2'&&layer.fn2)?'mod-fn2-active':(modType&&modType!=='fn2'&&layer[modType])?'mod-active':'';
         const cls=['km22-key',list.length?'has-item':'empty',selectedKey===k?'selected':'',list.length>=2?'conflict':'',!matchQ?'dim':'',modActiveCls].filter(Boolean).join(' ');
-        const style=`flex:${w} ${w} 0;${color?`border-left-color:${color}`:''}`;
+        const style=`${extraStyle?extraStyle:`flex:${w} ${w} 0;`}${color?`border-left-color:${color};`:''}`;
         const labelTxt=first?first.name:(hasComboMemo?memos.combos[comboMemoKey]:'');
         const subTxt=list.length>1?`+${list.length-1}개 더`:(first?CAT_META[first.cat]?.label:'');
         return `<button type="button" class="${cls}" style="${style}" data-km-key="${esc(k)}" title="${esc(k)}${first?' · '+esc(first.name):''}">
@@ -10607,6 +10640,11 @@ html[data-theme="dark"] .group-head[data-accent-color]{
         if(c.spacer)return `<div style="flex:${c.spacer} ${c.spacer} 0"></div>`;
         return keyCellHtml(c.k,c.lbl,c.w||1,c.mod||'');
       }).join('')}</div>`).join('');
+
+      const numpadHtml=showNumpad?`<div class="km22-numpad">
+        <div class="km22-numpad-head"><span>NUMPAD</span><span>숫자패드</span></div>
+        ${NUMPAD_KEYS.map(c=>keyCellHtml(c.k,c.lbl,1,'',`grid-column:${c.gc};grid-row:${c.gr};`)).join('')}
+      </div>`:'';
 
       const extraHtml=extraKeys.length?`<div class="km22-extra-box"><span style="font-size:11px;font-weight:700;color:var(--muted)">확장·특수키:</span>${extraKeys.map(k=>keyCellHtml(k,k,1,'').replace('class="km22-key','class="km22-key km22-extra-key')).join('')}</div>`:'';
 
@@ -10636,6 +10674,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
             <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-left:4px;cursor:pointer">
               <input type="checkbox" id="km22IncOff" ${includeDisabled?'checked':''}>비활성 포함
             </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-left:2px;cursor:pointer">
+              <input type="checkbox" id="km22ShowNumpad" ${showNumpad?'checked':''}>넘패드
+            </label>
           </div>
           <input class="km22-search" id="km22Search" value="${esc(searchQ)}" placeholder="기능·키·메모 검색">
         </div>
@@ -10657,8 +10698,11 @@ html[data-theme="dark"] .group-head[data-accent-color]{
         </div>
 
         <div class="km22-board-wrap">
-          <div class="km22-board">
-            ${boardHtml}
+          <div class="km22-board ${showNumpad?'':'no-numpad'}">
+            <div class="km22-board-sections">
+              <div class="km22-main-nav">${boardHtml}</div>
+              ${numpadHtml}
+            </div>
             ${extraHtml}
           </div>
         </div>
@@ -10704,6 +10748,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       body.querySelector('#km22Side').onchange=e=>{sideFilter=e.target.value;render()};
       body.querySelector('#km22ResetMods').onclick=()=>{layer.fn2=false;layer.ctrl=false;layer.alt=false;layer.shift=false;layer.win=false;sideFilter='all';render()};
       body.querySelector('#km22IncOff').onchange=e=>{includeDisabled=e.target.checked;render()};
+      body.querySelector('#km22ShowNumpad').onchange=e=>{showNumpad=e.target.checked;render()};
       const sInp=body.querySelector('#km22Search');
       sInp.oninput=e=>{searchQ=e.target.value;const pos=sInp.selectionStart;render();const n=o.querySelector('#km22Search');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}};
 
