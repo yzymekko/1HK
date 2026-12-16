@@ -9469,5 +9469,556 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 })();
 </script>
 
+<style id="v020-cloud-slots-style">
+.cs20-dialog{width:min(760px,95vw);max-height:88vh;display:flex;flex-direction:column}
+.cs20-body{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.cs20-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cs20-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,.16);color:var(--muted)}
+.cs20-pill.ok{background:rgba(34,197,94,.16);color:#16a34a}
+.cs20-pill.warn{background:rgba(245,158,11,.16);color:#d97706}
+.cs20-cfg{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cs20-cfg-grid{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.cs20-field{display:flex;flex-direction:column;gap:4px}
+.cs20-field label{font-size:11px;font-weight:700;color:var(--muted)}
+.cs20-field input{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px}
+.cs20-field input:focus{outline:none;border-color:#2563eb}
+.cs20-guide{font-size:11.5px;line-height:1.55;color:var(--muted);padding:9px 11px;border-radius:8px;background:var(--surface);border:1px dashed var(--line)}
+.cs20-upload{display:grid;grid-template-columns:1.2fr 1.6fr auto;gap:8px;align-items:end;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cs20-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cs20-list-head strong{font-size:13px}
+.cs20-list{display:flex;flex-direction:column;gap:8px}
+.cs20-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.cs20-item-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.cs20-item-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cs20-item-title strong{font-size:13.5px;color:var(--text)}
+.cs20-item-meta{font-size:11px;color:var(--muted)}
+.cs20-item-memo{font-size:11.5px;color:var(--text);opacity:.85}
+.cs20-item-actions{display:flex;gap:6px;flex-shrink:0}
+.cs20-empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:10px}
+.cs20-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+@media (max-width:640px){
+  .cs20-cfg-grid,.cs20-upload{grid-template-columns:1fr}
+  .cs20-item{flex-direction:column;align-items:stretch}
+  .cs20-item-actions{justify-content:flex-end}
+}
+</style>
+
+<script id="v020-cloud-slots-script">
+(()=>{
+  const CFG_KEY='yzy1hk_cloud_cfg_v1';
+  const DEFAULT_REPO='yzymekko/1HK-backups';
+  const DEFAULT_BRANCH='main';
+  const SLOTS_DIR='slots';
+  const INDEX_PATH=`${SLOTS_DIR}/_index.json`;
+
+  function loadCfg(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(CFG_KEY)||'{}')||{};
+      return {
+        repo:String(raw.repo||DEFAULT_REPO).trim()||DEFAULT_REPO,
+        branch:String(raw.branch||DEFAULT_BRANCH).trim()||DEFAULT_BRANCH,
+        token:String(raw.token||'').trim()
+      };
+    }catch{
+      return {repo:DEFAULT_REPO,branch:DEFAULT_BRANCH,token:''};
+    }
+  }
+  function saveCfg(cfg){
+    try{localStorage.setItem(CFG_KEY,JSON.stringify({repo:cfg.repo.trim()||DEFAULT_REPO,branch:cfg.branch.trim()||DEFAULT_BRANCH,token:cfg.token.trim()}))}catch{}
+    refreshTopBtn();
+  }
+  function clearToken(){
+    const c=loadCfg();c.token='';saveCfg(c);
+  }
+
+  function utf8ToB64(str){
+    const bytes=new TextEncoder().encode(str);
+    let bin='';
+    const chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk){
+      bin+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+    }
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64){
+    const bin=atob(String(b64||'').replace(/\s+/g,''));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function parseRepo(repoStr){
+    const parts=String(repoStr||'').trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/i,'').split('/').filter(Boolean);
+    if(parts.length<2)throw new Error('저장소 형식이 올바르지 않습니다. (예: yzymekko/1HK-backups)');
+    return {owner:parts[0],repo:parts[1]};
+  }
+
+  async function ghReq(cfg,path,opts={}){
+    if(!cfg.token)throw new Error('GitHub 토큰을 먼저 입력해 주세요.');
+    const url=`https://api.github.com${path}`;
+    const res=await fetch(url,{
+      method:opts.method||'GET',
+      cache:'no-store',
+      headers:{
+        'Authorization':`Bearer ${cfg.token}`,
+        'Accept':'application/vnd.github+json',
+        'X-GitHub-Api-Version':'2022-11-28',
+        ...(opts.body?{'Content-Type':'application/json'}:{})
+      },
+      body:opts.body?JSON.stringify(opts.body):undefined
+    });
+    if(res.status===404&&opts.allow404)return null;
+    const txt=await res.text();
+    let data=null;
+    try{data=txt?JSON.parse(txt):null}catch{data={message:txt}}
+    if(!res.ok){
+      if(res.status===401)throw new Error('GitHub 토큰이 유효하지 않거나 만료되었습니다. (401)');
+      if(res.status===403)throw new Error('권한이 부족합니다. 토큰에 Contents(Read & Write) 권한을 부여해 주세요. (403)');
+      if(res.status===404)throw new Error('저장소 또는 파일을 찾을 수 없습니다. 저장소 이름과 토큰 접근 대상을 확인해 주세요. (404)');
+      if(res.status===409)throw new Error('다른 기기에서 먼저 변경되었습니다. 새로고침 후 다시 시도해 주세요. (409)');
+      throw new Error(data?.message||`GitHub API 오류 (${res.status})`);
+    }
+    return data;
+  }
+
+  async function ghGetFile(cfg,filePath){
+    const {owner,repo}=parseRepo(cfg.repo);
+    const encPath=filePath.split('/').map(encodeURIComponent).join('/');
+    const ref=encodeURIComponent(cfg.branch||DEFAULT_BRANCH);
+    const data=await ghReq(cfg,`/repos/${owner}/${repo}/contents/${encPath}?ref=${ref}`,{allow404:true});
+    if(!data)return null;
+    let text='';
+    if(data.content){
+      text=b64ToUtf8(data.content);
+    }else if(data.sha){
+      const blob=await ghReq(cfg,`/repos/${owner}/${repo}/git/blobs/${data.sha}`);
+      text=blob?.content?b64ToUtf8(blob.content):'';
+    }
+    return {sha:data.sha,size:data.size||text.length,text};
+  }
+
+  async function ghPutFile(cfg,filePath,text,message,sha=''){
+    const {owner,repo}=parseRepo(cfg.repo);
+    const encPath=filePath.split('/').map(encodeURIComponent).join('/');
+    const body={
+      message,
+      content:utf8ToB64(text),
+      branch:cfg.branch||DEFAULT_BRANCH
+    };
+    if(sha)body.sha=sha;
+    return await ghReq(cfg,`/repos/${owner}/${repo}/contents/${encPath}`,{method:'PUT',body});
+  }
+
+  async function ghDeleteFile(cfg,filePath,sha,message){
+    const {owner,repo}=parseRepo(cfg.repo);
+    const encPath=filePath.split('/').map(encodeURIComponent).join('/');
+    return await ghReq(cfg,`/repos/${owner}/${repo}/contents/${encPath}`,{
+      method:'DELETE',
+      body:{message,sha,branch:cfg.branch||DEFAULT_BRANCH}
+    });
+  }
+
+  function projectSummary(st){
+    const autos=(st?.groups||[]).reduce((n,g)=>n+(g.automations?.length||0),0);
+    const wins=(st?.windowSlotGroups||[]).reduce((n,g)=>n+(g.slots?.length||0),0);
+    const reps=(st?.replaceGroups||[]).reduce((n,g)=>n+(g.rules?.length||0),0);
+    const keys=(st?.keymapGroups||[]).reduce((n,g)=>n+(g.rules?.length||0),0);
+    const files=(st?.fileJobGroups||[]).reduce((n,g)=>n+(g.jobs?.length||0),0);
+    const clips=(st?.clipboardGroups||[]).reduce((n,g)=>n+(g.slots?.length||0),0);
+    return {autos,wins,reps,keys,files,clips};
+  }
+
+  function fmtDate(iso){
+    if(!iso)return '-';
+    try{
+      const d=new Date(iso);
+      const p=n=>String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }catch{return iso}
+  }
+
+  async function fetchIndex(cfg){
+    const idxFile=await ghGetFile(cfg,INDEX_PATH);
+    if(!idxFile)return {sha:'',slots:[]};
+    try{
+      const parsed=JSON.parse(idxFile.text);
+      const slots=Array.isArray(parsed)?parsed:(Array.isArray(parsed?.slots)?parsed.slots:[]);
+      return {sha:idxFile.sha,slots};
+    }catch{
+      return {sha:idxFile.sha,slots:[]};
+    }
+  }
+
+  async function saveIndex(cfg,slots,sha){
+    const sorted=slots.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    const payload=JSON.stringify({version:1,updatedAt:new Date().toISOString(),slots:sorted},null,2);
+    await ghPutFile(cfg,INDEX_PATH,payload,'chore(1hk): update cloud slot index',sha);
+    return sorted;
+  }
+
+  function openCloudSlotsModal20(){
+    document.querySelector('.cs20-overlay')?.remove();
+    let cfg=loadCfg();
+    let showCfg=!cfg.token;
+    let slots=[];
+    let indexSha='';
+    let loading=false;
+    let statusMsg='';
+    let statusKind='';
+
+    const o=document.createElement('div');
+    o.className='overlay cs20-overlay';
+    o.innerHTML=`<section class="dialog cs20-dialog" role="dialog" aria-modal="true">
+      <div class="dialog-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <strong>클라우드 슬롯 백업 · 불러오기</strong>
+          <span class="cs20-pill" id="cs20StatusPill"></span>
+        </div>
+        <button type="button" class="dialog-close" title="닫기">×</button>
+      </div>
+      <div class="cs20-body" id="cs20Body"></div>
+    </section>`;
+    document.body.append(o);
+
+    const close=()=>o.remove();
+    o.querySelector('.dialog-close').onclick=close;
+    o.onclick=e=>{if(e.target===o)close()};
+
+    function setPill(){
+      const pill=o.querySelector('#cs20StatusPill');
+      if(!pill)return;
+      if(cfg.token){
+        pill.className='cs20-pill ok';
+        pill.innerHTML=`<span class="cs20-dot"></span>${esc(cfg.repo)}`;
+      }else{
+        pill.className='cs20-pill warn';
+        pill.textContent='토큰 미설정';
+      }
+    }
+
+    function render(){
+      setPill();
+      const body=o.querySelector('#cs20Body');
+      const curSum=projectSummary(state);
+      const cfgSection=showCfg?`
+        <div class="cs20-cfg">
+          <div class="cs20-cfg-grid">
+            <div class="cs20-field">
+              <label>GitHub 비공개 저장소 (owner/repo)</label>
+              <input id="cs20Repo" value="${esc(cfg.repo)}" placeholder="yzymekko/1HK-backups">
+            </div>
+            <div class="cs20-field">
+              <label>브랜치</label>
+              <input id="cs20Branch" value="${esc(cfg.branch)}" placeholder="main">
+            </div>
+          </div>
+          <div class="cs20-field">
+            <label>GitHub Personal Access Token (이 브라우저에만 저장됨 · 백업 파일에 포함 안 됨)</label>
+            <div style="display:flex;gap:6px">
+              <input id="cs20Token" type="password" style="flex:1" value="${esc(cfg.token)}" placeholder="github_pat_... 또는 ghp_...">
+              <button type="button" class="btn" id="cs20ToggleTok">보기</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn primary" id="cs20SaveCfg" ${loading?'disabled':''}>저장 및 연결 확인</button>
+            <a class="btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 페이지 ↗</a>
+            ${cfg.token?`<button type="button" class="btn danger" id="cs20ClearTok">토큰 삭제</button>`:''}
+            ${cfg.token?`<button type="button" class="btn" id="cs20HideCfg" style="margin-left:auto">접기</button>`:''}
+          </div>
+          <div class="cs20-guide">
+            <b>최초 1회 토큰 발급 방법 (비공개 레포 <code>${esc(cfg.repo)}</code> 전용):</b><br>
+            1. 위 <b>토큰 발급 페이지</b> 클릭 → Token name 입력 (예: <code>1HK-backup</code>)<br>
+            2. Repository access → <b>Only select repositories</b> → <b>1HK-backups</b> 선택<br>
+            3. Repository permissions → <b>Contents: Read and write</b> 선택 후 Generate token → 복사해서 붙여넣기
+          </div>
+        </div>
+      `:`
+        <div class="cs20-bar">
+          <div style="font-size:12px">
+            <b>연결 저장소:</b> <code>${esc(cfg.repo)}</code> <span style="color:var(--muted)">(${esc(cfg.branch)})</span>
+          </div>
+          <button type="button" class="btn" id="cs20OpenCfg">연결 설정</button>
+        </div>
+      `;
+
+      const msgHtml=statusMsg?`<div class="clip13-note" style="${statusKind==='err'?'border-color:rgba(248,113,113,.45);color:#ef4444':statusKind==='ok'?'border-color:rgba(34,197,94,.4);color:#16a34a':''}">${esc(statusMsg)}</div>`:'';
+
+      const uploadSection=`
+        <div class="cs20-upload">
+          <div class="cs20-field">
+            <label>새 슬롯 이름</label>
+            <input id="cs20NewName" placeholder="예: 회사 PC, 집 PC, 백업_1216" ${!cfg.token||loading?'disabled':''}>
+          </div>
+          <div class="cs20-field">
+            <label>메모 (선택)</label>
+            <input id="cs20NewMemo" placeholder="예: 창되감기 추가 후" ${!cfg.token||loading?'disabled':''}>
+          </div>
+          <button type="button" class="btn primary" id="cs20UploadBtn" ${!cfg.token||loading?'disabled':''}>+ 새 슬롯 업로드</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:-8px;padding-left:4px">
+          현재 작업 프로젝트: 자동화 ${curSum.autos} · 창버튼 ${curSum.wins} · 파일작업 ${curSum.files} · 클립보드 ${curSum.clips} · 텍스트대치 ${curSum.reps} · 키매핑 ${curSum.keys}
+        </div>
+      `;
+
+      const listHtml=!cfg.token
+        ? `<div class="cs20-empty">위에서 GitHub 토큰을 입력하고 <b>저장 및 연결 확인</b>을 누르면 서버 슬롯 목록이 표시됩니다.</div>`
+        : loading&&!slots.length
+          ? `<div class="cs20-empty">서버 슬롯 목록을 불러오는 중…</div>`
+          : !slots.length
+            ? `<div class="cs20-empty">아직 저장된 클라우드 슬롯이 없습니다.<br>위에서 슬롯 이름을 입력해 첫 백업을 업로드해 보세요.</div>`
+            : slots.map(sl=>{
+                const c=sl.counts||{};
+                const chips=[
+                  c.autos!=null?`자동화 ${c.autos}`:'',
+                  c.wins!=null?`창버튼 ${c.wins}`:'',
+                  c.reps!=null?`대치 ${c.reps}`:'',
+                  c.keys!=null?`키매핑 ${c.keys}`:''
+                ].filter(Boolean).join(' · ');
+                return `<div class="cs20-item">
+                  <div class="cs20-item-info">
+                    <div class="cs20-item-title">
+                      <strong>${esc(sl.name||sl.id)}</strong>
+                      <span class="cs20-item-meta">${esc(fmtDate(sl.updatedAt))}${sl.sizeKB?` · ${sl.sizeKB} KB`:''}</span>
+                    </div>
+                    ${sl.memo?`<div class="cs20-item-memo">${esc(sl.memo)}</div>`:''}
+                    ${chips?`<div class="cs20-item-meta">${esc(chips)}</div>`:''}
+                  </div>
+                  <div class="cs20-item-actions">
+                    <button type="button" class="btn primary" data-cs-load="${esc(sl.id)}" ${loading?'disabled':''}>불러오기</button>
+                    <button type="button" class="btn" data-cs-overwrite="${esc(sl.id)}" ${loading?'disabled':''}>덮어쓰기</button>
+                    <button type="button" class="btn danger" data-cs-del="${esc(sl.id)}" ${loading?'disabled':''}>삭제</button>
+                  </div>
+                </div>`;
+              }).join('');
+
+      body.innerHTML=`
+        ${cfgSection}
+        ${msgHtml}
+        ${uploadSection}
+        <div class="cs20-list-head">
+          <strong>서버 백업 슬롯 (${slots.length}개)</strong>
+          <button type="button" class="btn" id="cs20Refresh" ${!cfg.token||loading?'disabled':''}>${loading?'동기화 중…':'새로고침'}</button>
+        </div>
+        <div class="cs20-list">${listHtml}</div>
+      `;
+
+      wire();
+    }
+
+    async function refreshList(silent=false){
+      if(!cfg.token)return;
+      loading=true;
+      if(!silent){statusMsg='';statusKind='';}
+      render();
+      try{
+        const idx=await fetchIndex(cfg);
+        indexSha=idx.sha;
+        slots=idx.slots;
+        if(!silent){statusMsg='';statusKind='';}
+      }catch(err){
+        statusMsg=err.message||'목록을 불러오지 못했습니다.';
+        statusKind='err';
+      }finally{
+        loading=false;
+        render();
+      }
+    }
+
+    function wire(){
+      const openBtn=o.querySelector('#cs20OpenCfg');
+      if(openBtn)openBtn.onclick=()=>{showCfg=true;render()};
+      const hideBtn=o.querySelector('#cs20HideCfg');
+      if(hideBtn)hideBtn.onclick=()=>{showCfg=false;render()};
+      const togTok=o.querySelector('#cs20ToggleTok');
+      if(togTok)togTok.onclick=()=>{
+        const inp=o.querySelector('#cs20Token');
+        if(!inp)return;
+        const isPw=inp.type==='password';
+        inp.type=isPw?'text':'password';
+        togTok.textContent=isPw?'숨기기':'보기';
+      };
+      const clrTok=o.querySelector('#cs20ClearTok');
+      if(clrTok)clrTok.onclick=()=>{
+        if(!confirm('이 브라우저에 저장된 GitHub 토큰을 삭제할까요? (서버의 백업 슬롯은 삭제되지 않습니다)'))return;
+        clearToken();cfg=loadCfg();slots=[];indexSha='';statusMsg='토큰을 삭제했습니다.';statusKind='';showCfg=true;render();
+      };
+      const saveBtn=o.querySelector('#cs20SaveCfg');
+      if(saveBtn)saveBtn.onclick=async()=>{
+        const next={
+          repo:(o.querySelector('#cs20Repo')?.value||'').trim()||DEFAULT_REPO,
+          branch:(o.querySelector('#cs20Branch')?.value||'').trim()||DEFAULT_BRANCH,
+          token:(o.querySelector('#cs20Token')?.value||'').trim()
+        };
+        if(!next.token){statusMsg='GitHub 토큰을 입력해 주세요.';statusKind='err';render();return}
+        loading=true;statusMsg='저장소 연결을 확인하는 중…';statusKind='';render();
+        try{
+          const {owner,repo}=parseRepo(next.repo);
+          const info=await ghReq(next,`/repos/${owner}/${repo}`);
+          saveCfg(next);cfg=loadCfg();
+          showCfg=false;
+          statusMsg=`연결 성공 (${info.full_name} · ${info.private?'비공개':'공개'} 저장소)`;
+          statusKind='ok';
+          const idx=await fetchIndex(cfg);
+          indexSha=idx.sha;slots=idx.slots;
+        }catch(err){
+          statusMsg=err.message||'연결에 실패했습니다.';
+          statusKind='err';
+        }finally{
+          loading=false;render();
+        }
+      };
+
+      const refBtn=o.querySelector('#cs20Refresh');
+      if(refBtn)refBtn.onclick=()=>refreshList(false);
+
+      const upBtn=o.querySelector('#cs20UploadBtn');
+      if(upBtn)upBtn.onclick=async()=>{
+        const name=(o.querySelector('#cs20NewName')?.value||'').trim();
+        const memo=(o.querySelector('#cs20NewMemo')?.value||'').trim();
+        if(!name){toast('슬롯 이름을 입력해 주세요.','warn');o.querySelector('#cs20NewName')?.focus();return}
+        loading=true;statusMsg=`「${name}」 슬롯을 서버에 업로드하는 중…`;statusKind='';render();
+        try{
+          const fresh=await fetchIndex(cfg);
+          indexSha=fresh.sha;slots=fresh.slots;
+          const id=`slot_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`;
+          const file=`${SLOTS_DIR}/${id}.json`;
+          const now=new Date().toISOString();
+          const counts=projectSummary(state);
+          const payloadStr=JSON.stringify({version:1,id,name,memo,updatedAt:now,counts,project:state},null,2);
+          const sizeKB=Math.max(1,Math.round(new Blob([payloadStr]).size/1024));
+          await ghPutFile(cfg,file,payloadStr,`backup(1hk): upload slot "${name}"`);
+          const entry={id,file,name,memo,updatedAt:now,sizeKB,counts};
+          slots=await saveIndex(cfg,[entry,...slots.filter(x=>x.id!==id)],indexSha);
+          const afterIdx=await fetchIndex(cfg);
+          indexSha=afterIdx.sha;slots=afterIdx.slots;
+          statusMsg=`「${name}」 슬롯을 업로드했습니다. (${sizeKB} KB)`;
+          statusKind='ok';
+          toast(`클라우드 슬롯 「${name}」 업로드 완료`,'good');
+        }catch(err){
+          statusMsg=err.message||'업로드에 실패했습니다.';
+          statusKind='err';
+        }finally{
+          loading=false;render();
+        }
+      };
+
+      o.querySelectorAll('[data-cs-load]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const id=btn.dataset.csLoad;
+          const sl=slots.find(x=>x.id===id);
+          if(!sl)return;
+          if(!confirm(`「${sl.name}」 슬롯을 불러와 현재 작업 중인 프로젝트를 덮어쓸까요?\n(실행 취소 Ctrl+Z로 되돌릴 수 있습니다)`))return;
+          loading=true;statusMsg=`「${sl.name}」 슬롯을 불러오는 중…`;statusKind='';render();
+          try{
+            const f=await ghGetFile(cfg,sl.file||`${SLOTS_DIR}/${sl.id}.json`);
+            if(!f)throw new Error('서버에서 슬롯 파일을 찾지 못했습니다.');
+            const parsed=JSON.parse(f.text);
+            const proj=parsed?.project&&Array.isArray(parsed.project.groups)?parsed.project:(Array.isArray(parsed?.groups)?parsed:null);
+            if(!proj)throw new Error('올바른 1HK 프로젝트 백업 형식이 아닙니다.');
+            const synFile=new File([JSON.stringify(proj)],`${sl.id}.json`,{type:'application/json'});
+            restoreJSON(synFile);
+            statusMsg=`「${sl.name}」 슬롯을 성공적으로 불러왔습니다.`;
+            statusKind='ok';
+            setTimeout(()=>close(),350);
+          }catch(err){
+            statusMsg=err.message||'불러오기에 실패했습니다.';
+            statusKind='err';
+            loading=false;render();
+          }
+        };
+      });
+
+      o.querySelectorAll('[data-cs-overwrite]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const id=btn.dataset.csOverwrite;
+          const sl=slots.find(x=>x.id===id);
+          if(!sl)return;
+          const newMemo=prompt(`「${sl.name}」 슬롯에 현재 프로젝트를 덮어쓸까요?\n메모를 수정하려면 입력 후 확인을 누르세요.`,sl.memo||'');
+          if(newMemo===null)return;
+          loading=true;statusMsg=`「${sl.name}」 슬롯을 업데이트하는 중…`;statusKind='';render();
+          try{
+            const fresh=await fetchIndex(cfg);
+            indexSha=fresh.sha;slots=fresh.slots;
+            const filePath=sl.file||`${SLOTS_DIR}/${sl.id}.json`;
+            const existing=await ghGetFile(cfg,filePath);
+            const now=new Date().toISOString();
+            const counts=projectSummary(state);
+            const payloadStr=JSON.stringify({version:1,id:sl.id,name:sl.name,memo:newMemo.trim(),updatedAt:now,counts,project:state},null,2);
+            const sizeKB=Math.max(1,Math.round(new Blob([payloadStr]).size/1024));
+            await ghPutFile(cfg,filePath,payloadStr,`backup(1hk): update slot "${sl.name}"`,existing?.sha||'');
+            const updated={...sl,file:filePath,memo:newMemo.trim(),updatedAt:now,sizeKB,counts};
+            slots=await saveIndex(cfg,[updated,...slots.filter(x=>x.id!==sl.id)],indexSha);
+            const afterIdx=await fetchIndex(cfg);
+            indexSha=afterIdx.sha;slots=afterIdx.slots;
+            statusMsg=`「${sl.name}」 슬롯을 최신 상태로 덮어썼습니다. (${sizeKB} KB)`;
+            statusKind='ok';
+            toast(`클라우드 슬롯 「${sl.name}」 덮어쓰기 완료`,'good');
+          }catch(err){
+            statusMsg=err.message||'덮어쓰기에 실패했습니다.';
+            statusKind='err';
+          }finally{
+            loading=false;render();
+          }
+        };
+      });
+
+      o.querySelectorAll('[data-cs-del]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const id=btn.dataset.csDel;
+          const sl=slots.find(x=>x.id===id);
+          if(!sl)return;
+          if(!confirm(`서버에서 「${sl.name}」 슬롯을 영구 삭제할까요?`))return;
+          loading=true;statusMsg=`「${sl.name}」 슬롯을 삭제하는 중…`;statusKind='';render();
+          try{
+            const fresh=await fetchIndex(cfg);
+            indexSha=fresh.sha;slots=fresh.slots;
+            const filePath=sl.file||`${SLOTS_DIR}/${sl.id}.json`;
+            const existing=await ghGetFile(cfg,filePath);
+            if(existing?.sha){
+              await ghDeleteFile(cfg,filePath,existing.sha,`backup(1hk): delete slot "${sl.name}"`);
+            }
+            slots=await saveIndex(cfg,slots.filter(x=>x.id!==sl.id),indexSha);
+            const afterIdx=await fetchIndex(cfg);
+            indexSha=afterIdx.sha;slots=afterIdx.slots;
+            statusMsg=`「${sl.name}」 슬롯을 삭제했습니다.`;
+            statusKind='';
+            toast(`클라우드 슬롯 「${sl.name}」 삭제됨`);
+          }catch(err){
+            statusMsg=err.message||'삭제에 실패했습니다.';
+            statusKind='err';
+          }finally{
+            loading=false;render();
+          }
+        };
+      });
+    }
+
+    render();
+    if(cfg.token)refreshList(true);
+  }
+
+  function refreshTopBtn(){
+    const b=document.querySelector('#cloudSlotsBtn20');
+    if(!b)return;
+    const hasTok=Boolean(loadCfg().token);
+    b.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 8.3 4 4 0 0 0 6.5 19Z"/></svg><span class="txt">클라우드</span>${hasTok?'<span class="cs20-dot" title="연결됨"></span>':''}`;
+  }
+
+  window.openCloudSlotsModal20=openCloudSlotsModal20;
+
+  const anchor=document.querySelector('#backupBtn');
+  if(anchor&&!document.querySelector('#cloudSlotsBtn20')){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='btn';
+    b.id='cloudSlotsBtn20';
+    b.title='GitHub 비공개 저장소 클라우드 슬롯 백업·불러오기';
+    anchor.parentElement.insertBefore(b,anchor);
+    b.onclick=openCloudSlotsModal20;
+    refreshTopBtn();
+  }
+})();
+</script>
+
 </body>
 </html>
