@@ -10672,6 +10672,20 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .km22-mod-pair .km22-mod-btn+.km22-mod-btn{border-left:1px solid var(--line)}
 .km22-mod-pair .km22-mod-btn.on{background:#2563eb;color:#fff}
 .km22-mod-pair .km22-mod-btn.any{background:rgba(37,99,235,.16);color:#1d4ed8}
+.km22-key.prio-1{background:rgba(234,179,8,.11);border-color:rgba(234,179,8,.7)}
+.km22-key.prio-2{background:rgba(249,115,22,.13);border-color:rgba(249,115,22,.8)}
+.km22-key.prio-3{background:rgba(239,68,68,.14);border-color:#ef4444;box-shadow:inset 0 0 0 1px rgba(239,68,68,.45)}
+.km22-key.selected.prio-3{box-shadow:0 0 0 2px rgba(239,68,68,.38),inset 0 0 0 1px rgba(239,68,68,.45)}
+.km22-key-badge.p1{background:rgba(234,179,8,.22);color:#a16207}
+.km22-key-badge.p2{background:rgba(249,115,22,.22);color:#c2410c}
+.km22-key-badge.p3{background:#ef4444;color:#fff}
+.km22-prio-bar{display:inline-flex;align-items:center;gap:4px}
+.km22-prio-btn{height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:.12s}
+.km22-prio-btn:hover{border-color:#f59e0b;color:var(--text)}
+.km22-prio-btn.on.p0{background:#0f172a;border-color:#0f172a;color:#fff}
+.km22-prio-btn.on.p1{background:#eab308;border-color:#eab308;color:#fff}
+.km22-prio-btn.on.p2{background:#f97316;border-color:#f97316;color:#fff}
+.km22-prio-btn.on.p3{background:#ef4444;border-color:#ef4444;color:#fff}
 @media (max-width:860px){
   .km22-detail{grid-template-columns:1fr}
   .km22-search{width:100%;margin-left:0}
@@ -10772,6 +10786,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     if(!state.kbMapMemos.combos||typeof state.kbMapMemos.combos!=='object')state.kbMapMemos.combos={};
     if(!state.kbMapMemos.keys||typeof state.kbMapMemos.keys!=='object')state.kbMapMemos.keys={};
     if(!state.kbMapMemos.layers||typeof state.kbMapMemos.layers!=='object')state.kbMapMemos.layers={};
+    if(!state.kbMapMemos.priorities||typeof state.kbMapMemos.priorities!=='object')state.kbMapMemos.priorities={};
     return state.kbMapMemos;
   }
 
@@ -10958,6 +10973,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const layer={fn2:true,ctrl:'',alt:'',shift:'',win:''};
     let splitLR=true;
     let includeDisabled=false;
+    let onlyImportant=false;
     let showNumpad=true;
     let searchQ='';
     let selectedKey='D';
@@ -11050,6 +11066,21 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
       const extraKeys=[...byKey.keys()].filter(k=>!STD_KEY_SET.has(k)).sort();
 
+      const getPrio=k=>{
+        const p=memos.priorities[`${curLayerId}::${k}`]??(curLayerId!==legLayerId?memos.priorities[`${legLayerId}::${k}`]:0)??0;
+        const n=Number(p);
+        return (n===1||n===2||n===3)?n:0;
+      };
+      const setPrio=(k,lv)=>{
+        const m=ensureMemos22();
+        const key=`${curLayerId}::${k}`;
+        const n=Number(lv)||0;
+        if(n>=1&&n<=3)m.priorities[key]=n;
+        else delete m.priorities[key];
+        if(typeof markSaving==='function')markSaving();
+      };
+      const PRIO_STAR={1:'★',2:'★★',3:'★★★'};
+
       const keyCellHtml=(k,lbl,w=1,modType='',extraStyle='')=>{
         const list=byKey.get(k)||[];
         const comboMemoKey=`${curLayerId}::${k}`;
@@ -11058,9 +11089,11 @@ html[data-theme="dark"] .group-head[data-accent-color]{
         const hasComboMemo=Boolean(comboMemoTxt);
         const hasKeyMemo=Boolean(memos.keys[k]);
         const hasMemo=hasComboMemo||hasKeyMemo;
+        const prio=getPrio(k);
         const first=list[0];
         const color=first?(CAT_META[first.cat]?.color||'#2563eb'):'';
         const matchQ=!q||k.toLowerCase().includes(q)||list.some(x=>x.name.toLowerCase().includes(q)||x.section.toLowerCase().includes(q))||comboMemoTxt.toLowerCase().includes(q)||(memos.keys[k]||'').toLowerCase().includes(q);
+        const matchPrio=!onlyImportant||prio>0;
         let modActiveCls='';
         if(modType==='fn2'&&layer.fn2)modActiveCls='mod-fn2-active';
         else if(modType&&modType!=='fn2'){
@@ -11068,14 +11101,15 @@ html[data-theme="dark"] .group-head[data-accent-color]{
           const isRKey=k.startsWith('R');
           if(ms&&(!splitLR||ms==='A'||ms==='B'||(isRKey&&ms==='R')||(!isRKey&&ms==='L')))modActiveCls='mod-active';
         }
-        const cls=['km22-key',list.length?'has-item':'empty',selectedKey===k?'selected':'',list.length>=2?'conflict':'',!matchQ?'dim':'',modActiveCls].filter(Boolean).join(' ');
+        const cls=['km22-key',list.length?'has-item':'empty',selectedKey===k?'selected':'',list.length>=2?'conflict':'',(!matchQ||!matchPrio)?'dim':'',prio?`prio-${prio}`:'',modActiveCls].filter(Boolean).join(' ');
         const style=`${extraStyle?extraStyle:`flex:${w} ${w} 0;`}${color?`border-left-color:${color};`:''}`;
         const labelTxt=first?first.name:(hasComboMemo?comboMemoTxt:'');
         const subTxt=list.length>1?`+${list.length-1}개 더`:(first?CAT_META[first.cat]?.label:'');
-        return `<button type="button" class="${cls}" style="${style}" data-km-key="${esc(k)}" title="${esc(k)}${first?' · '+esc(first.name):''}">
+        return `<button type="button" class="${cls}" style="${style}" data-km-key="${esc(k)}" title="${esc(k)}${prio?' '+PRIO_STAR[prio]:''}${first?' · '+esc(first.name):''} (우클릭: 중요도 변경)">
           <div class="km22-key-top">
             <span>${esc(lbl)}</span>
             <span class="km22-key-badges">
+              ${prio?`<span class="km22-key-badge p${prio}" title="중요도 ${prio}단계">${PRIO_STAR[prio]}</span>`:''}
               ${hasMemo?'<span class="km22-key-badge memo" title="메모 있음">메모</span>':''}
               ${list.length>=2?`<span class="km22-key-badge warn">${list.length}</span>`:''}
             </span>
@@ -11100,6 +11134,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
       // Detail panel for selectedKey
       const selList=byKey.get(selectedKey)||[];
+      const selPrio=getPrio(selectedKey);
       const otherLayers=filteredCat.filter(e=>e.info.physKey===selectedKey&&!matchesLayer(e.info,layer,splitLR));
       const comboMemoKey=`${curLayerId}::${selectedKey}`;
       const legComboMemoKey=`${legLayerId}::${selectedKey}`;
@@ -11129,6 +11164,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
             <button type="button" class="btn" id="km22ResetMods" style="height:32px;font-size:12px">단독키</button>
             <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-left:4px;cursor:pointer" title="보조키 왼쪽(L)/오른쪽(R)을 구분해서 표시합니다">
               <input type="checkbox" id="km22SplitLR" ${splitLR?'checked':''}>L/R 구분
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-left:2px;cursor:pointer" title="중요도(★)가 표시된 키만 강조해서 봅니다">
+              <input type="checkbox" id="km22OnlyPrio" ${onlyImportant?'checked':''}>중요만 강조
             </label>
             <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-left:2px;cursor:pointer">
               <input type="checkbox" id="km22IncOff" ${includeDisabled?'checked':''}>비활성 포함
@@ -11170,7 +11208,10 @@ html[data-theme="dark"] .group-head[data-accent-color]{
           <div class="km22-detail-col">
             <div class="km22-detail-title">
               <span>선택한 키: <code>${esc(layer.fn2?`fn2[${selectedKey}]`:selectedKey)}</code> <span style="font-size:11.5px;font-weight:600;color:var(--muted)">(${esc(curLayerLabel)})</span></span>
-              <span style="font-size:11.5px;color:var(--muted)">${selList.length}개 할당됨</span>
+              <span class="km22-prio-bar" title="키 중요도 설정 (키캡 우클릭으로도 순환 변경 가능)">
+                <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px">중요도:</span>
+                ${[[0,'없음'],[1,'★'],[2,'★★'],[3,'★★★']].map(([lv,lbl])=>`<button type="button" class="km22-prio-btn p${lv} ${selPrio===lv?'on':''}" data-km-prio="${lv}">${lbl}</button>`).join('')}
+              </span>
             </div>
             <div class="km22-item-list">
               ${selList.length?selList.map(it=>`<div class="km22-item-row" style="${it.enabled?'':'opacity:.5'}">
@@ -11187,7 +11228,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
             </div>`:''}
           </div>
           <div class="km22-detail-col">
-            <div class="km22-detail-title"><span>메모 (자동저장 · 클라우드 백업 포함)</span></div>
+            <div class="km22-detail-title"><span>메모 (자동저장 · 클라우드 백업 포함)</span><span style="font-size:11px;font-weight:500;color:var(--muted)">키캡 우클릭: 중요도 순환</span></div>
             <div class="cs20-field" style="gap:4px">
               <label style="font-size:11.5px">이 조합 전용 메모 (${esc(curLayerLabel)} + ${esc(selectedKey)})</label>
               <textarea class="km22-memo-area" id="km22ComboMemo" placeholder="예: 엑셀 메인창 호출용, 자주 쓰는 폴더 열기 등">${esc(comboMemoVal)}</textarea>
@@ -11207,6 +11248,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       });
       body.querySelector('#km22ResetMods').onclick=()=>{layer.fn2=false;layer.ctrl='';layer.alt='';layer.shift='';layer.win='';render()};
       body.querySelector('#km22SplitLR').onchange=e=>{splitLR=e.target.checked;render()};
+      body.querySelector('#km22OnlyPrio').onchange=e=>{onlyImportant=e.target.checked;render()};
       body.querySelector('#km22IncOff').onchange=e=>{includeDisabled=e.target.checked;render()};
       body.querySelector('#km22ShowNumpad').onchange=e=>{showNumpad=e.target.checked;render()};
       const sInp=body.querySelector('#km22Search');
@@ -11225,6 +11267,19 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       });
       body.querySelectorAll('[data-km-key]').forEach(btn=>{
         btn.onclick=()=>{selectedKey=btn.dataset.kmKey;render()};
+        btn.oncontextmenu=e=>{
+          e.preventDefault();
+          const k=btn.dataset.kmKey;
+          selectedKey=k;
+          setPrio(k,(getPrio(k)+1)%4);
+          render();
+        };
+      });
+      body.querySelectorAll('[data-km-prio]').forEach(btn=>{
+        btn.onclick=()=>{
+          setPrio(selectedKey,Number(btn.dataset.kmPrio)||0);
+          render();
+        };
       });
       body.querySelectorAll('[data-km-jump]').forEach(btn=>{
         btn.onclick=()=>{
