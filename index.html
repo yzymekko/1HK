@@ -2110,7 +2110,7 @@ body.module-view #addActionTop{display:none}
     });
   }
   function showFiles11(){
-    ui.view='files';closeInspector();$('#automationLayout').hidden=true;$('#collectionsLayout').hidden=true;$('#clipboardLayout').hidden=true;$('#replaceLayout').hidden=true;$('#keymapLayout').hidden=true;$('#modulePlaceholder').hidden=true;layout.hidden=false;document.body.classList.remove('module-view','collection-view','clipboard-view','replace-view','keymap-view');document.body.classList.add('files-view');$$('.nav-btn').forEach(b=>b.classList.remove('active'));$('#filesNavBtn').classList.add('active');renderFiles11();
+    ui.view='files';closeInspector();$('#automationLayout').hidden=true;$('#collectionsLayout').hidden=true;$('#clipboardLayout').hidden=true;$('#replaceLayout').hidden=true;$('#keymapLayout').hidden=true;$('#modulePlaceholder').hidden=true;if($('#winUtilLayout'))$('#winUtilLayout').hidden=true;if($('#guideLayout14'))$('#guideLayout14').hidden=true;layout.hidden=false;document.body.classList.remove('module-view','collection-view','clipboard-view','replace-view','keymap-view','winutil-view','guide14-view');document.body.classList.add('files-view');$$('.nav-btn').forEach(b=>b.classList.remove('active'));$('#filesNavBtn').classList.add('active');renderFiles11();
   }
   function hideFiles11(){layout.hidden=true;layout.classList.remove('list-open');document.body.classList.remove('files-view')}
   $('#filesNavBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();showFiles11()},true);
@@ -3819,10 +3819,11 @@ body.replace-view .replace-layout,body.keymap-view .keymap-layout,body.clipboard
     replace:$q('#replaceLayout'),
     keymap:$q('#keymapLayout'),
     files:$q('#filesLayout'),
+    winUtil:$q('#winUtilLayout'),
     placeholder:$q('#modulePlaceholder')
   };
-  const navIds={automation:'automationNavBtn',replace:'replaceNavBtn',keymap:'keymapNavBtn',clipboard:'clipboardNavBtn',files:'filesNavBtn',collections:'collectionNavBtn'};
-  const bodyClasses=['module-view','collection-view','clipboard-view','replace-view','keymap-view','files-view','inspector-open'];
+  const navIds={automation:'automationNavBtn',replace:'replaceNavBtn',keymap:'keymapNavBtn',clipboard:'clipboardNavBtn',files:'filesNavBtn',collections:'collectionNavBtn',winUtil:'winUtilNavBtn'};
+  const bodyClasses=['module-view','collection-view','clipboard-view','replace-view','keymap-view','files-view','winutil-view','guide14-view','inspector-open'];
 
   function dismissTransient(){
     // Remove only floating transient UI. Module content is never nested in these.
@@ -3932,9 +3933,9 @@ body.replace-view .replace-layout,body.keymap-view .keymap-layout,body.clipboard
   function displayNodeName(n){return String(n?.name||'').trim()||defaultNodeName(n)}
   function modalOpen(){return !!document.querySelector('.overlay,.hotkey-overlay,.action-dialog-overlay,.ahk-overlay')}
   function cleanAutomationView(){
-    document.querySelectorAll('#collectionsLayout,#clipboardLayout,#replaceLayout,#keymapLayout,#filesLayout,#modulePlaceholder').forEach(el=>el.hidden=true);
+    document.querySelectorAll('#collectionsLayout,#clipboardLayout,#replaceLayout,#keymapLayout,#filesLayout,#winUtilLayout,#guideLayout14,#modulePlaceholder').forEach(el=>el.hidden=true);
     const a=$('#automationLayout');if(a)a.hidden=false;
-    document.body.classList.remove('module-view','collection-view','clipboard-view','replace-view','keymap-view','files-view');
+    document.body.classList.remove('module-view','collection-view','clipboard-view','replace-view','keymap-view','files-view','winutil-view','guide14-view');
     $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.id==='automationNavBtn'));
     ui.view='automation';renderAll();
   }
