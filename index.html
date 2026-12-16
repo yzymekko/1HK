@@ -1967,7 +1967,8 @@ body.module-view #addActionTop{display:none}
   const layout=$('#filesLayout'); if(!layout)return;
   const EMPTY11=()=>({ctrl:'',alt:'',shift:'',win:'',key:''});
   const ETC_SOLO_DEFS24=[
-    {id:'copyExplorerPath',badge:'탐색기',badgeClass:'blue',label:'경로복사',sub:'현재 활성화된 탐색기(폴더) 창의 주소를 클립보드로 복사',desc:'Windows 탐색기 창(Windows 11 다중 탭의 활성 탭 포함) 또는 바탕화면에서 단축키를 누르면 현재 폴더의 전체 경로가 클립보드에 즉시 복사됩니다.'}
+    {id:'copyExplorerPath',badge:'탐색기',badgeClass:'blue',label:'경로복사',sub:'현재 활성화된 탐색기(폴더) 창의 주소를 클립보드로 복사',desc:'Windows 탐색기 창(Windows 11 다중 탭의 활성 탭 포함) 또는 바탕화면에서 단축키를 누르면 현재 폴더의 전체 경로가 클립보드에 즉시 복사됩니다.'},
+    {id:'winCapture',badge:'NEW',badgeClass:'new',label:'창포획',sub:'화면 영역을 드래그로 캡처해 항상 최상단에 고정',desc:'캡처: 단축키 실행 → 화면이 어두워지면 좌클릭 드래그로 영역 지정 (ESC 또는 우클릭으로 취소) · 고정 창 조작 (다중 창 지원): 드래그 이동 · 우클릭 최상단 고정 ON/OFF (기본 고정) · ESC 닫기 · 마우스 휠 크기 · Ctrl+휠 투명도 · 더블클릭/Ctrl+C 복사'}
   ];
   window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
   const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사'};
@@ -1987,6 +1988,15 @@ body.module-view #addActionTop{display:none}
     if(!state.runtimeSettings.etcSolo.hotkeys||typeof state.runtimeSettings.etcSolo.hotkeys!=='object')state.runtimeSettings.etcSolo.hotkeys={};
     for(const d of ETC_SOLO_DEFS24){
       if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
+    }
+    const legCap=state.runtimeSettings.winHotkeys?.winCapture;
+    if(legCap&&(legCap.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(legCap)))){
+      const curCap=state.runtimeSettings.etcSolo.hotkeys.winCapture;
+      if(!curCap?.key&&!(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(curCap))){
+        state.runtimeSettings.etcSolo.hotkeys.winCapture=clone(legCap);
+      }
+      delete state.runtimeSettings.winHotkeys.winCapture;
+      changed=true;
     }
     if(!Array.isArray(state.fileJobGroups)||!state.fileJobGroups.length){
       const legacy=Array.isArray(state.fileJobs)?state.fileJobs.slice():[];
@@ -4017,7 +4027,7 @@ body.module-view #addActionTop{display:none}
       }
     }
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
-      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()'};
+      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture()'};
       for(const d of window.ETC_SOLO_DEFS24||[]){
         const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
         const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
@@ -5288,7 +5298,6 @@ W_CleanTitle(title) {
   const V='0.14', EMPTY14=()=>({ctrl:'',alt:'',shift:'',win:'',key:''});
   const DEFAULT_STOP={ctrl:'A',alt:'A',shift:'',win:'',key:'F4'};
   const WIN_HOTKEY_DEFS14=[
-    {id:'winCapture',label:'창포획',desc:'드래그로 화면 영역을 캡처해 항상 최상단에 고정합니다 (드래그 이동 · 우클릭 최상단 고정 전환 · ESC 닫기 · 휠 크기 · Ctrl+휠 투명도 · 더블클릭/Ctrl+C 복사).'},
     {id:'pinTop',label:'창고정',desc:'현재 활성 창의 항상 위(AlwaysOnTop)를 토글합니다.'},
     {id:'monitorHop',label:'창월담',desc:'현재 활성 창을 다른 모니터로 보냅니다 (반복 시 모니터 순환).'},
     {id:'desktopHop',label:'창워프',desc:'현재 활성 창만 다음 가상 데스크톱으로 보냅니다 (화면 유지 · 끝→1).'},
@@ -5535,7 +5544,7 @@ W_CleanTitle(title) {
     $('#wu14FootLabel').textContent='Window Tools';
     $('#wu14Kicker').textContent='WINDOW TOOLS';
     $('#wu14Title').textContent='창기능';
-    $('#wu14Desc').textContent='창포획(영역 캡처·상단 고정), 좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다.';
+    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다.';
     $('#wu14Batch').style.display='none';
     $('#wu14Dup').style.display='none';
     $('#wu14Del').style.display='none';
@@ -5584,28 +5593,13 @@ W_CleanTitle(title) {
     const snapDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='snap');
     const resizeDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='resize');
     const fillDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='fill');
-    const capDefs=WIN_HOTKEY_DEFS14.filter(d=>d.id==='winCapture');
     const histIds=['winRewind','winForward','tabRewind','tabForward'];
     const histDefs=WIN_HOTKEY_DEFS14.filter(d=>histIds.includes(d.id));
-    const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>!histIds.includes(d.id)&&d.id!=='winCapture');
+    const otherUtilDefs=WIN_HOTKEY_DEFS14.filter(d=>!histIds.includes(d.id));
     const ed=$('#wu14Editor');
     ed.innerHTML=`<div class="clip13-editor wf23-wrap">
       ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치(좌·우/확대·축소/채우기)</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="clip13-card clip13-hero wf23-hero"><span class="clip13-hero-icon wf23-hero-ico">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong class="wf23-hero-title">창기능 · 배치 / 유틸리티 / 창포획</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${totalDefs}개</b> · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
-      <section class="clip13-card wf23-card wf23-featured">
-        <div class="wf23-head">
-          <span class="wf23-badge new">NEW</span>
-          <div class="wf23-head-txt">
-            <h3>창포획</h3>
-            <span>화면 영역을 드래그로 캡처해 항상 최상단에 고정</span>
-          </div>
-        </div>
-        <div class="clip13-grid">${capDefs.map(renderUtilField).join('')}</div>
-        <div class="clip13-note" style="margin-top:10px">
-          <b>캡처:</b> 단축키 실행 → 화면이 어두워지면 <b>좌클릭 드래그</b>로 영역 지정 (<b>ESC</b> 또는 <b>우클릭</b>으로 취소)<br>
-          <b>고정 창 조작 (다중 창 지원):</b> <b>드래그</b> 이동 · <b>우클릭</b> 최상단 고정 ON/OFF (기본 고정) · <b>ESC</b> 닫기 · <b>마우스 휠</b> 크기 · <b>Ctrl + 휠</b> 투명도 · <b>더블클릭 / Ctrl+C</b> 복사
-        </div>
-      </section>
+      <section class="clip13-card clip13-hero wf23-hero"><span class="clip13-hero-icon wf23-hero-ico">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong class="wf23-hero-title">창기능 · 배치 / 유틸리티</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${totalDefs}개</b> · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
       <section class="clip13-card wf23-card">
         <div class="wf23-head">
           <span class="wf23-badge blue">01</span>
@@ -6473,20 +6467,23 @@ W_CleanTitle(title) {
   function winToolsAHK14(scope='all'){
     const bindings=[];
     let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false;
-    for(const d of [{id:'winCapture',call:'E1_WinCapture()'},{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'}]){
+    for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
       const lbl=api.hotkeyLabel(hk);
       if(!lbl)continue;
       const cond=api.hotIfExpr?.(hk)||'';
       bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.call}\r\n${cond?'#HotIf\r\n':''}`);
-      if(d.id==='winCapture')needWinCapFn=true;
       if(d.id==='pinTop')needPinFn=true;
       if(d.id==='monitorHop')needMonitorHopFn=true;
       if(d.id==='desktopHop')needHopFn=true;
       if(d.id==='winClear'||d.id==='winRestoreAll')needWinClearFn=true;
       if(d.id==='winRewind'||d.id==='winForward')needWinHistFn=true;
       if(d.id==='tabRewind'||d.id==='tabForward'){needTabHistFn=true;needChromeTabFns=true;}
+    }
+    if(scope==='all'&&state.runtimeSettings?.etcSolo?.enabled!==false){
+      const capHk=state.runtimeSettings?.etcSolo?.hotkeys?.winCapture;
+      if(capHk?.key||modifierOnlyInfo156(capHk))needWinCapFn=true;
     }
     if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
       const lay=state.runtimeSettings.winLayout;
@@ -6562,7 +6559,7 @@ W_CleanTitle(title) {
         }
       }
     }
-    if(!bindings.length)return '';
+    if(!bindings.length&&!needWinCapFn)return '';
     const fns=[`E1_WinNotice(msg) {\r\n  ToolTip(msg)\r\n  SetTimer(() => ToolTip(), -1300)\r\n}`];
     if(needChromeTabFns){
       fns.push(`E1_UiaGet() {\r\n  global E1_UiaObj\r\n  if !IsObject(E1_UiaObj)\r\n    E1_UiaObj := ComObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}")\r\n  return E1_UiaObj\r\n}`);
@@ -10880,7 +10877,6 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       push('winLayout','창기능',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
     }
     const utilNames={
-      winCapture:'창포획',
       pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',
       winClear:'창치우기',winRestoreAll:'창채우기',
       winRewind:'창되감기',winForward:'창앞감기',
