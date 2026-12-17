@@ -1980,10 +1980,10 @@ body.module-view #addActionTop{display:none}
       <div><b>영역 캡처</b> : 단축키 실행 → 화면이 어두워지면 <code>좌클릭 드래그</code>로 영역 지정 (<code>ESC</code> / <code>우클릭</code> 취소)</div>
       <div><b>실행 결과</b> : 별도의 고정 창을 띄우지 않고 지정한 영역 이미지를 <code>클립보드</code>에 즉시 복사합니다. (카톡·엑셀·문서 등에 바로 <code>Ctrl + V</code> 붙여넣기)</div>
     </div>`},
-    {id:'downJump',badge:'NEW',badgeClass:'new',label:'다운점프',sub:'다운로드 폴더의 최신 파일을 활성 탐색기 폴더로 복사본 점프 (연속 입력 시 2·3번째 순차 복사)',desc:'다운로드 최신 파일 연속 복사본 점프',descHtml:`<div class="wf23-guide-list">
-      <div><b>기본 동작</b> : 탐색기에서 원하는 폴더를 활성화한 뒤 단축키를 누르면 다운로드 폴더의 <code>가장 최근 파일</code> 복사본이 생성됩니다.</div>
-      <div><b>연속 점프</b> : 설정 시간(기본 <code>5초</code>) 이내로 다시 누르면 <code>2번째</code> → <code>3번째</code> … 최근 파일 복사본이 순서대로 생성됩니다.</div>
-      <div><b>초기화</b> : 설정 시간이 지나거나 다른 탐색기 폴더로 이동하면 다시 <code>1번째 최신 파일</code>부터 시작합니다.</div>
+    {id:'downJump',badge:'NEW',badgeClass:'new',label:'다운점프',sub:'다운로드 폴더의 최신 파일을 활성 탐색기 폴더로 복사본 점프 (연타 횟수만큼 최근 N개 한 번에 복사)',desc:'다운로드 최신 파일 연타 복사본 점프',descHtml:`<div class="wf23-guide-list">
+      <div><b>1번 입력</b> : 탐색기에서 원하는 폴더를 활성화한 뒤 단축키를 1번 누르면 다운로드 폴더의 <code>가장 최근 파일 1개</code> 복사본이 생성됩니다.</div>
+      <div><b>연속 입력(연타)</b> : 짧게 <code>2번</code> 누르면 최근 <code>2개</code>, <code>3번</code> 누르면 최근 <code>3개</code>를 한 번에 복사합니다.</div>
+      <div><b>속도 · 안전</b> : 연타 입력 시 즉시 카운트하고, 동일 파일명이 있으면 <code>(1)</code> 번호를 붙여 덮어쓰지 않습니다.</div>
     </div>`}
   ];
   window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
@@ -2004,8 +2004,8 @@ body.module-view #addActionTop{display:none}
     if(!state.runtimeSettings.etcSolo.hotkeys||typeof state.runtimeSettings.etcSolo.hotkeys!=='object')state.runtimeSettings.etcSolo.hotkeys={};
     if(!state.runtimeSettings.etcSolo.options||typeof state.runtimeSettings.etcSolo.options!=='object')state.runtimeSettings.etcSolo.options={};
     if(typeof state.runtimeSettings.etcSolo.options.downJumpDir!=='string')state.runtimeSettings.etcSolo.options.downJumpDir='';
-    const djSec=Number(state.runtimeSettings.etcSolo.options.downJumpSec);
-    if(!Number.isFinite(djSec)||djSec<=0)state.runtimeSettings.etcSolo.options.downJumpSec=5;
+    const djMs=Number(state.runtimeSettings.etcSolo.options.downJumpMs);
+    if(!Number.isFinite(djMs)||djMs<150)state.runtimeSettings.etcSolo.options.downJumpMs=350;
     for(const d of ETC_SOLO_DEFS24){
       if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
     }
@@ -2170,10 +2170,10 @@ body.module-view #addActionTop{display:none}
               <input type="text" data-etcsolo-opt="downJumpDir" value="${esc(solo.options?.downJumpDir||'')}" placeholder="기본: %USERPROFILE%\\Downloads">
             </label>
             <label class="files-field">
-              <span>연속 점프 시간 (초)</span>
+              <span>연타 인식 시간 (ms)</span>
               <div style="display:flex;gap:6px;align-items:center">
-                <input type="number" data-etcsolo-opt="downJumpSec" min="1" max="60" step="1" value="${esc(solo.options?.downJumpSec??5)}" style="width:96px">
-                <span style="font-size:12px;color:var(--muted)">초 이내 재입력 시 2·3번째 파일 순차 복사</span>
+                <input type="number" data-etcsolo-opt="downJumpMs" min="150" max="1500" step="50" value="${esc(solo.options?.downJumpMs??350)}" style="width:96px">
+                <span style="font-size:12px;color:var(--muted)">ms 내 연타한 횟수만큼 최근 N개 한 번에 복사</span>
               </div>
             </label>`:''}
           </div>
@@ -2189,8 +2189,8 @@ body.module-view #addActionTop{display:none}
     $$('[data-etcsolo-opt]',ed).forEach(el=>{
       const key=el.dataset.etcsoloOpt;
       const save=()=>{
-        const val=key==='downJumpSec'?Math.max(1,Math.min(60,Number(el.value)||5)):String(el.value||'').trim();
-        if(key==='downJumpSec')el.value=val;
+        const val=key==='downJumpMs'?Math.max(150,Math.min(1500,Number(el.value)||350)):String(el.value||'').trim();
+        if(key==='downJumpMs')el.value=val;
         commit(()=>{state.runtimeSettings.etcSolo.options=state.runtimeSettings.etcSolo.options||{};state.runtimeSettings.etcSolo.options[key]=val;},{render:false});
         markSaving();
       };
@@ -3761,9 +3761,24 @@ body.module-view #addActionTop{display:none}
       '    }',
       '}',
       '',
-      'E1_DownJump(sourceDir := "", chainSec := 5) {',
-      '    static djIdx := 0, djTick := 0, djDest := "", djSrc := "", djList := []',
-      '    src := Trim(sourceDir)',
+      'E1_DownJump(sourceDir := "", tapMs := 350) {',
+      '    global E1_DJ_Count, E1_DJ_Src',
+      '    E1_DJ_Count := (IsSet(E1_DJ_Count) ? E1_DJ_Count : 0) + 1',
+      '    E1_DJ_Src := sourceDir',
+      '    ms := (IsNumber(tapMs) && tapMs >= 150) ? Round(tapMs) : 350',
+      '    ToolTip("다운점프: 최근 " E1_DJ_Count "개")',
+      '    SetTimer(E1_DownJumpRun, -ms)',
+      '}',
+      '',
+      'E1_DownJumpRun() {',
+      '    global E1_DJ_Count, E1_DJ_Src',
+      '    ToolTip()',
+      '    cnt := IsSet(E1_DJ_Count) ? E1_DJ_Count : 0',
+      '    srcArg := IsSet(E1_DJ_Src) ? E1_DJ_Src : ""',
+      '    E1_DJ_Count := 0',
+      '    if (cnt <= 0)',
+      '        return false',
+      '    src := Trim(srcArg)',
       '    if (src = "")',
       '        src := EnvGet("USERPROFILE") "\\Downloads"',
       '    else',
@@ -3783,60 +3798,50 @@ body.module-view #addActionTop{display:none}
       '        E1_Notice("다운점프: 원본 폴더와 대상 폴더가 같습니다.")',
       '        return false',
       '    }',
-      '    sec := (IsNumber(chainSec) && chainSec > 0) ? chainSec : 5',
-      '    winMs := Max(500, Round(sec * 1000))',
-      '    now := A_TickCount',
-      '    isChain := (djIdx > 0 && (now - djTick) <= winMs && StrLower(djDest) = StrLower(dest) && StrLower(djSrc) = StrLower(src) && djList.Length > 0)',
-      '    if isChain {',
-      '        djIdx += 1',
-      '        if (djIdx > djList.Length) {',
-      '            djIdx := 0, djTick := 0',
-      '            E1_Notice("다운점프: 더 이상 복사할 최근 파일이 없습니다. (총 " djList.Length "개 완료)")',
-      '            return false',
-      '        }',
-      '    } else {',
-      '        items := []',
-      '        Loop Files, src "\\*", "F" {',
-      '            if (InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S"))',
+      '    top := []',
+      '    Loop Files, src "\\*", "F" {',
+      '        if (InStr(A_LoopFileAttrib, "H") || InStr(A_LoopFileAttrib, "S"))',
+      '            continue',
+      '        ln := StrLower(A_LoopFileName)',
+      '        if (ln = "desktop.ini" || SubStr(ln, 1, 2) = "~$" || RegExMatch(ln, "\\.(crdownload|tmp|part|download)$"))',
+      '            continue',
+      '        ts := A_LoopFileTimeCreated, mod := A_LoopFileTimeModified',
+      '        if (top.Length = cnt) {',
+      '            last := top[cnt]',
+      '            if (ts < last.ts || (ts = last.ts && mod <= last.mod))',
       '                continue',
-      '            ln := StrLower(A_LoopFileName)',
-      '            if (ln = "desktop.ini" || SubStr(ln, 1, 2) = "~$" || RegExMatch(ln, "\\.(crdownload|tmp|part|download)$"))',
-      '                continue',
-      '            items.Push({path: A_LoopFileFullPath, name: A_LoopFileName, ts: A_LoopFileTimeCreated, mod: A_LoopFileTimeModified})',
       '        }',
-      '        if !items.Length {',
-      '            djIdx := 0, djTick := 0, djList := []',
-      '            E1_Notice("다운점프: 원본 폴더에 복사할 파일이 없습니다.")',
-      '            return false',
-      '        }',
-      '        Loop items.Length - 1 {',
-      '            i := A_Index + 1',
-      '            cur := items[i]',
-      '            j := i - 1',
-      '            while (j >= 1 && (items[j].ts < cur.ts || (items[j].ts = cur.ts && items[j].mod < cur.mod))) {',
-      '                items[j + 1] := items[j]',
-      '                j -= 1',
+      '        ins := top.Length + 1',
+      '        Loop top.Length {',
+      '            k := A_Index',
+      '            if (ts > top[k].ts || (ts = top[k].ts && mod > top[k].mod)) {',
+      '                ins := k',
+      '                break',
       '            }',
-      '            items[j + 1] := cur',
       '        }',
-      '        djList := items, djIdx := 1, djDest := dest, djSrc := src',
+      '        top.InsertAt(ins, {path: A_LoopFileFullPath, name: A_LoopFileName, ts: ts, mod: mod})',
+      '        if (top.Length > cnt)',
+      '            top.Pop()',
       '    }',
-      '    picked := djList[djIdx]',
-      '    if !FileExist(picked.path) {',
-      '        djTick := A_TickCount',
-      '        E1_Notice("다운점프 (" djIdx "/" djList.Length "): 원본 파일이 없습니다 - " picked.name)',
+      '    if !top.Length {',
+      '        E1_Notice("다운점프: 원본 폴더에 복사할 파일이 없습니다.")',
       '        return false',
       '    }',
-      '    destFile := E1_FreePath(dest "\\" picked.name)',
-      '    try {',
-      '        FileCopy picked.path, destFile',
-      '        djTick := A_TickCount',
-      '        E1_Notice("다운점프 (" djIdx "/" djList.Length "): " picked.name "  [" sec "초 내 재입력 시 다음 파일]")',
-      '        return true',
-      '    } catch {',
-      '        E1_Notice("다운점프 실패: " picked.name)',
+      '    copied := []',
+      '    for it in top {',
+      '        destFile := E1_FreePath(dest "\\" it.name)',
+      '        try {',
+      '            FileCopy it.path, destFile',
+      '            copied.Push(it.name)',
+      '        }',
+      '    }',
+      '    if !copied.Length {',
+      '        E1_Notice("다운점프: 파일 복사에 실패했습니다.")',
       '        return false',
       '    }',
+      '    msg := (copied.Length = 1) ? copied[1] : (copied[1] " 외 " (copied.Length - 1) "개")',
+      '    E1_Notice("다운점프 (" copied.Length "개 완료): " msg)',
+      '    return true',
       '}',
       '',
       'E1_RenameBase(name, mode, prefix := "", suffix := "", find := "", repl := "") {',
@@ -4271,8 +4276,8 @@ body.module-view #addActionTop{display:none}
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       const djOpts=state.runtimeSettings?.etcSolo?.options||{};
       const djDir=String(djOpts.downJumpDir||'');
-      const djSec=Math.max(1,Math.min(60,Number(djOpts.downJumpSec)||5));
-      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',downJump:`E1_DownJump(${q(djDir)}, ${djSec})`};
+      const djMs=Math.max(150,Math.min(1500,Number(djOpts.downJumpMs)||350));
+      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',downJump:`E1_DownJump(${q(djDir)}, ${djMs})`};
       for(const d of window.ETC_SOLO_DEFS24||[]){
         const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
         const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
