@@ -1984,11 +1984,6 @@ body.module-view #addActionTop{display:none}
       <div><b>1번 입력</b> : 탐색기에서 원하는 폴더를 활성화한 뒤 단축키를 1번 누르면 다운로드 폴더의 <code>가장 최근 파일 1개</code> 복사본이 생성됩니다.</div>
       <div><b>연속 입력(연타)</b> : 짧게 <code>2번</code> 누르면 최근 <code>2개</code>, <code>3번</code> 누르면 최근 <code>3개</code>를 한 번에 복사합니다.</div>
       <div><b>속도 · 안전</b> : 연타 입력 시 즉시 카운트하고, 동일 파일명이 있으면 <code>(1)</code> 번호를 붙여 덮어쓰지 않습니다.</div>
-    </div>`},
-    {id:'floatPanel',badge:'NEW',badgeClass:'new',label:'플로팅 메모',sub:'화이트·옐로우 테마 지원 플로팅 메모장 & 양식 보관함 (상단고정 · 우클릭 별도창 · 닫기 확인)',desc:'플로팅 메모장 & 양식 보관함 토글',descHtml:`<div class="wf23-guide-list">
-      <div><b>메모 · 양식 보관</b> : 다중 메모 탭 자동 저장 + 양식 검색·원클릭 복사·직전 창 바로 붙여넣기 (<code>Enter</code>·<code>Ctrl+C/V/A/Z</code>·단축키 완벽 지원)</div>
-      <div><b>테마 · 이동 · 크기</b> : 상단 <code>화이트 / 옐로우</code> 색상 전환 · 투명도 슬라이더 · 헤더 드래그 이동 · 테두리/우하단(<code>◢</code>) 크기 조절</div>
-      <div><b>상단고정 · 닫기 확인</b> : 기본 최상단 고정 · <code>우클릭</code> 또는 고정 버튼으로 별도창(<code>작업표시줄</code> 표시) 전환 · <code>× / ESC</code> 닫기 전 확인창 표시</div>
     </div>`}
   ];
   window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
@@ -2011,10 +2006,6 @@ body.module-view #addActionTop{display:none}
     if(typeof state.runtimeSettings.etcSolo.options.downJumpDir!=='string')state.runtimeSettings.etcSolo.options.downJumpDir='';
     const djMs=Number(state.runtimeSettings.etcSolo.options.downJumpMs);
     if(!Number.isFinite(djMs)||djMs<150)state.runtimeSettings.etcSolo.options.downJumpMs=350;
-    if(typeof state.runtimeSettings.etcSolo.options.floatHtmlPath!=='string')state.runtimeSettings.etcSolo.options.floatHtmlPath='';
-    const fpAlpha=Number(state.runtimeSettings.etcSolo.options.floatAlpha);
-    if(!Number.isFinite(fpAlpha)||fpAlpha<40||fpAlpha>100)state.runtimeSettings.etcSolo.options.floatAlpha=96;
-    if(!['white','yellow'].includes(state.runtimeSettings.etcSolo.options.floatTheme))state.runtimeSettings.etcSolo.options.floatTheme='white';
     for(const d of ETC_SOLO_DEFS24){
       if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
     }
@@ -2185,22 +2176,6 @@ body.module-view #addActionTop{display:none}
                 <span style="font-size:12px;color:var(--muted)">ms 내 연타한 횟수만큼 최근 N개 한 번에 복사</span>
               </div>
             </label>`:''}
-            ${d.id==='floatPanel'?`
-            <label class="files-field">
-              <span>기본 색상 테마</span>
-              <select data-etcsolo-opt="floatTheme">${opts11([['white','화이트 (깔끔한 흰색)'],['yellow','옐로우 (포스트잇 노란색)']],solo.options?.floatTheme||'white')}</select>
-            </label>
-            <label class="files-field">
-              <span>기본 투명도 (%)</span>
-              <div style="display:flex;gap:6px;align-items:center">
-                <input type="number" data-etcsolo-opt="floatAlpha" min="40" max="100" step="2" value="${esc(solo.options?.floatAlpha??96)}" style="width:96px">
-                <span style="font-size:12px;color:var(--muted)">패널 상단에서 색상·투명도 실시간 변경 가능</span>
-              </div>
-            </label>
-            <label class="files-field wide">
-              <span>로컬 HTML 파일 경로 (비우면 자동 생성)</span>
-              <input type="text" data-etcsolo-opt="floatHtmlPath" value="${esc(solo.options?.floatHtmlPath||'')}" placeholder="기본: %A_ScriptDir%\\1hk_float_panel_v2.html">
-            </label>`:''}
           </div>
           ${cfTxt?`<div class="files-warning" style="margin-top:8px">충돌 · ${esc(cfTxt)}</div>`:''}
           <div class="wf23-solo-guide">${d.descHtml||esc(d.desc)}</div>
@@ -2214,15 +2189,13 @@ body.module-view #addActionTop{display:none}
     $$('[data-etcsolo-opt]',ed).forEach(el=>{
       const key=el.dataset.etcsoloOpt;
       const save=()=>{
-        let val;
-        if(key==='downJumpMs'){val=Math.max(150,Math.min(1500,Number(el.value)||350));el.value=val;}
-        else if(key==='floatAlpha'){val=Math.max(40,Math.min(100,Number(el.value)||96));el.value=val;}
-        else val=String(el.value||'').trim();
+        const val=key==='downJumpMs'?Math.max(150,Math.min(1500,Number(el.value)||350)):String(el.value||'').trim();
+        if(key==='downJumpMs')el.value=val;
         commit(()=>{state.runtimeSettings.etcSolo.options=state.runtimeSettings.etcSolo.options||{};state.runtimeSettings.etcSolo.options[key]=val;},{render:false});
         markSaving();
       };
       el.onchange=save;
-      if(key==='downJumpDir'||key==='floatHtmlPath')el.oninput=()=>{state.runtimeSettings.etcSolo.options=state.runtimeSettings.etcSolo.options||{};state.runtimeSettings.etcSolo.options[key]=el.value;markSaving();};
+      if(key==='downJumpDir')el.oninput=()=>{state.runtimeSettings.etcSolo.options=state.runtimeSettings.etcSolo.options||{};state.runtimeSettings.etcSolo.options[key]=el.value;markSaving();};
     });
     $$('[data-etcsolo-pick]',ed).forEach(btn=>{
       const id=btn.dataset.etcsoloPick,def=ETC_SOLO_DEFS24.find(x=>x.id===id);
@@ -4304,10 +4277,7 @@ body.module-view #addActionTop{display:none}
       const djOpts=state.runtimeSettings?.etcSolo?.options||{};
       const djDir=String(djOpts.downJumpDir||'');
       const djMs=Math.max(150,Math.min(1500,Number(djOpts.downJumpMs)||350));
-      const fpHtml=String(djOpts.floatHtmlPath||'');
-      const fpAlpha=Math.max(40,Math.min(100,Number(djOpts.floatAlpha)||96));
-      const fpTheme=djOpts.floatTheme==='yellow'?'yellow':'white';
-      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',downJump:`E1_DownJump(${q(djDir)}, ${djMs})`,floatPanel:`E1_FloatPanelToggle(${q(fpHtml)}, ${fpAlpha}, ${q(fpTheme)})`};
+      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',downJump:`E1_DownJump(${q(djDir)}, ${djMs})`};
       for(const d of window.ETC_SOLO_DEFS24||[]){
         const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
         const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
@@ -6746,7 +6716,7 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false,needFloatPanelFn=false;
+    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false;
     for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'}]){
       const hk=state.runtimeSettings.winHotkeys?.[d.id];
       if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
@@ -6765,8 +6735,6 @@ W_CleanTitle(title) {
       const capHk=state.runtimeSettings?.etcSolo?.hotkeys?.winCapture;
       const capClipHk=state.runtimeSettings?.etcSolo?.hotkeys?.winCaptureClip;
       if(capHk?.key||modifierOnlyInfo156(capHk)||capClipHk?.key||modifierOnlyInfo156(capClipHk))needWinCapFn=true;
-      const fpHk=state.runtimeSettings?.etcSolo?.hotkeys?.floatPanel;
-      if(fpHk?.key||modifierOnlyInfo156(fpHk))needFloatPanelFn=true;
     }
     if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
       const lay=state.runtimeSettings.winLayout;
@@ -6842,7 +6810,7 @@ W_CleanTitle(title) {
         }
       }
     }
-    if(!bindings.length&&!needWinCapFn&&!needFloatPanelFn)return '';
+    if(!bindings.length&&!needWinCapFn)return '';
     const fns=[`E1_WinNotice(msg) {\r\n  ToolTip(msg)\r\n  SetTimer(() => ToolTip(), -1300)\r\n}`];
     if(needChromeTabFns){
       fns.push(`E1_UiaGet() {\r\n  global E1_UiaObj\r\n  if !IsObject(E1_UiaObj)\r\n    E1_UiaObj := ComObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}")\r\n  return E1_UiaObj\r\n}`);
@@ -6970,481 +6938,7 @@ W_CleanTitle(title) {
       fns.push(`E1_CapPinCreate(hBmp, x, y, w, h) {\r\n  global E1_CapPins, E1_CapMsgReady, E1_CapSeq\r\n  if !E1_CapMsgReady {\r\n    OnMessage(0x0083, E1_CapOnNcCalcSize)\r\n    OnMessage(0x0084, E1_CapOnNcHitTest)\r\n    OnMessage(0x0214, E1_CapOnSizing)\r\n    OnMessage(0x0005, E1_CapOnSize)\r\n    OnMessage(0x0232, E1_CapOnExitSizeMove)\r\n    OnMessage(0x00A3, E1_CapOnNcLButtonDblClk)\r\n    OnMessage(0x00A4, E1_CapOnNcRButtonDown)\r\n    OnMessage(0x00A5, E1_CapOnNcRButtonUp)\r\n    OnMessage(0x020A, E1_CapOnWheel)\r\n    E1_CapMsgReady := true\r\n  }\r\n  E1_CapSeq += 1\r\n  g := Gui("-DPIScale +AlwaysOnTop -Caption +Resize +ToolWindow", "창포획 #" E1_CapSeq " (" w "×" h ")")\r\n  g.BackColor := "38BDF8"\r\n  g.MarginX := 0, g.MarginY := 0\r\n  pic := g.Add("Picture", "x1 y1 w" w " h" h " +0xE +0x40", "HBITMAP:*" hBmp)\r\n  hwnd := g.Hwnd\r\n  g.OnEvent("Escape", E1_CapPinClose.Bind(hwnd))\r\n  g.OnEvent("Close", E1_CapPinClose.Bind(hwnd))\r\n  E1_CapPins[hwnd] := {gui: g, pic: pic, hBmp: hBmp, origW: w, origH: h, curW: w, curH: h, scale: 1.0, alpha: 255, pinned: true}\r\n  g.Show("x" (x - 1) " y" (y - 1) " w" (w + 2) " h" (h + 2))\r\n}`);
       fns.push(`E1_WinCapture(pin := true) {\r\n  global E1_CapActive\r\n  if E1_CapActive\r\n    return\r\n  E1_CapActive := true\r\n  CoordMode("Mouse", "Screen")\r\n  vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)\r\n  ov := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow", "E1_CapOverlay")\r\n  ov.BackColor := "000000"\r\n  ov.Show("x" vx " y" vy " w" vw " h" vh)\r\n  try WinSetTransparent(95, ov.Hwnd)\r\n  bT := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bT.BackColor := "38BDF8"\r\n  bB := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bB.BackColor := "38BDF8"\r\n  bL := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bL.BackColor := "38BDF8"\r\n  bR := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bR.BackColor := "38BDF8"\r\n  canceled := false\r\n  sx := 0, sy := 0, rx := 0, ry := 0, rw := 0, rh := 0\r\n  lbl := pin ? "창포획" : "화면캡처"\r\n  try {\r\n    while !GetKeyState("LButton", "P") {\r\n      if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n        canceled := true\r\n        break\r\n      }\r\n      ToolTip(lbl ": 좌클릭 드래그로 영역 지정 · ESC/우클릭 취소")\r\n      Sleep(12)\r\n    }\r\n    if !canceled {\r\n      MouseGetPos(&sx, &sy)\r\n      while GetKeyState("LButton", "P") {\r\n        if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n          canceled := true\r\n          break\r\n        }\r\n        MouseGetPos(&cx, &cy)\r\n        rx := Min(sx, cx), ry := Min(sy, cy)\r\n        rw := Abs(cx - sx), rh := Abs(cy - sy)\r\n        if (rw >= 2 && rh >= 2) {\r\n          bT.Show("NA x" rx " y" ry " w" rw " h2")\r\n          bB.Show("NA x" rx " y" (ry + rh - 2) " w" rw " h2")\r\n          bL.Show("NA x" rx " y" ry " w2 h" rh)\r\n          bR.Show("NA x" (rx + rw - 2) " y" ry " w2 h" rh)\r\n          ToolTip(rw " × " rh)\r\n        }\r\n        Sleep(10)\r\n      }\r\n    }\r\n  } finally {\r\n    ToolTip()\r\n    try ov.Destroy()\r\n    try bT.Destroy()\r\n    try bB.Destroy()\r\n    try bL.Destroy()\r\n    try bR.Destroy()\r\n    E1_CapActive := false\r\n  }\r\n  if (canceled || rw < 8 || rh < 8)\r\n    return\r\n  Sleep(45)\r\n  hBmp := E1_CapScreenRect(rx, ry, rw, rh)\r\n  if !hBmp {\r\n    E1_WinNotice(lbl " 실패")\r\n    return\r\n  }\r\n  if !pin {\r\n    ok := E1_CapCopyBitmap(hBmp)\r\n    try DllCall("DeleteObject", "Ptr", hBmp)\r\n    E1_WinNotice(ok ? ("화면캡처: 클립보드에 복사했습니다. (" rw "×" rh ")") : "화면캡처: 클립보드 복사 실패")\r\n    return\r\n  }\r\n  E1_CapPinCreate(hBmp, rx, ry, rw, rh)\r\n}`);
     }
-    if(needFloatPanelFn){
-      const fpDefaultHtml=`<!DOCTYPE html>
-<!-- saved from url=(0014)about:internet -->
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>1HK 플로팅 메모</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;font-family:"Malgun Gothic","Segoe UI",sans-serif;font-size:13px;background:#ffffff;color:#0f172a;-ms-user-select:none;user-select:none}
-.app{position:relative;width:100%;height:100%;background:#ffffff;color:#0f172a}
-.hdr{position:absolute;top:0;left:0;right:0;height:38px;padding:0 8px 0 11px;background:#f8fafc;border-bottom:1px solid #e2e8f0;cursor:move}
-.hdr-l{float:left;height:37px;line-height:37px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2563eb;vertical-align:middle;margin-right:6px}
-.dot.off{background:#94a3b8}
-.title{font-size:13px;font-weight:700;color:#0f172a;vertical-align:middle;margin-right:6px}
-.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;line-height:1.2;border-radius:999px;background:#dbeafe;color:#1d4ed8;vertical-align:middle}
-.badge.off{background:#e2e8f0;color:#475569}
-.hdr-r{float:right;height:37px;line-height:37px}
-.swatch{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;vertical-align:middle;cursor:pointer;margin-right:3px}
-.swatch.w{background:#ffffff}
-.swatch.y{background:#fde047;border-color:#eab308}
-.swatch.on{border-color:#2563eb;box-shadow:0 0 0 1px #2563eb}
-.alpha{width:46px;height:14px;vertical-align:middle;cursor:pointer;margin:0 4px 0 2px}
-.ibtn{display:inline-block;height:24px;min-width:24px;padding:0 6px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:22px;vertical-align:middle;margin-left:2px}
-.ibtn:hover{background:#f1f5f9;color:#0f172a}
-.ibtn.on{background:#2563eb;border-color:#2563eb;color:#ffffff}
-.ibtn.cls:hover{background:#ef4444;border-color:#ef4444;color:#ffffff}
-.tabs{position:absolute;top:38px;left:0;right:0;height:34px;padding:0 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
-.tab{display:inline-block;height:33px;line-height:33px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;margin-right:4px}
-.tab:hover{color:#0f172a}
-.tab.on{color:#2563eb;border-bottom-color:#2563eb}
-.tab-r{float:right;height:33px;line-height:33px}
-.fbtn{height:22px;padding:0 6px;border:1px solid #cbd5e1;border-radius:5px;background:#ffffff;color:#475569;font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;margin-left:2px}
-.fbtn:hover{background:#f1f5f9;color:#0f172a}
-.main{position:absolute;top:72px;left:0;right:0;bottom:0;overflow:hidden}
-.pane{display:none;position:absolute;top:0;left:0;right:0;bottom:0}
-.pane.on{display:block}
-.notebar{position:absolute;top:0;left:0;right:0;height:32px;padding:4px 10px 0;background:#ffffff;border-bottom:1px solid #f1f5f9;white-space:nowrap;overflow:hidden}
-.npill{display:inline-block;height:24px;line-height:22px;padding:0 8px;margin-right:4px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#475569;font-size:11px;font-weight:700;cursor:pointer}
-.npill.on{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
-.npill .nx{margin-left:5px;color:#94a3b8;font-weight:400}
-.npill .nx:hover{color:#ef4444}
-.nadd{display:inline-block;height:24px;line-height:22px;padding:0 7px;border:1px dashed #cbd5e1;border-radius:6px;background:transparent;color:#64748b;font-size:12px;font-weight:700;cursor:pointer}
-.nadd:hover{border-color:#2563eb;color:#2563eb}
-.memo-wrap{position:absolute;top:32px;left:0;right:0;bottom:38px;padding:8px 10px}
-#memoBox{width:100%;height:100%;border:0;outline:none;resize:none;background:transparent;color:#0f172a;font-family:"Malgun Gothic","Segoe UI",sans-serif;font-size:14px;line-height:1.65;overflow:auto;-ms-user-select:text;user-select:text}
-.foot{position:absolute;left:0;right:0;bottom:0;height:38px;padding:6px 14px 6px 10px;background:#f8fafc;border-top:1px solid #e2e8f0}
-.stat{float:left;line-height:25px;font-size:11px;color:#64748b}
-.acts{float:right}
-.btn{display:inline-block;height:25px;line-height:23px;padding:0 9px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;margin-left:3px}
-.btn:hover{background:#f1f5f9;color:#0f172a}
-.btn.pri{background:#2563eb;border-color:#2563eb;color:#ffffff}
-.btn.pri:hover{background:#1d4ed8}
-.btn.del:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
-.tpl-top{position:absolute;top:0;left:0;right:0;height:42px;padding:7px 10px;background:#ffffff;border-bottom:1px solid #e2e8f0}
-.tpl-top input{width:68%;height:27px;padding:0 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#0f172a;font-family:inherit;font-size:12px;outline:none;-ms-user-select:text;user-select:text}
-.tpl-top input:focus{border-color:#2563eb;background:#ffffff}
-.tpl-top .btn{float:right;height:27px;line-height:25px}
-.tpl-form{display:none;position:absolute;top:42px;left:0;right:0;height:126px;padding:8px 10px;background:#f8fafc;border-bottom:1px solid #cbd5e1;z-index:2}
-.tpl-form.on{display:block}
-.tpl-form input{width:100%;height:28px;padding:0 8px;margin-bottom:5px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-family:inherit;font-size:12px;outline:none;-ms-user-select:text;user-select:text}
-.tpl-form textarea{width:100%;height:50px;padding:5px 8px;margin-bottom:5px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a;font-family:inherit;font-size:12px;line-height:1.45;resize:none;outline:none;-ms-user-select:text;user-select:text}
-.tpl-form-acts{text-align:right}
-.tpl-list{position:absolute;top:42px;left:0;right:0;bottom:14px;padding:8px 10px;overflow:auto}
-.tpl-list.shifted{top:168px}
-.card{padding:9px 10px;margin-bottom:7px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
-.card:hover{border-color:#93c5fd;background:#ffffff}
-.card-h{overflow:hidden;margin-bottom:4px}
-.card-t{float:left;max-width:52%;font-size:12px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:22px}
-.card-acts{float:right}
-.cbtn{display:inline-block;height:22px;line-height:20px;padding:0 6px;border:1px solid #cbd5e1;border-radius:5px;background:#ffffff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;margin-left:2px}
-.cbtn:hover{background:#f1f5f9}
-.cbtn.pri{background:#2563eb;border-color:#2563eb;color:#ffffff}
-.cbtn.pri:hover{background:#1d4ed8}
-.cbtn.del:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
-.card-b{font-size:12px;color:#475569;white-space:pre-wrap;word-break:break-all;max-height:48px;overflow:hidden;line-height:1.45;cursor:pointer}
-.empty{padding:36px 12px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.6}
-.grip{position:fixed;right:2px;bottom:1px;width:14px;height:14px;cursor:nwse-resize;color:#94a3b8;font-size:11px;line-height:14px;text-align:center}
-.grip:hover{color:#2563eb}
-
-/* Yellow Sticky Note Theme */
-body.theme-yellow,body.theme-yellow .app{background:#fef9c3;color:#1c1917}
-body.theme-yellow .hdr{background:#fef08a;border-bottom-color:#eab308}
-body.theme-yellow .dot{background:#d97706}
-body.theme-yellow .title{color:#1c1917}
-body.theme-yellow .badge{background:#fde047;color:#854d0e}
-body.theme-yellow .badge.off{background:#f5f5f4;color:#57534e}
-body.theme-yellow .ibtn{background:#fefce8;border-color:#eab308;color:#713f12}
-body.theme-yellow .ibtn:hover{background:#fef08a;color:#1c1917}
-body.theme-yellow .ibtn.on{background:#d97706;border-color:#d97706;color:#ffffff}
-body.theme-yellow .tabs{background:#fefce8;border-bottom-color:#fde047}
-body.theme-yellow .tab{color:#78716c}
-body.theme-yellow .tab.on{color:#b45309;border-bottom-color:#d97706}
-body.theme-yellow .fbtn{background:#fefce8;border-color:#eab308;color:#713f12}
-body.theme-yellow .notebar{background:#fef9c3;border-bottom-color:#fde047}
-body.theme-yellow .npill{background:#fefce8;border-color:#fde047;color:#713f12}
-body.theme-yellow .npill.on{background:#fde047;border-color:#ca8a04;color:#422006}
-body.theme-yellow .nadd{border-color:#ca8a04;color:#854d0e}
-body.theme-yellow #memoBox{color:#1c1917}
-body.theme-yellow .foot{background:#fef08a;border-top-color:#eab308}
-body.theme-yellow .stat{color:#713f12}
-body.theme-yellow .btn{background:#fefce8;border-color:#eab308;color:#713f12}
-body.theme-yellow .btn:hover{background:#fde047}
-body.theme-yellow .btn.pri{background:#d97706;border-color:#d97706;color:#ffffff}
-body.theme-yellow .btn.pri:hover{background:#b45309}
-body.theme-yellow .tpl-top{background:#fef9c3;border-bottom-color:#fde047}
-body.theme-yellow .tpl-top input{background:#fefce8;border-color:#eab308;color:#1c1917}
-body.theme-yellow .tpl-form{background:#fef08a;border-bottom-color:#ca8a04}
-body.theme-yellow .tpl-form input,body.theme-yellow .tpl-form textarea{background:#fefce8;border-color:#eab308;color:#1c1917}
-body.theme-yellow .card{background:#fefce8;border-color:#fde047}
-body.theme-yellow .card:hover{border-color:#ca8a04;background:#ffffff}
-body.theme-yellow .card-t{color:#422006}
-body.theme-yellow .card-b{color:#57534e}
-body.theme-yellow .cbtn{background:#fef9c3;border-color:#eab308;color:#713f12}
-body.theme-yellow .cbtn.pri{background:#d97706;border-color:#d97706;color:#ffffff}
-body.theme-yellow .grip{color:#a16207}
-</style>
-</head>
-<body class="theme-white">
-<div class="app">
-  <div class="hdr" id="hdr" title="드래그로 이동 · 우클릭으로 상단고정 전환">
-    <div class="hdr-l">
-      <span class="dot" id="pinDot"></span>
-      <span class="title">플로팅 메모</span>
-      <span class="badge" id="pinBadge">상단고정</span>
-    </div>
-    <div class="hdr-r">
-      <span class="swatch w on" id="swWhite" title="화이트 테마" onclick="setTheme('white')"></span>
-      <span class="swatch y" id="swYellow" title="옐로우 포스트잇 테마" onclick="setTheme('yellow')"></span>
-      <input class="alpha" id="alphaRange" type="range" min="40" max="100" value="96" title="투명도 조절">
-      <button class="ibtn on" id="pinBtn" title="최상단 고정 ON/OFF (우클릭)">고정</button>
-      <button class="ibtn" id="editBtn" title="로컬 HTML 편집">&lt;/&gt;</button>
-      <button class="ibtn" id="reloadBtn" title="HTML 새로고침">↻</button>
-      <button class="ibtn cls" id="closeBtn" title="닫기 (확인 후 숨김)">×</button>
-    </div>
-  </div>
-  <div class="tabs">
-    <button class="tab on" id="tabMemo" onclick="switchTab('memo')">메모장</button>
-    <button class="tab" id="tabTpl" onclick="switchTab('tpl')">양식 보관함</button>
-    <div class="tab-r">
-      <button class="fbtn" onclick="changeFont(-1)" title="글자 작게">A-</button>
-      <button class="fbtn" onclick="changeFont(1)" title="글자 크게">A+</button>
-    </div>
-  </div>
-  <div class="main">
-    <div class="pane on" id="paneMemo">
-      <div class="notebar" id="noteBar"></div>
-      <div class="memo-wrap">
-        <textarea id="memoBox" placeholder="여기에 메모를 입력하세요. (Enter 줄바꿈 · Ctrl+C/V/A/Z · 자동 저장)"></textarea>
-      </div>
-      <div class="foot">
-        <span class="stat" id="memoStat">0자 · 자동저장</span>
-        <div class="acts">
-          <button class="btn" onclick="copyMemo()">복사</button>
-          <button class="btn pri" onclick="pasteMemo()">붙여넣기</button>
-          <button class="btn del" onclick="clearMemo()">비우기</button>
-        </div>
-      </div>
-    </div>
-    <div class="pane" id="paneTpl">
-      <div class="tpl-top">
-        <input type="text" id="tplSearch" placeholder="양식 검색..." onkeyup="renderTpls()">
-        <button class="btn pri" id="tplToggleBtn" onclick="toggleTplForm()">+ 새 양식</button>
-      </div>
-      <div class="tpl-form" id="tplForm">
-        <input type="text" id="tplTitle" placeholder="양식 제목 (예: 인사말, 계좌번호, 이메일 서명)">
-        <textarea id="tplBody" placeholder="보관할 양식 내용을 입력하세요 (Enter 줄바꿈 가능)"></textarea>
-        <div class="tpl-form-acts">
-          <button class="btn" onclick="closeTplForm()">취소</button>
-          <button class="btn pri" onclick="saveTpl()">저장</button>
-        </div>
-      </div>
-      <div class="tpl-list" id="tplList"></div>
-    </div>
-  </div>
-  <div class="grip" id="grip" title="드래그하여 크기 조절">◢</div>
-</div>
-<script>
-var store = {notes: [{title: "메모 1", text: ""}], activeNote: 0, fontSize: 14, templates: []};
-var editIdx = -1;
-var saveTimer = null;
-
-function escHtml(s) {
-  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
-function curNote() {
-  if (!store.notes || !store.notes.length) store.notes = [{title: "메모 1", text: ""}];
-  if (store.activeNote < 0 || store.activeNote >= store.notes.length) store.activeNote = 0;
-  return store.notes[store.activeNote];
-}
-function applyFont() {
-  var sz = store.fontSize || 14;
-  document.getElementById("memoBox").style.fontSize = sz + "px";
-}
-function changeFont(d) {
-  store.fontSize = Math.max(11, Math.min(22, (store.fontSize || 14) + d));
-  applyFont();
-  saveNow();
-}
-function setTheme(t) {
-  var th = (t === "yellow") ? "yellow" : "white";
-  document.body.className = "theme-" + th;
-  document.getElementById("swWhite").className = "swatch w" + (th === "white" ? " on" : "");
-  document.getElementById("swYellow").className = "swatch y" + (th === "yellow" ? " on" : "");
-  try { if (window._ahk) window._ahk.SetTheme(th); } catch (e) {}
-}
-function switchTab(name) {
-  document.getElementById("tabMemo").className = "tab" + (name === "memo" ? " on" : "");
-  document.getElementById("tabTpl").className = "tab" + (name === "tpl" ? " on" : "");
-  document.getElementById("paneMemo").className = "pane" + (name === "memo" ? " on" : "");
-  document.getElementById("paneTpl").className = "pane" + (name === "tpl" ? " on" : "");
-}
-function renderNotes() {
-  var bar = document.getElementById("noteBar");
-  var html = "";
-  for (var i = 0; i < store.notes.length; i++) {
-    var on = (i === store.activeNote);
-    html += '<span class="npill' + (on ? ' on' : '') + '" onclick="selectNote(' + i + ')">'
-      + escHtml(store.notes[i].title || ("메모 " + (i + 1)));
-    if (store.notes.length > 1) {
-      html += '<span class="nx" onclick="delNote(event,' + i + ')">×</span>';
-    }
-    html += '</span>';
-  }
-  if (store.notes.length < 6) {
-    html += '<span class="nadd" onclick="addNote()" title="새 메모 탭 추가">+</span>';
-  }
-  bar.innerHTML = html;
-}
-function selectNote(i) {
-  curNote().text = document.getElementById("memoBox").value;
-  store.activeNote = i;
-  document.getElementById("memoBox").value = curNote().text || "";
-  renderNotes();
-  updateStat("불러옴");
-  saveNow();
-}
-function addNote() {
-  curNote().text = document.getElementById("memoBox").value;
-  var n = store.notes.length + 1;
-  store.notes.push({title: "메모 " + n, text: ""});
-  store.activeNote = store.notes.length - 1;
-  document.getElementById("memoBox").value = "";
-  renderNotes();
-  updateStat("새 메모");
-  saveNow();
-  document.getElementById("memoBox").focus();
-}
-function delNote(e, i) {
-  if (e && e.stopPropagation) e.stopPropagation();
-  if (window.event) window.event.cancelBubble = true;
-  if (store.notes.length <= 1) return;
-  if (store.notes[i].text && !confirm("이 메모를 삭제하시겠습니까?")) return;
-  store.notes.splice(i, 1);
-  if (store.activeNote >= store.notes.length) store.activeNote = store.notes.length - 1;
-  document.getElementById("memoBox").value = curNote().text || "";
-  renderNotes();
-  updateStat("삭제됨");
-  saveNow();
-}
-function updateStat(msg) {
-  var v = document.getElementById("memoBox").value;
-  var lines = v ? v.split(/\\r?\\n/).length : 0;
-  document.getElementById("memoStat").innerText = v.length + "자 · " + lines + "줄 · " + (msg || "자동저장");
-}
-function scheduleSave() {
-  curNote().text = document.getElementById("memoBox").value;
-  updateStat("저장 중...");
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveNow, 250);
-}
-function saveNow() {
-  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  curNote().text = document.getElementById("memoBox").value;
-  try {
-    if (window._ahk) window._ahk.SaveData(JSON.stringify(store));
-    updateStat("저장됨");
-  } catch (e) {}
-}
-function toggleTplForm(idx) {
-  var f = document.getElementById("tplForm");
-  var l = document.getElementById("tplList");
-  if (typeof idx === "number") {
-    editIdx = idx;
-    var it = store.templates[idx];
-    document.getElementById("tplTitle").value = it.title || "";
-    document.getElementById("tplBody").value = it.body || "";
-    f.className = "tpl-form on";
-    l.className = "tpl-list shifted";
-    document.getElementById("tplTitle").focus();
-    return;
-  }
-  if (f.className.indexOf("on") >= 0) {
-    closeTplForm();
-  } else {
-    editIdx = -1;
-    document.getElementById("tplTitle").value = "";
-    document.getElementById("tplBody").value = "";
-    f.className = "tpl-form on";
-    l.className = "tpl-list shifted";
-    document.getElementById("tplTitle").focus();
-  }
-}
-function closeTplForm() {
-  editIdx = -1;
-  document.getElementById("tplForm").className = "tpl-form";
-  document.getElementById("tplList").className = "tpl-list";
-}
-function saveTpl() {
-  var t = document.getElementById("tplTitle").value.replace(/^\\s+|\\s+$/g, "");
-  var b = document.getElementById("tplBody").value;
-  if (!b) return;
-  if (!store.templates) store.templates = [];
-  var item = {title: t || b.split(/\\r?\\n/)[0].slice(0, 20), body: b};
-  if (editIdx >= 0 && editIdx < store.templates.length) {
-    store.templates[editIdx] = item;
-  } else {
-    store.templates.unshift(item);
-  }
-  closeTplForm();
-  renderTpls();
-  saveNow();
-}
-function delTpl(i) {
-  if (!confirm("이 양식을 삭제하시겠습니까?")) return;
-  store.templates.splice(i, 1);
-  renderTpls();
-  saveNow();
-}
-function renderTpls() {
-  var box = document.getElementById("tplList");
-  var q = (document.getElementById("tplSearch").value || "").toLowerCase().replace(/^\\s+|\\s+$/g, "");
-  if (!store.templates || !store.templates.length) {
-    box.innerHTML = '<div class="empty">보관된 양식이 없습니다.<br>우측 상단 <b>+ 새 양식</b>을 눌러 자주 쓰는 문구를 저장하세요.</div>';
-    return;
-  }
-  var html = "";
-  var shown = 0;
-  for (var i = 0; i < store.templates.length; i++) {
-    var it = store.templates[i];
-    if (q && (String(it.title || "").toLowerCase().indexOf(q) < 0 && String(it.body || "").toLowerCase().indexOf(q) < 0)) continue;
-    shown++;
-    html += '<div class="card">'
-      + '<div class="card-h"><span class="card-t">' + escHtml(it.title || ("양식 #" + (i + 1))) + '</span>'
-      + '<div class="card-acts">'
-      + '<button class="cbtn" onclick="copyTpl(' + i + ')">복사</button>'
-      + '<button class="cbtn pri" onclick="pasteTpl(' + i + ')">붙여넣기</button>'
-      + '<button class="cbtn" onclick="toggleTplForm(' + i + ')">수정</button>'
-      + '<button class="cbtn del" onclick="delTpl(' + i + ')">삭제</button>'
-      + '</div></div>'
-      + '<div class="card-b" onclick="copyTpl(' + i + ')" title="클릭하면 복사됩니다">' + escHtml(it.body) + '</div></div>';
-  }
-  box.innerHTML = shown ? html : '<div class="empty">검색 결과가 없습니다.</div>';
-}
-function copyMemo() { if (window._ahk) window._ahk.CopyText(document.getElementById("memoBox").value); }
-function pasteMemo() { if (window._ahk) window._ahk.PasteText(document.getElementById("memoBox").value); }
-function clearMemo() {
-  if (!document.getElementById("memoBox").value) return;
-  if (confirm("현재 메모 내용을 모두 비우시겠습니까?")) {
-    document.getElementById("memoBox").value = "";
-    curNote().text = "";
-    saveNow();
-  }
-}
-function copyTpl(i) { if (window._ahk && store.templates[i]) window._ahk.CopyText(store.templates[i].body); }
-function pasteTpl(i) { if (window._ahk && store.templates[i]) window._ahk.PasteText(store.templates[i].body); }
-
-function onAhkState(pinned, alphaPct, theme) {
-  var on = !!pinned;
-  document.getElementById("pinDot").className = "dot" + (on ? "" : " off");
-  var b = document.getElementById("pinBadge");
-  b.className = "badge" + (on ? "" : " off");
-  b.innerText = on ? "상단고정" : "별도창";
-  var pb = document.getElementById("pinBtn");
-  pb.className = "ibtn" + (on ? " on" : "");
-  pb.innerText = on ? "고정" : "해제";
-  if (alphaPct) document.getElementById("alphaRange").value = alphaPct;
-  if (theme) {
-    var th = (theme === "yellow") ? "yellow" : "white";
-    document.body.className = "theme-" + th;
-    document.getElementById("swWhite").className = "swatch w" + (th === "white" ? " on" : "");
-    document.getElementById("swYellow").className = "swatch y" + (th === "yellow" ? " on" : "");
-  }
-}
-function onAhkReady() {
-  try {
-    var raw = window._ahk ? window._ahk.LoadData() : "";
-    if (raw) {
-      var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        if (parsed.notes && parsed.notes.length) {
-          store.notes = parsed.notes;
-          store.activeNote = parsed.activeNote || 0;
-        } else if (typeof parsed.memo === "string") {
-          store.notes = [{title: "메모 1", text: parsed.memo}];
-          store.activeNote = 0;
-        }
-        store.fontSize = parsed.fontSize || 14;
-        store.templates = parsed.templates && parsed.templates.length ? parsed.templates : [];
-      }
-    }
-  } catch (e) {}
-  applyFont();
-  renderNotes();
-  document.getElementById("memoBox").value = curNote().text || "";
-  updateStat("자동저장");
-  renderTpls();
-  try {
-    if (window._ahk) {
-      var m = window._ahk.GetMeta();
-      if (m) {
-        var parts = String(m).split("|");
-        onAhkState(parts[0] === "1", parseInt(parts[1], 10) || 96, parts[2] || "white");
-      }
-    }
-  } catch (e) {}
-}
-
-document.getElementById("memoBox").onkeyup = scheduleSave;
-document.getElementById("memoBox").onchange = saveNow;
-document.getElementById("hdr").onmousedown = function(e) {
-  e = e || window.event;
-  var tg = e.target || e.srcElement;
-  if (tg && (tg.tagName === "BUTTON" || tg.tagName === "INPUT" || (tg.className && tg.className.indexOf("swatch") >= 0))) return;
-  if ((e.button === 0 || e.button === 1) && window._ahk) window._ahk.Drag();
-};
-document.getElementById("grip").onmousedown = function(e) {
-  e = e || window.event;
-  if ((e.button === 0 || e.button === 1) && window._ahk) window._ahk.StartResize();
-};
-document.getElementById("pinBtn").onclick = function() { if (window._ahk) window._ahk.TogglePin(); };
-document.getElementById("editBtn").onclick = function() { if (window._ahk) window._ahk.OpenHtmlFile(); };
-document.getElementById("reloadBtn").onclick = function() { saveNow(); if (window._ahk) window._ahk.ReloadHtml(); };
-document.getElementById("closeBtn").onclick = function() { saveNow(); if (window._ahk) window._ahk.RequestClose(); };
-document.getElementById("alphaRange").oninput = function() { if (window._ahk) window._ahk.SetAlpha(parseInt(this.value, 10)); };
-document.getElementById("alphaRange").onchange = function() { if (window._ahk) window._ahk.SetAlpha(parseInt(this.value, 10)); };
-document.oncontextmenu = function(e) {
-  e = e || window.event;
-  var tg = e.target || e.srcElement;
-  if (tg && (tg.tagName === "TEXTAREA" || tg.tagName === "INPUT")) return true;
-  if (e.preventDefault) e.preventDefault();
-  if (window._ahk) window._ahk.TogglePin();
-  return false;
-};
-<\/script>
-</body>
-</html>`;
-      const fpAhkChunks=[];
-      for(let i=0;i<fpDefaultHtml.length;i+=900){
-        const ch=fpDefaultHtml.slice(i,i+900).replace(/`/g,'``').replace(/'/g,"`'").replace(/\r/g,'`r').replace(/\n/g,'`n');
-        fpAhkChunks.push(`  h .= '${ch}'`);
-      }
-      fns.push(`; ===== floating html panel module =====\r\nE1_FloatEnsureIeMode() {\r\n  try {\r\n    SplitPath(A_AhkPath, &exeName)\r\n    if (exeName != "")\r\n      RegWrite(11001, "REG_DWORD", "HKCU\\Software\\Microsoft\\Internet Explorer\\Main\\FeatureControl\\FEATURE_BROWSER_EMULATION", exeName)\r\n  }\r\n}`);
-      fns.push(`E1_FloatDefaultHtml() {\r\n  h := ""\r\n${fpAhkChunks.join('\r\n')}\r\n  return h\r\n}`);
-      fns.push(`E1_FloatBorderColor() {\r\n  global E1_FP\r\n  if !E1_FP.pinned\r\n    return "94A3B8"\r\n  return (E1_FP.theme = "yellow") ? "EAB308" : "CBD5E1"\r\n}`);
-      fns.push(`class E1_FloatBridge {\r\n  Drag() {\r\n    global E1_FP\r\n    if E1_FP.hwnd\r\n      PostMessage(0x00A1, 2, 0, , "ahk_id " E1_FP.hwnd)\r\n  }\r\n  StartResize() {\r\n    global E1_FP\r\n    if E1_FP.hwnd\r\n      PostMessage(0x00A1, 17, 0, , "ahk_id " E1_FP.hwnd)\r\n  }\r\n  TogglePin() {\r\n    SetTimer(E1_FloatTogglePin, -1)\r\n  }\r\n  SetAlpha(pct) {\r\n    E1_FloatSetAlpha(pct)\r\n  }\r\n  SetTheme(th) {\r\n    E1_FloatSetTheme(String(th))\r\n  }\r\n  RequestClose() {\r\n    SetTimer(E1_FloatRequestClose, -1)\r\n  }\r\n  CopyText(txt) {\r\n    A_Clipboard := String(txt)\r\n    E1_WinNotice("플로팅 메모: 클립보드에 복사했습니다.")\r\n  }\r\n  PasteText(txt) {\r\n    SetTimer(E1_FloatPasteText.Bind(String(txt)), -1)\r\n  }\r\n  SaveData(jsonStr) {\r\n    global E1_FP\r\n    if (E1_FP.dataPath = "")\r\n      return false\r\n    try {\r\n      if FileExist(E1_FP.dataPath)\r\n        FileDelete(E1_FP.dataPath)\r\n      FileAppend(String(jsonStr), E1_FP.dataPath, "UTF-8")\r\n      return true\r\n    }\r\n    return false\r\n  }\r\n  LoadData() {\r\n    global E1_FP\r\n    if (E1_FP.dataPath != "" && FileExist(E1_FP.dataPath)) {\r\n      try return FileRead(E1_FP.dataPath, "UTF-8")\r\n    }\r\n    return ""\r\n  }\r\n  GetMeta() {\r\n    global E1_FP\r\n    return (E1_FP.pinned ? "1" : "0") "|" Round(E1_FP.alpha / 255 * 100) "|" E1_FP.theme\r\n  }\r\n  OpenHtmlFile() {\r\n    global E1_FP\r\n    if (E1_FP.htmlPath != "" && FileExist(E1_FP.htmlPath))\r\n      try Run('notepad.exe "' E1_FP.htmlPath '"')\r\n  }\r\n  ReloadHtml() {\r\n    SetTimer(E1_FloatLoadHtml, -1)\r\n  }\r\n}`);
-      fns.push(`E1_FloatPasteText(txt) {\r\n  global E1_FP\r\n  A_Clipboard := txt\r\n  if (E1_FP.lastWin && WinExist("ahk_id " E1_FP.lastWin)) {\r\n    try WinActivate("ahk_id " E1_FP.lastWin)\r\n    Sleep(60)\r\n    Send("^v")\r\n    E1_WinNotice("플로팅 메모: 이전 창에 붙여넣었습니다.")\r\n  } else {\r\n    E1_WinNotice("플로팅 메모: 클립보드에 복사했습니다.")\r\n  }\r\n}`);
-      fns.push(`E1_FloatSaveIni() {\r\n  global E1_FP\r\n  if (!E1_FP.hwnd || E1_FP.iniPath = "")\r\n    return\r\n  rc := Buffer(16)\r\n  if DllCall("GetWindowRect", "Ptr", E1_FP.hwnd, "Ptr", rc) {\r\n    x := NumGet(rc, 0, "Int"), y := NumGet(rc, 4, "Int")\r\n    w := NumGet(rc, 8, "Int") - x, h := NumGet(rc, 12, "Int") - y\r\n    if (w >= 200 && h >= 180) {\r\n      try IniWrite(x, E1_FP.iniPath, "Panel", "X")\r\n      try IniWrite(y, E1_FP.iniPath, "Panel", "Y")\r\n      try IniWrite(w, E1_FP.iniPath, "Panel", "W")\r\n      try IniWrite(h, E1_FP.iniPath, "Panel", "H")\r\n    }\r\n  }\r\n  try IniWrite(Round(E1_FP.alpha / 255 * 100), E1_FP.iniPath, "Panel", "AlphaPct")\r\n  try IniWrite(E1_FP.pinned ? 1 : 0, E1_FP.iniPath, "Panel", "Pinned")\r\n  try IniWrite(E1_FP.theme, E1_FP.iniPath, "Panel", "Theme")\r\n}`);
-      fns.push(`E1_FloatSyncJs() {\r\n  global E1_FP\r\n  try E1_FP.wb.Document.parentWindow.onAhkState(E1_FP.pinned ? 1 : 0, Round(E1_FP.alpha / 255 * 100), E1_FP.theme)\r\n}`);
-      fns.push(`E1_FloatSetAlpha(pct) {\r\n  global E1_FP\r\n  p := Max(40, Min(100, Round(Number(pct))))\r\n  E1_FP.alpha := Round(p * 255 / 100)\r\n  if E1_FP.hwnd\r\n    try WinSetTransparent(E1_FP.alpha, "ahk_id " E1_FP.hwnd)\r\n  E1_FloatSaveIni()\r\n}`);
-      fns.push(`E1_FloatSetTheme(th) {\r\n  global E1_FP\r\n  E1_FP.theme := (th = "yellow") ? "yellow" : "white"\r\n  if E1_FP.gui\r\n    try E1_FP.gui.BackColor := E1_FloatBorderColor()\r\n  E1_FloatSaveIni()\r\n}`);
-      fns.push(`E1_FloatTogglePin(*) {\r\n  global E1_FP\r\n  if !E1_FP.hwnd\r\n    return\r\n  E1_FP.pinned := !E1_FP.pinned\r\n  try {\r\n    DllCall("ShowWindow", "Ptr", E1_FP.hwnd, "Int", 0)\r\n    if E1_FP.pinned {\r\n      E1_FP.gui.Opt("+AlwaysOnTop +ToolWindow -E0x40000")\r\n    } else {\r\n      E1_FP.gui.Opt("-AlwaysOnTop -ToolWindow +E0x40000")\r\n    }\r\n    E1_FP.gui.BackColor := E1_FloatBorderColor()\r\n    DllCall("ShowWindow", "Ptr", E1_FP.hwnd, "Int", 5)\r\n  }\r\n  E1_FloatSaveIni()\r\n  E1_FloatSyncJs()\r\n  E1_WinNotice(E1_FP.pinned ? "플로팅 메모: 최상단 고정 ON" : "플로팅 메모: 별도창 전환 (작업표시줄에 표시)")\r\n}`);
-      fns.push(`E1_FloatRequestClose(*) {\r\n  global E1_FP\r\n  if (!E1_FP.hwnd || !E1_FP.visible)\r\n    return 1\r\n  try E1_FP.wb.Document.parentWindow.saveNow()\r\n  res := MsgBox("플로팅 메모 창을 닫으시겠습니까?\`n(메모와 양식은 자동 저장되며, 단축키로 언제든 다시 열 수 있습니다.)", "플로팅 메모 닫기", "YesNo Icon? 262144")\r\n  if (res = "Yes") {\r\n    E1_FloatSaveIni()\r\n    DllCall("ShowWindow", "Ptr", E1_FP.hwnd, "Int", 0)\r\n    E1_FP.visible := false\r\n  }\r\n  return 1\r\n}`);
-      fns.push(`E1_FloatLoadHtml(*) {\r\n  global E1_FP\r\n  if (!E1_FP.wb || E1_FP.htmlPath = "")\r\n    return\r\n  if !FileExist(E1_FP.htmlPath) {\r\n    try FileAppend(E1_FloatDefaultHtml(), E1_FP.htmlPath, "UTF-8")\r\n  }\r\n  html := ""\r\n  try html := FileRead(E1_FP.htmlPath, "UTF-8")\r\n  if (html = "")\r\n    html := E1_FloatDefaultHtml()\r\n  try {\r\n    E1_FP.wb.Navigate("about:blank")\r\n    t0 := A_TickCount\r\n    while (E1_FP.wb.ReadyState != 4 && (A_TickCount - t0) < 2000)\r\n      Sleep(10)\r\n    doc := E1_FP.wb.Document\r\n    doc.open()\r\n    doc.write(html)\r\n    doc.close()\r\n    doc.parentWindow._ahk := E1_FP.bridge\r\n    try doc.parentWindow.onAhkReady()\r\n  }\r\n}`);
-      fns.push(`E1_FloatOnKeyMsg(wParam, lParam, msg, hwnd) {\r\n  global E1_FP\r\n  if (!E1_FP.hwnd || !E1_FP.wb || !E1_FP.visible)\r\n    return\r\n  if (WinExist("A") != E1_FP.hwnd)\r\n    return\r\n  if (msg = 0x0100) {\r\n    if (wParam = 27) {\r\n      SetTimer(E1_FloatRequestClose, -1)\r\n      return 0\r\n    }\r\n    if (wParam = 116) {\r\n      SetTimer(E1_FloatLoadHtml, -1)\r\n      return 0\r\n    }\r\n    if GetKeyState("Ctrl", "P") {\r\n      if (wParam = 83) {\r\n        try E1_FP.wb.Document.parentWindow.saveNow()\r\n        E1_WinNotice("플로팅 메모: 저장했습니다.")\r\n        return 0\r\n      }\r\n      if (wParam = 80 || wParam = 79 || wParam = 78 || wParam = 70)\r\n        return 0\r\n    }\r\n  }\r\n  try {\r\n    pipa := ComObjQuery(E1_FP.wb, "{00000117-0000-0000-C000-000000000046}")\r\n    msgBuf := Buffer(A_PtrSize = 8 ? 48 : 28, 0)\r\n    if (A_PtrSize = 8) {\r\n      NumPut("Ptr", hwnd, msgBuf, 0)\r\n      NumPut("UInt", msg, msgBuf, 8)\r\n      NumPut("UPtr", wParam, msgBuf, 16)\r\n      NumPut("Ptr", lParam, msgBuf, 24)\r\n    } else {\r\n      NumPut("Ptr", hwnd, msgBuf, 0)\r\n      NumPut("UInt", msg, msgBuf, 4)\r\n      NumPut("UPtr", wParam, msgBuf, 8)\r\n      NumPut("Ptr", lParam, msgBuf, 12)\r\n    }\r\n    if (ComCall(5, pipa, "Ptr", msgBuf, "Int") = 0)\r\n      return 0\r\n  }\r\n}`);
-      fns.push(`E1_FloatOnNcCalcSize(wParam, lParam, msg, hwnd) {\r\n  global E1_FP\r\n  if (wParam && hwnd = E1_FP.hwnd)\r\n    return 0\r\n}`);
-      fns.push(`E1_FloatOnNcHitTest(wParam, lParam, msg, hwnd) {\r\n  global E1_FP\r\n  if (hwnd != E1_FP.hwnd)\r\n    return\r\n  mx := lParam & 0xFFFF\r\n  if (mx >= 0x8000)\r\n    mx -= 0x10000\r\n  my := (lParam >> 16) & 0xFFFF\r\n  if (my >= 0x8000)\r\n    my -= 0x10000\r\n  rc := Buffer(16)\r\n  if !DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", rc)\r\n    return\r\n  wl := NumGet(rc, 0, "Int"), wt := NumGet(rc, 4, "Int")\r\n  wr := NumGet(rc, 8, "Int"), wb := NumGet(rc, 12, "Int")\r\n  m := 6\r\n  onL := (mx - wl) <= m, onR := (wr - mx) <= m, onT := (my - wt) <= m, onB := (wb - my) <= m\r\n  if (onT && onL)\r\n    return 13\r\n  if (onT && onR)\r\n    return 14\r\n  if (onB && onL)\r\n    return 16\r\n  if (onB && onR)\r\n    return 17\r\n  if onL\r\n    return 10\r\n  if onR\r\n    return 11\r\n  if onT\r\n    return 12\r\n  if onB\r\n    return 15\r\n}`);
-      fns.push(`E1_FloatOnSize(wParam, lParam, msg, hwnd) {\r\n  global E1_FP\r\n  if (hwnd != E1_FP.hwnd || !E1_FP.ax)\r\n    return\r\n  w := lParam & 0xFFFF, h := (lParam >> 16) & 0xFFFF\r\n  if (w > 2 && h > 2)\r\n    DllCall("MoveWindow", "Ptr", E1_FP.ax.Hwnd, "Int", 1, "Int", 1, "Int", w - 2, "Int", h - 2, "Int", 1)\r\n}`);
-      fns.push(`E1_FloatOnExitSizeMove(wParam, lParam, msg, hwnd) {\r\n  global E1_FP\r\n  if (hwnd = E1_FP.hwnd)\r\n    E1_FloatSaveIni()\r\n}`);
-      fns.push(`E1_FloatPanelInit(customHtml := "", defAlphaPct := 96, defTheme := "white") {\r\n  global E1_FP\r\n  if E1_FP.hwnd\r\n    return\r\n  E1_FloatEnsureIeMode()\r\n  E1_FP.iniPath := A_ScriptDir "\\1hk_float_panel.ini"\r\n  E1_FP.dataPath := A_ScriptDir "\\1hk_float_panel_data.json"\r\n  hp := Trim(customHtml)\r\n  E1_FP.htmlPath := (hp != "") ? E1_ExpandPath(hp) : (A_ScriptDir "\\1hk_float_panel_v2.html")\r\n  w := Max(280, Integer(IniRead(E1_FP.iniPath, "Panel", "W", 380)))\r\n  h := Max(260, Integer(IniRead(E1_FP.iniPath, "Panel", "H", 460)))\r\n  x := Integer(IniRead(E1_FP.iniPath, "Panel", "X", Max(40, A_ScreenWidth - w - 40)))\r\n  y := Integer(IniRead(E1_FP.iniPath, "Panel", "Y", 80))\r\n  vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)\r\n  if (x < vx - w + 60 || x > vx + vw - 60)\r\n    x := Max(40, A_ScreenWidth - w - 40)\r\n  if (y < vy - 20 || y > vy + vh - 60)\r\n    y := 80\r\n  alphaPct := Max(40, Min(100, Integer(IniRead(E1_FP.iniPath, "Panel", "AlphaPct", defAlphaPct))))\r\n  E1_FP.alpha := Round(alphaPct * 255 / 100)\r\n  E1_FP.pinned := (Integer(IniRead(E1_FP.iniPath, "Panel", "Pinned", 1)) != 0)\r\n  th := IniRead(E1_FP.iniPath, "Panel", "Theme", defTheme)\r\n  E1_FP.theme := (th = "yellow") ? "yellow" : "white"\r\n  E1_FP.bridge := E1_FloatBridge()\r\n  if !E1_FP.msgReady {\r\n    OnMessage(0x0083, E1_FloatOnNcCalcSize)\r\n    OnMessage(0x0084, E1_FloatOnNcHitTest)\r\n    OnMessage(0x0005, E1_FloatOnSize)\r\n    OnMessage(0x0232, E1_FloatOnExitSizeMove)\r\n    OnMessage(0x0100, E1_FloatOnKeyMsg)\r\n    OnMessage(0x0101, E1_FloatOnKeyMsg)\r\n    OnMessage(0x0104, E1_FloatOnKeyMsg)\r\n    E1_FP.msgReady := true\r\n  }\r\n  opt := "-DPIScale -Caption +Resize " (E1_FP.pinned ? "+AlwaysOnTop +ToolWindow" : "-AlwaysOnTop -ToolWindow +E0x40000")\r\n  g := Gui(opt, "1HK 플로팅 메모")\r\n  g.BackColor := E1_FloatBorderColor()\r\n  g.MarginX := 0, g.MarginY := 0\r\n  ax := g.Add("ActiveX", "x1 y1 w" (w - 2) " h" (h - 2), "Shell.Explorer")\r\n  wb := ax.Value\r\n  try wb.Silent := true\r\n  g.OnEvent("Escape", E1_FloatRequestClose)\r\n  g.OnEvent("Close", E1_FloatRequestClose)\r\n  E1_FP.gui := g, E1_FP.ax := ax, E1_FP.wb := wb, E1_FP.hwnd := g.Hwnd\r\n  try DllCall("dwmapi\\DwmSetWindowAttribute", "Ptr", g.Hwnd, "UInt", 33, "Int*", 2, "UInt", 4)\r\n  g.Show("Hide x" x " y" y " w" w " h" h)\r\n  try WinSetTransparent(E1_FP.alpha, "ahk_id " g.Hwnd)\r\n  E1_FloatLoadHtml()\r\n}`);
-      fns.push(`E1_FloatPanelToggle(customHtml := "", defAlphaPct := 96, defTheme := "white") {\r\n  global E1_FP\r\n  curA := WinExist("A")\r\n  if (curA && curA != E1_FP.hwnd)\r\n    E1_FP.lastWin := curA\r\n  if !E1_FP.hwnd\r\n    E1_FloatPanelInit(customHtml, defAlphaPct, defTheme)\r\n  if E1_FP.visible {\r\n    try E1_FP.wb.Document.parentWindow.saveNow()\r\n    E1_FloatSaveIni()\r\n    DllCall("ShowWindow", "Ptr", E1_FP.hwnd, "Int", 0)\r\n    E1_FP.visible := false\r\n  } else {\r\n    DllCall("ShowWindow", "Ptr", E1_FP.hwnd, "Int", 4)\r\n    E1_FP.visible := true\r\n  }\r\n}\r\n; ===== floating html panel module end =====`);
-    }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${needFloatPanelFn?'global E1_FP := {gui: 0, wb: 0, ax: 0, hwnd: 0, visible: false, pinned: true, alpha: 245, theme: "white", htmlPath: "", dataPath: "", iniPath: "", lastWin: 0, msgReady: false, bridge: 0}\r\nE1_FloatEnsureIeMode()\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
