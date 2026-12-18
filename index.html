@@ -2240,16 +2240,41 @@ body.module-view #addActionTop{display:none}
     const groupOffNotice=g&&g.enabled===false?`<div class="files-warning">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 기타핫키 단축키가 생성·실행됩니다.</div>`:'';
     if(!j){ed.innerHTML=`${groupOffNotice}<div class="files-empty"><strong>등록된 작업이 없습니다.</strong><span>왼쪽의 「새 작업」으로 첫 작업을 만드세요.</span></div>`;return}
     const sample='보고서.pdf',result=renamed11(sample,j),issues=issue11(j),isOpenWith=j.operation==='openWith',isOpenPath=j.operation==='openPath',isOpenUrl=j.operation==='openUrl',isCopyDown=j.operation==='copyLatestDown',isDownJump=j.operation==='downJump',isFolderBind=j.operation==='folderBind',isFileKind=j.targetKind==='file';
+    const OP_GROUPS25=[
+      {title:'열기 · 실행',tone:'blue',items:[
+        {id:'openPath',name:'파일·폴더 열기',sub:'지정 경로 바로 열기'},
+        {id:'openUrl',name:'링크 열기',sub:'브라우저로 URL 열기'},
+        {id:'openWith',name:'프로그램으로 열기',sub:'선택 파일 지정 앱 실행'}
+      ]},
+      {title:'탐색기 · 다운로드',tone:'teal',items:[
+        {id:'downJump',name:'다운점프',sub:'연타 횟수만큼 최신 N개 복사'},
+        {id:'copyLatestDown',name:'신규다운복사',sub:'미복사 최신 파일 1개씩'},
+        {id:'folderBind',name:'폴더바인딩',sub:'탐색기 창을 바인더 탭으로'}
+      ]},
+      {title:'선택 파일 정리',tone:'purple',items:[
+        {id:'move',name:'파일 이동',sub:'선택 파일을 지정 폴더로'},
+        {id:'copy',name:'파일 복사',sub:'선택 파일 복사본 생성'},
+        {id:'rename',name:'이름변경만',sub:'접두사·접미사·치환'}
+      ]}
+    ];
+    const opPickerHtml=`<div class="op-picker25">${OP_GROUPS25.map(gr=>`
+      <div class="op-grp25">
+        <div class="op-grp-hd25 ${gr.tone}"><i></i><span>${esc(gr.title)}</span></div>
+        <div class="op-grp-list25">${gr.items.map(it=>{
+          const on=j.operation===it.id;
+          return `<button type="button" class="op-opt25 ${on?'on':''}" data-op-pick="${it.id}" aria-pressed="${on?'true':'false'}"><strong>${esc(it.name)}</strong><small>${esc(it.sub)}</small></button>`;
+        }).join('')}</div>
+      </div>`).join('')}</div>`;
     ed.innerHTML=`<div class="files-editor">
       ${groupOffNotice}
       <section class="files-hero-card"><span class="files-hero-icon">${ICONS.folder}</span><div class="files-hero-copy"><strong>${esc(j.name)}</strong><small>${isFolderBind?'활성 탐색기를 바인더로 지정한 뒤, 다른 탐색기에서 바인딩 단축키를 누르면 해당 폴더가 바인더의 새 탭으로 이동하고 기존 창은 닫힙니다.':isDownJump?'단축키를 누른 횟수(연타)만큼 지정한 폴더의 최근 파일 N개를 현재 활성 탐색기 폴더로 한 번에 복사합니다.':isCopyDown?'단축키를 누르면 다운로드(지정) 폴더의 최신 파일을 생성 순서대로 현재 활성 탐색기 폴더에 붙여넣습니다.':isOpenUrl?'단축키를 누르면 지정한 웹 링크를 브라우저로 바로 엽니다.':(isOpenPath?'단축키를 누르면 지정한 파일 또는 폴더를 바로 엽니다.':'Windows 탐색기에서 선택한 파일을 대상으로 실행합니다.')}</small></div><label class="files-switch"><input type="checkbox" data-file-field="enabled" ${j.enabled!==false?'checked':''}>사용</label></section>
       ${issues.length?`<div class="files-warning">설정 확인 · ${esc(issues.join(' · '))}</div>`:''}
+      <section class="files-card"><div class="files-card-title">작업 방식 선택</div>${opPickerHtml}</section>
       <section class="files-card"><div class="files-card-title">기본 설정</div><div class="files-grid">
-        <label class="files-field wide"><span>작업 이름</span><input data-file-field="name" value="${esc(j.name)}" placeholder="예: 계약서 보관"></label>
-        <label class="files-field"><span>작업 방식</span><select data-file-field="operation">${opts11([['move','이동'],['copy','복사'],['rename','이름변경만'],['openWith','지정 프로그램으로 열기'],['openPath','특정 파일·폴더 열기'],['openUrl','링크 열기 (브라우저)'],['downJump','다운점프 (최신 파일 연타 복사)'],['folderBind','폴더바인딩 (탐색기 탭 합치기)'],['copyLatestDown','신규다운복사 (최신 파일 붙여넣기)']],j.operation)}</select></label>
-        <div class="files-field"><span>${isFolderBind?'1. 바인더 설정 단축키':'실행 단축키'}</span><button type="button" class="files-shortcut-button" id="filesShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.shortcut))}</b><em>설정</em></button></div>
-        ${isFolderBind?`<div class="files-field wide"><span>2. 바인딩 단축키 (다른 탐색기 → 바인더 탭으로 이동)</span><button type="button" class="files-shortcut-button" id="filesBindShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.bindShortcut))}</b><em>설정</em></button></div>`:''}
-        <label class="files-field wide"><span>작업 그룹</span><select id="filesGroupMove">${sortByKo18(state.fileJobGroups).map(x=>`<option value="${x.id}" ${x.id===g?.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></label>
+        <label class="files-field"><span>작업 이름</span><input data-file-field="name" value="${esc(j.name)}" placeholder="예: 계약서 보관"></label>
+        <label class="files-field"><span>작업 그룹</span><select id="filesGroupMove">${sortByKo18(state.fileJobGroups).map(x=>`<option value="${x.id}" ${x.id===g?.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></label>
+        <div class="files-field ${isFolderBind?'':'wide'}"><span>${isFolderBind?'1. 바인더 설정 단축키':'실행 단축키'}</span><button type="button" class="files-shortcut-button" id="filesShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.shortcut))}</b><em>설정</em></button></div>
+        ${isFolderBind?`<div class="files-field"><span>2. 바인딩 단축키 (다른 탐색기 → 바인더 탭)</span><button type="button" class="files-shortcut-button" id="filesBindShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.bindShortcut))}</b><em>설정</em></button></div>`:''}
         ${isFolderBind?'':isDownJump?`
           <label class="files-field wide"><span>원본 폴더 (비워두면 기본 다운로드 폴더)</span><input data-file-field="sourceDir" value="${esc(j.sourceDir||'')}" placeholder="비워두면 %USERPROFILE%\\Downloads 자동 사용 · 예: D:\\캡처"></label>
           <label class="files-field"><span>붙여넣기 방식</span><select data-file-field="downAction">${opts11([['copy','복사 (원본 유지 · 기본)'],['move','이동 (원본에서 제거)']],j.downAction||'copy')}</select></label>
@@ -2297,6 +2322,12 @@ body.module-view #addActionTop{display:none}
   }
   function saveField11(el){const g=fGroup(),j=job11();if(!g||!j)return;const k=el.dataset.fileField;let v=el.type==='checkbox'?el.checked:(k==='downJumpMs'?Math.max(150,Math.min(1500,Number(el.value)||350)):el.value);if(k==='downJumpMs')el.value=v;commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x[k]=v;syncFiles11()},{render:false});if(['operation','renameMode','targetKind','behavior','browser','downAction','downSort','downJumpMs','sourceDir'].includes(k))renderFiles11();else{if(k==='name'){renderList11();$('#filesPageTitle').textContent=v||'기타핫키';const h=$('.files-hero-copy strong',layout);if(h)h.textContent=v||'기타핫키'}else if(k==='enabled'){renderList11()}markSaving()}}
   function bindEditor11(){
+    $$('[data-op-pick]',layout).forEach(btn=>btn.addEventListener('click',()=>{
+      const g=fGroup(),j=job11(),op=btn.dataset.opPick;
+      if(!g||!j||!op||j.operation===op)return;
+      commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.operation=op;syncFiles11()},{render:false});
+      markSaving();renderFiles11();
+    }));
     $$('[data-file-field]',layout).forEach(el=>{const evt=el.type==='checkbox'||el.tagName==='SELECT'?'change':'change';el.addEventListener(evt,()=>saveField11(el));if(el.tagName==='INPUT'&&el.type!=='checkbox')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})});
     $('#filesShortcutBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;openHotkeyEditor({mode:'shortcut',title:`${j.name} · ${j.operation==='folderBind'?'1. 바인더 설정 단축키':'실행 단축키'}`,value:j.shortcut,exceptAutoId:j.id,onApply:v=>{commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.shortcut=v;syncFiles11()},{render:false});renderFiles11();toast('기타핫키 단축키를 저장했습니다.','good')}})});
     $('#filesBindShortcutBtn')?.addEventListener('click',()=>{const g=fGroup(),j=job11();if(!g||!j)return;openHotkeyEditor({mode:'shortcut',title:`${j.name} · 2. 바인딩 단축키`,value:j.bindShortcut||EMPTY11(),exceptAutoId:`${j.id}__bind`,onApply:v=>{commit(()=>{const grp=state.fileJobGroups.find(z=>z.id===g.id);const x=grp?.jobs?.find(z=>z.id===j.id);if(x)x.bindShortcut=v;syncFiles11()},{render:false});renderFiles11();toast('바인딩 단축키를 저장했습니다.','good')}})});
@@ -11153,6 +11184,20 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .wf23-guide-list>div::before{content:'';position:absolute;left:0;top:.68em;width:4px;height:4px;border-radius:50%;background:rgba(37,99,235,.55)}
 .wf23-guide-list b{color:var(--text);font-weight:700}
 .wf23-guide-list code{display:inline-block;padding:0 6px;margin:0 1px;border-radius:5px;border:1px solid rgba(37,99,235,.22);background:var(--surface);font-family:inherit;font-size:12px;font-weight:700;color:#2563eb;line-height:1.55}
+.op-picker25{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.op-grp25{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--bg)}
+.op-grp-hd25{display:flex;align-items:center;gap:6px;padding:0 2px 4px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:var(--muted)}
+.op-grp-hd25 i{width:7px;height:7px;border-radius:50%;flex:none;background:#2563eb}
+.op-grp-hd25.teal i{background:#0d9488}
+.op-grp-hd25.purple i{background:#7c3aed}
+.op-grp-list25{display:flex;flex-direction:column;gap:5px}
+.op-opt25{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:var(--surface);text-align:left;cursor:pointer;transition:border-color .14s,background .14s,box-shadow .14s}
+.op-opt25:hover{border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.04)}
+.op-opt25 strong{font-size:13px;font-weight:700;color:var(--text);line-height:1.3}
+.op-opt25 small{font-size:11px;color:var(--muted);line-height:1.3}
+.op-opt25.on{border-color:#2563eb;background:rgba(37,99,235,.08);box-shadow:0 0 0 1px rgba(37,99,235,.25)}
+.op-opt25.on strong{color:#1d4ed8}
+@media (max-width:860px){.op-picker25{grid-template-columns:1fr}}
 </style>
 
 <script id="v022-kbmap-script">
