@@ -11421,7 +11421,12 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const fg of state.fileJobGroups||[]){
       const gOn=fg.enabled!==false;
       for(const j of fg.jobs||[]){
-        push('file',`기타핫키 · ${fg.name||'기본'}`,j.name||'기타핫키',j.shortcut,gOn&&j.enabled!==false);
+        if(j.operation==='folderBind'){
+          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'폴더바인딩'} (바인더 설정)`,j.shortcut,gOn&&j.enabled!==false);
+          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'폴더바인딩'} (바인딩)`,j.bindShortcut,gOn&&j.enabled!==false);
+        }else{
+          push('file',`기타핫키 · ${fg.name||'기본'}`,j.name||'기타핫키',j.shortcut,gOn&&j.enabled!==false);
+        }
       }
     }
     const soloOn=state.runtimeSettings?.etcSolo?.enabled!==false;
