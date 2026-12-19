@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v140</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v141</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -919,11 +919,19 @@ function fn2DecodeHotkey19(h){
   return fn2DecodeWithMap19(h,cfg.map);
 }
 function fn2RowLabels19(rowIdx){return fn2Map19().filter(x=>x.row===rowIdx).map(x=>x.label)}
-function manualHotkeyText15(h){if(!h)return'';const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){if(h[k])out.push((h[k]==='L'?'L':h[k]==='R'?'R':h[k]==='B'?'LR':'')+label)}if(h.key)out.push(h.key);if(normalizeNumLock15(h.numLock))out.push('NumLock '+(h.numLock==='on'?'ON':'OFF'));return out.join(' + ')}
-function formatHotkey(h){if(!h)return'단축키 미지정';const fn2=fn2DecodeHotkey19(h);if(fn2){const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){const v=fn2.extra[k];if(v)out.push((v==='L'?'L':v==='R'?'R':v==='B'?'L+R':'')+label)}out.push(`fn2[${fn2.label}]`);const nl=normalizeNumLock15(h.numLock);return out.join(' + ')+(nl?` · ${nl==='on'?'NLon':'NLoff'}`:'')}const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){if(h[k])out.push((h[k]==='L'?'왼쪽 ':h[k]==='R'?'오른쪽 ':h[k]==='B'?'L+R ':'')+label)}if(h.key)out.push(keyDisplay15(h.key));if(!out.length)return'단축키 미지정';const nl=normalizeNumLock15(h.numLock);return out.join(' + ')+(nl?` · ${nl==='on'?'NLon':'NLoff'}`:'')}
-function hotkeyBaseSignature15(h){if(!h)return'';const mo=modifierOnlyInfo156(h);if(mo)return`MODONLY|${mo.prop}|${mo.side||'A'}`;if(!h.key)return'';return ['ctrl','alt','shift','win'].map(k=>h[k]||'-').join('|')+'|'+String(h.key).toUpperCase()}
-function hotkeySignature(h){const base=hotkeyBaseSignature15(h);return base?base+'|NL:'+(normalizeNumLock15(h?.numLock)||'any'):''}
+function normalizeLeaderSeq(seq){return String(seq||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)}
+function leaderSeqOf(h){if(!h)return'';if(h.leaderSeq)return normalizeLeaderSeq(h.leaderSeq);if(String(h.key||'').startsWith('__LDR__:'))return normalizeLeaderSeq(String(h.key).slice(8));return''}
+function formatLeaderSeq(seq){const s=normalizeLeaderSeq(seq);return s?s.toUpperCase().split('').join(' → '):''}
+function manualHotkeyText15(h){if(!h)return'';const ls=leaderSeqOf(h);if(ls)return'리더 · '+formatLeaderSeq(ls);const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){if(h[k])out.push((h[k]==='L'?'L':h[k]==='R'?'R':h[k]==='B'?'LR':'')+label)}if(h.key)out.push(h.key);if(normalizeNumLock15(h.numLock))out.push('NumLock '+(h.numLock==='on'?'ON':'OFF'));return out.join(' + ')}
+function formatHotkey(h){if(!h)return'단축키 미지정';const ls=leaderSeqOf(h);if(ls)return`리더 · ${formatLeaderSeq(ls)}`;const fn2=fn2DecodeHotkey19(h);if(fn2){const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){const v=fn2.extra[k];if(v)out.push((v==='L'?'L':v==='R'?'R':v==='B'?'L+R':'')+label)}out.push(`fn2[${fn2.label}]`);const nl=normalizeNumLock15(h.numLock);return out.join(' + ')+(nl?` · ${nl==='on'?'NLon':'NLoff'}`:'')}const out=[];for(const [k,label] of [['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']]){if(h[k])out.push((h[k]==='L'?'왼쪽 ':h[k]==='R'?'오른쪽 ':h[k]==='B'?'L+R ':'')+label)}if(h.key&&h.key!=='__LDR__')out.push(keyDisplay15(h.key));if(!out.length)return'단축키 미지정';const nl=normalizeNumLock15(h.numLock);return out.join(' + ')+(nl?` · ${nl==='on'?'NLon':'NLoff'}`:'')}
+function hotkeyBaseSignature15(h){if(!h)return'';const ls=leaderSeqOf(h);if(ls)return`LDR|${ls}`;const mo=modifierOnlyInfo156(h);if(mo)return`MODONLY|${mo.prop}|${mo.side||'A'}`;if(!h.key||h.key==='__LDR__')return'';return ['ctrl','alt','shift','win'].map(k=>h[k]||'-').join('|')+'|'+String(h.key).toUpperCase()}
+function hotkeySignature(h){const base=hotkeyBaseSignature15(h);return base?(base.startsWith('LDR|')?base:base+'|NL:'+(normalizeNumLock15(h?.numLock)||'any')):''}
 function hotkeysConflict15(a,b){
+  const la=leaderSeqOf(a),lb=leaderSeqOf(b);
+  if(la||lb){
+    if(!la||!lb)return false;
+    return la===lb||la.startsWith(lb)||lb.startsWith(la);
+  }
   const am=modifierOnlyInfo156(a),bm=modifierOnlyInfo156(b);
   if(am||bm){
     if(!am||!bm||am.prop!==bm.prop)return false;
@@ -969,14 +977,14 @@ function openInspector(id,makeDraft=true){const n=nodeById(id);if(!n)return;ui.s
 function openActionDialog(){const a=currentAuto();if(!a)return;const o=document.createElement('div');o.className='overlay';o.innerHTML=`<section class="dialog action-dialog"><div class="dialog-head"><strong>동작 추가</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body"><label class="action-search">${ICONS.search}<input autofocus placeholder="동작 검색…" id="actionSearch"></label><div class="action-grid" id="actionGrid"></div></div></section>`;document.body.append(o);const grid=o.querySelector('#actionGrid'),inp=o.querySelector('#actionSearch');function draw(){const q=inp.value.toLowerCase().trim();const entries=Object.entries(ACTIONS).filter(([,x])=>(x.name+' '+x.desc).toLowerCase().includes(q));grid.innerHTML=entries.length?entries.map(([k,x])=>`<button class="action-choice" data-action="${k}"><span class="node-icon">${ICONS[x.icon]}</span><span><strong>${x.name}</strong><small>${x.desc}</small></span></button>`).join(''):`<div class="action-empty">검색 결과가 없습니다.</div>`;$$('[data-action]',grid).forEach(b=>b.onclick=()=>{const type=b.dataset.action;let newId;commit(()=>{const n={id:uid('node'),type,...clone(ACTIONS[type].defaults)};E1_applyDefaultDelay145(n);currentAuto().nodes.push(n);newId=n.id});o.remove();openInspector(newId);toast('동작을 추가했습니다.','good')})}inp.oninput=draw;o.querySelector('.dialog-close').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};draw();setTimeout(()=>inp.focus(),20)}
 function humanKeyName(e){if(e.code==='Lang1'||e.key==='HangulMode'||e.keyCode===21)return 'Hangul';if(e.code==='Lang2'||e.key==='HanjaMode'||e.keyCode===25)return 'Hanja';if(e.code==='KanaMode')return 'Kana';if(/^Key[A-Z]$/.test(e.code))return e.code.slice(3);if(/^Digit\d$/.test(e.code))return e.code.slice(5);if(/^F\d+$/.test(e.code))return e.code;if(/^Numpad\d$/.test(e.code))return e.code;const m={Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Backquote:'`',Comma:',',Period:'.',Slash:'/',Space:'Space',Enter:'Enter',Tab:'Tab',Escape:'Esc',Backspace:'Backspace',Delete:'Delete',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',PageUp:'PgUp',PageDown:'PgDn',Home:'Home',End:'End',Insert:'Insert',NumpadEnter:'NumpadEnter',NumpadAdd:'NumpadAdd',NumpadSubtract:'NumpadSub',NumpadMultiply:'NumpadMult',NumpadDivide:'NumpadDiv',NumpadDecimal:'NumpadDot',NumpadEqual:'NumpadEqual',NumpadComma:'NumpadComma',NumLock:'NumLock',CapsLock:'CapsLock',ScrollLock:'ScrollLock',PrintScreen:'PrintScreen',Pause:'Pause',ContextMenu:'AppsKey',Convert:'Convert',NonConvert:'NonConvert',IntlBackslash:'OEM_102',IntlHash:'NonUSHash',IntlRo:'Intl1_Ro',IntlYen:'Yen',Help:'Help',AudioVolumeMute:'Volume_Mute',AudioVolumeDown:'Volume_Down',AudioVolumeUp:'Volume_Up',MediaTrackNext:'Media_Next',MediaTrackPrevious:'Media_Prev',MediaStop:'Media_Stop',MediaPlayPause:'Media_Play_Pause',MediaFastForward:'FastForward',MediaRewind:'Rewind',MediaRecord:'Record',BrowserBack:'Browser_Back',BrowserForward:'Browser_Forward',BrowserRefresh:'Browser_Refresh',BrowserStop:'Browser_Stop',BrowserSearch:'Browser_Search',BrowserFavorites:'Browser_Favorites',BrowserHome:'Browser_Home',LaunchMail:'Launch_Mail',LaunchMediaPlayer:'Launch_Media',LaunchApp1:'Launch_App1',LaunchApp2:'Launch_App2',Sleep:'Sleep',ZoomIn:'ZoomIn',ZoomOut:'ZoomOut'};return m[e.code]||e.key}
 function parseManualHotkey(text){const h={ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''};let raw=String(text||'').trim();if(/numlock\s*(?:on|켜짐)/i.test(raw))h.numLock='on';else if(/numlock\s*(?:off|꺼짐)/i.test(raw))h.numLock='off';raw=raw.replace(/(?:\s*[·+]\s*)?numlock\s*(?:on|off|켜짐|꺼짐)/ig,'');const parts=raw.split('+').map(x=>x.trim()).filter(Boolean);const keyAlias={'minus':'-','equal':'=','equals':'=','lbracket':'[','bracketleft':'[','rbracket':']','bracketright':']','backslash':'\\','semicolon':';','quote':"'",'apostrophe':"'",'backquote':'`','grave':'`','comma':',','period':'.','slash':'/','bs':'Backspace','back':'Backspace','backspace':'Backspace','caps':'CapsLock','capslock':'CapsLock','prtsc':'PrintScreen','print':'PrintScreen','printscreen':'PrintScreen','esc':'Esc','escape':'Esc','space':'Space','enter':'Enter','return':'Enter','tab':'Tab','del':'Delete','delete':'Delete','ins':'Insert','insert':'Insert','pgup':'PgUp','pageup':'PgUp','pgdn':'PgDn','pagedown':'PgDn','home':'Home','end':'End','up':'Up','down':'Down','left':'Left','right':'Right','pause':'Pause','0x48':'Pause','kp0':'Numpad0','kp1':'Numpad1','kp2':'Numpad2','kp3':'Numpad3','kp4':'Numpad4','kp5':'Numpad5','kp6':'Numpad6','kp7':'Numpad7','kp8':'Numpad8','kp9':'Numpad9','kp+':'NumpadAdd','kp-':'NumpadSub','kp*':'NumpadMult','kp/':'NumpadDiv','kp.':'NumpadDot','kpenter':'NumpadEnter','kp=':'NumpadEqual','num=':'NumpadEqual','numpadequal':'NumpadEqual','0x67':'NumpadEqual','kp,':'NumpadComma','num,':'NumpadComma','numpadcomma':'NumpadComma','0x85':'NumpadComma','num0':'Numpad0','num1':'Numpad1','num2':'Numpad2','num3':'Numpad3','num4':'Numpad4','num5':'Numpad5','num6':'Numpad6','num7':'Numpad7','num8':'Numpad8','num9':'Numpad9','numpad0':'Numpad0','numpad1':'Numpad1','numpad2':'Numpad2','numpad3':'Numpad3','numpad4':'Numpad4','numpad5':'Numpad5','numpad6':'Numpad6','numpad7':'Numpad7','numpad8':'Numpad8','numpad9':'Numpad9','numpadadd':'NumpadAdd','numpadsub':'NumpadSub','numpadsubtract':'NumpadSub','numpadmult':'NumpadMult','numpadmultiply':'NumpadMult','numpaddiv':'NumpadDiv','numpaddivide':'NumpadDiv','numpaddot':'NumpadDot','numpaddecimal':'NumpadDot','numpadenter':'NumpadEnter','numlock':'NumLock','0x68':'F13','0x69':'F14','0x6a':'F15','0x6b':'F16','0x6c':'F17','0x6d':'F18','0x6e':'F19','0x6f':'F20','0x70':'F21','0x71':'F22','0x72':'F23','0x73':'F24','volumemute':'Volume_Mute','volume_mute':'Volume_Mute','mute':'Volume_Mute','0x00e2':'Volume_Mute','0xe2':'Volume_Mute','volumedown':'Volume_Down','volume_down':'Volume_Down','voldown':'Volume_Down','0x00ea':'Volume_Down','0xea':'Volume_Down','volumeup':'Volume_Up','volume_up':'Volume_Up','volup':'Volume_Up','0x00e9':'Volume_Up','0xe9':'Volume_Up','medianext':'Media_Next','media_next':'Media_Next','next':'Media_Next','0x00b5':'Media_Next','0xb5':'Media_Next','mediaprev':'Media_Prev','mediaprevious':'Media_Prev','media_prev':'Media_Prev','prev':'Media_Prev','0x00b6':'Media_Prev','0xb6':'Media_Prev','mediastop':'Media_Stop','media_stop':'Media_Stop','stop':'Media_Stop','0x00b7':'Media_Stop','0xb7':'Media_Stop','mediaplaypause':'Media_Play_Pause','media_play_pause':'Media_Play_Pause','play/pause':'Media_Play_Pause','playpause':'Media_Play_Pause','0x00cd':'Media_Play_Pause','0xcd':'Media_Play_Pause','fastforward':'FastForward','mediafastforward':'FastForward','빨리감기':'FastForward','0x00b3':'FastForward','0xb3':'FastForward','rewind':'Rewind','mediarewind':'Rewind','되감기':'Rewind','0x00b4':'Rewind','0xb4':'Rewind','record':'Record','mediarecord':'Record','녹음':'Record','녹화':'Record','0x00b2':'Record','0xb2':'Record','browserback':'Browser_Back','0x0224':'Browser_Back','0x224':'Browser_Back','browserforward':'Browser_Forward','forward':'Browser_Forward','0x0225':'Browser_Forward','0x225':'Browser_Forward','browserrefresh':'Browser_Refresh','refresh':'Browser_Refresh','0x0227':'Browser_Refresh','0x227':'Browser_Refresh','browserstop':'Browser_Stop','brstop':'Browser_Stop','0x0226':'Browser_Stop','0x226':'Browser_Stop','browsersearch':'Browser_Search','search':'Browser_Search','0x0221':'Browser_Search','0x221':'Browser_Search','browserfavorites':'Browser_Favorites','favorites':'Browser_Favorites','0x022a':'Browser_Favorites','0x22a':'Browser_Favorites','browserhome':'Browser_Home','brhome':'Browser_Home','0x0223':'Browser_Home','0x223':'Browser_Home','launchmail':'Launch_Mail','mail':'Launch_Mail','0x018a':'Launch_Mail','0x18a':'Launch_Mail','launchmedia':'Launch_Media','media':'Launch_Media','0x0183':'Launch_Media','0x183':'Launch_Media','launchapp1':'Launch_App1','app1':'Launch_App1','내컴퓨터':'Launch_App1','0x0194':'Launch_App1','0x194':'Launch_App1','launchapp2':'Launch_App2','app2':'Launch_App2','calculator':'Launch_App2','계산기':'Launch_App2','0x0192':'Launch_App2','0x192':'Launch_App2','appskey':'AppsKey','apps':'AppsKey','contextmenu':'AppsKey','0x65':'AppsKey','scrolllock':'ScrollLock','scrlk':'ScrollLock','scrolllk':'ScrollLock','0x47':'ScrollLock','sleep':'Sleep','hangul':'Hangul','lang1':'Hangul','korean':'Hangul','한/영':'Hangul','한영':'Hangul','vk15':'Hangul','sc1f2':'Hangul','vk15sc1f2':'Hangul','hangulmode':'Hangul','hanja':'Hanja','lang2':'Hanja','한자':'Hanja','vk19':'Hanja','sc1f1':'Hanja','vk19sc1f1':'Hanja','hanjamode':'Hanja','convert':'Convert','henkan':'Convert','변환':'Convert','0x8a':'Convert','nonconvert':'NonConvert','nonconv':'NonConvert','muhen':'NonConvert','muhenkan':'NonConvert','무변환':'NonConvert','0x8b':'NonConvert','oem_102':'OEM_102','oem102':'OEM_102','intlbackslash':'OEM_102','k45':'OEM_102','0x64':'OEM_102','nonushash':'NonUSHash','nonus#':'NonUSHash','0x32':'NonUSHash','intl1':'Intl1_Ro','intl1_ro':'Intl1_Ro','intlro':'Intl1_Ro','ro':'Intl1_Ro','k56':'Intl1_Ro','k56/ro':'Intl1_Ro','0x87':'Intl1_Ro','kana':'Kana','kanamode':'Kana','가나':'Kana','0x88':'Kana','yen':'Yen','intlyen':'Yen','엔':'Yen','0x89':'Yen','help':'Help','0x75':'Help','lockscreen':'LockScreen','lock':'LockScreen','화면잠금':'LockScreen','0x019e':'LockScreen','0x19e':'LockScreen','voicecommand':'VoiceCommand','voice':'VoiceCommand','음성명령':'VoiceCommand','0x00cf':'VoiceCommand','0xcf':'VoiceCommand','openbrowser':'OpenBrowser','브라우저열기':'OpenBrowser','0x0196':'OpenBrowser','0x196':'OpenBrowser','opensettings':'OpenSettings','settings':'OpenSettings','설정':'OpenSettings','0x019f':'OpenSettings','0x19f':'OpenSettings','opentaskmgr':'OpenTaskMgr','taskmgr':'OpenTaskMgr','작업관리자':'OpenTaskMgr','0x018f':'OpenTaskMgr','0x18f':'OpenTaskMgr','opendocuments':'OpenDocuments','documents':'OpenDocuments','내문서':'OpenDocuments','0x01a7':'OpenDocuments','0x1a7':'OpenDocuments','zoomin':'ZoomIn','확대':'ZoomIn','0x022d':'ZoomIn','0x22d':'ZoomIn','zoomout':'ZoomOut','축소':'ZoomOut','0x022e':'ZoomOut','0x22e':'ZoomOut','zoomreset':'ZoomReset','확대/축소초기화':'ZoomReset','0x022f':'ZoomReset','0x22f':'ZoomReset','ac_new':'AC_New','acnew':'AC_New','0x0201':'AC_New','0x201':'AC_New','ac_open':'AC_Open','acopen':'AC_Open','0x0202':'AC_Open','0x202':'AC_Open','ac_close':'AC_Close','acclose':'AC_Close','0x0203':'AC_Close','0x203':'AC_Close','ac_save':'AC_Save','acsave':'AC_Save','0x0207':'AC_Save','0x207':'AC_Save','ac_print':'AC_Print','acprint':'AC_Print','0x0208':'AC_Print','0x208':'AC_Print','ac_undo':'AC_Undo','acundo':'AC_Undo','0x021a':'AC_Undo','0x21a':'AC_Undo','ac_redo':'AC_Redo','acredo':'AC_Redo','0x0279':'AC_Redo','0x279':'AC_Redo','ac_copy':'AC_Copy','accopy':'AC_Copy','0x021b':'AC_Copy','0x21b':'AC_Copy','ac_cut':'AC_Cut','accut':'AC_Cut','0x021c':'AC_Cut','0x21c':'AC_Cut','ac_paste':'AC_Paste','acpaste':'AC_Paste','0x021d':'AC_Paste','0x21d':'AC_Paste','ac_selectall':'AC_SelectAll','acselectall':'AC_SelectAll','0x021e':'AC_SelectAll','0x21e':'AC_SelectAll','ac_find':'AC_Find','acfind':'AC_Find','0x021f':'AC_Find','0x21f':'AC_Find'};const setSide=(prop,side)=>{if(side==='B')h[prop]='B';else if(side==='L')h[prop]=h[prop]==='R'?'B':'L';else if(side==='R')h[prop]=h[prop]==='L'?'B':'R';else h[prop]='A'};for(const p0 of parts){const p=p0.toLowerCase().replace(/\s/g,'');const mFn2=p0.trim().match(/^fn2\s*\[\s*(.+?)\s*\]$/i);if(mFn2){const enc=fn2EncodeHotkey19(mFn2[1],h);h.ctrl=enc.ctrl;h.alt=enc.alt;h.shift=enc.shift;h.win=enc.win;h.key=enc.key;continue}if(['ctrl','control'].includes(p))setSide('ctrl','A');else if(['lctrl','leftctrl','왼쪽ctrl'].includes(p))setSide('ctrl','L');else if(['rctrl','rightctrl','오른쪽ctrl'].includes(p))setSide('ctrl','R');else if(['lrctrl','bothctrl','양쪽ctrl'].includes(p))setSide('ctrl','B');else if(p==='alt')setSide('alt','A');else if(['lalt','leftalt','왼쪽alt'].includes(p))setSide('alt','L');else if(['ralt','rightalt','오른쪽alt'].includes(p))setSide('alt','R');else if(['lralt','bothalt','양쪽alt'].includes(p))setSide('alt','B');else if(p==='shift')setSide('shift','A');else if(['lshift','leftshift','왼쪽shift'].includes(p))setSide('shift','L');else if(['rshift','rightshift','오른쪽shift'].includes(p))setSide('shift','R');else if(['lrshift','bothshift','양쪽shift'].includes(p))setSide('shift','B');else if(['win','meta','windows'].includes(p))setSide('win','A');else if(['lwin','leftwin','왼쪽win'].includes(p))setSide('win','L');else if(['rwin','rightwin','오른쪽win'].includes(p))setSide('win','R');else if(['lrwin','bothwin','양쪽win'].includes(p))setSide('win','B');else if(keyAlias[p])h.key=keyAlias[p];else if(/^f([1-9]|1\d|2[0-4])$/.test(p))h.key=p.toUpperCase();else{const mVkSc=p.match(/^vk([0-9a-f]{2})(?:sc([0-9a-f]{3}))?$/i);const mSc=p.match(/^sc([0-9a-f]{3})$/i);if(mVkSc)h.key='vk'+mVkSc[1].toUpperCase()+(mVkSc[2]?'sc'+mVkSc[2].toUpperCase():'');else if(mSc)h.key='SC'+mSc[1].toUpperCase();else h.key=(p0.length===1?p0.toUpperCase():p0)}}return h}
-function openHotkeyEditor({value,mode='shortcut',title='단축키',onApply,exceptAutoId=''}){let draft=clone(value||{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''}),tab='capture',capturing=false,cleanupCapture=null;draft.numLock=normalizeNumLock15(draft.numLock);const triggerMode=mode==='shortcut';const o=document.createElement('div');o.className='overlay';o.innerHTML=`<section class="dialog"><div class="dialog-head"><strong>${esc(title)}</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body"><div class="hotkey-current"><span class="hotkey-current-icon">${ICONS.keyboard}</span><span><small id="hkCurrentSub">현재 입력</small><strong id="hkCurrent"></strong></span><span class="hotkey-auto">${mode==='shortcut'?'자동화':'동작'}</span></div><div style="font-size:9px;color:#98a2b3;margin:0 1px 5px">보조키 · L과 R을 함께 누르면 양쪽 동시 입력(L+R), 같은 키를 다시 누르면 해제</div><div class="hotkey-mods" id="hkMods"></div><div class="hotkey-tabs"><button class="hk-tab" data-tab="fn2">FN2</button><button class="hk-tab" data-tab="select">선택</button><button class="hk-tab active" data-tab="capture">키 인식</button><button class="hk-tab" data-tab="manual">직접 입력</button></div><div id="hkTabBody"></div><div class="hotkey-status" id="hkStatus"></div></div><div class="dialog-foot"><button class="btn ghost" id="hkClear">해제</button><span class="push"></span><button class="btn" id="hkCancel">취소</button><button class="btn primary" id="hkApply">적용</button></div></section>`;document.body.append(o);
+function openHotkeyEditor({value,mode='shortcut',title='단축키',onApply,exceptAutoId='',allowLeader}){let draft=clone(value||{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''}),canLeader=(allowLeader!==false)&&(mode==='shortcut'),tab=(canLeader&&leaderSeqOf(draft))?'leader':'capture',capturing=false,cleanupCapture=null;draft.numLock=normalizeNumLock15(draft.numLock);const triggerMode=mode==='shortcut';const o=document.createElement('div');o.className='overlay';o.innerHTML=`<section class="dialog"><div class="dialog-head"><strong>${esc(title)}</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body"><div class="hotkey-current"><span class="hotkey-current-icon">${ICONS.keyboard}</span><span><small id="hkCurrentSub">현재 입력</small><strong id="hkCurrent"></strong></span><span class="hotkey-auto">${mode==='shortcut'?'자동화':'동작'}</span></div><div id="hkModHint" style="font-size:9px;color:#98a2b3;margin:0 1px 5px">보조키 · L과 R을 함께 누르면 양쪽 동시 입력(L+R), 같은 키를 다시 누르면 해제</div><div class="hotkey-mods" id="hkMods"></div><div class="hotkey-tabs">${canLeader?'<button class="hk-tab" data-tab="leader">리더키</button>':''}<button class="hk-tab" data-tab="fn2">FN2</button><button class="hk-tab" data-tab="select">선택</button><button class="hk-tab active" data-tab="capture">키 인식</button><button class="hk-tab" data-tab="manual">직접 입력</button></div><div id="hkTabBody"></div><div class="hotkey-status" id="hkStatus"></div></div><div class="dialog-foot"><button class="btn ghost" id="hkClear">해제</button><span class="push"></span><button class="btn" id="hkCancel">취소</button><button class="btn primary" id="hkApply">적용</button></div></section>`;document.body.append(o);
  const commonKeys=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','0','1','2','3','4','5','6','7','8','9','-','=','[',']','\\',';',"'",'`',',','.','/',...Array.from({length:24},(_,i)=>'F'+(i+1)),'Enter','Tab','Space','Backspace','Esc','CapsLock','PrintScreen','Pause','Up','Down','Left','Right','Home','End','PgUp','PgDn','Insert','Delete','NumLock','Numpad0','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9','NumpadAdd','NumpadSub','NumpadMult','NumpadDiv','NumpadDot','NumpadEnter','NumpadEqual','NumpadComma','AppsKey','Browser_Back','Browser_Favorites','Browser_Forward','Browser_Home','Browser_Refresh','Browser_Search','Browser_Stop','Convert','FastForward','Hangul','Hanja','Help','Intl1_Ro','Kana','Launch_App1','Launch_App2','Launch_Mail','Launch_Media','LockScreen','Media_Next','Media_Play_Pause','Media_Prev','Media_Stop','NonConvert','NonUSHash','OEM_102','OpenBrowser','OpenDocuments','OpenSettings','OpenTaskMgr','Record','Rewind','ScrollLock','Sleep','VoiceCommand','Volume_Down','Volume_Mute','Volume_Up','Yen','ZoomIn','ZoomOut','ZoomReset','AC_New','AC_Open','AC_Close','AC_Save','AC_Print','AC_Undo','AC_Redo','AC_Copy','AC_Cut','AC_Paste','AC_SelectAll','AC_Find'].sort((a,b)=>keyDisplay15(a).localeCompare(keyDisplay15(b),'en',{numeric:true,sensitivity:'base'}));
- function drawMods(){const box=o.querySelector('#hkMods');box.innerHTML=[['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']].map(([k,l])=>`<div class="mod-card ${draft[k]?'active':''}" data-mod="${k}"><div class="mod-name">${l}${draft[k]==='L'?' L':draft[k]==='R'?' R':draft[k]==='B'?' L+R':''}</div><div class="mod-sides"><button class="mod-side ${draft[k]==='A'?'on':''}" data-side="A">•</button><button class="mod-side ${draft[k]==='L'||draft[k]==='B'?'on':''}" data-side="L">L</button><button class="mod-side ${draft[k]==='R'||draft[k]==='B'?'on':''}" data-side="R">R</button></div></div>`).join('');$$('.mod-side',box).forEach(b=>b.onclick=()=>{const c=b.closest('.mod-card'),k=c.dataset.mod,s=b.dataset.side;draft[k]=toggleModSide15(draft[k],s);draw();})}
- function drawNumLock(){let box=o.querySelector('#hkNumLock15');if(!triggerMode){box?.remove();return}if(!box){box=document.createElement('div');box.id='hkNumLock15';box.className='hk-numlock15';o.querySelector('#hkMods').insertAdjacentElement('afterend',box)}const cur=normalizeNumLock15(draft.numLock);box.innerHTML=`<span><b>NumLock 조건</b><small>키 실행 조건</small></span><div class="hk-numlock-btns" role="radiogroup" aria-label="NumLock 조건"><button type="button" class="hk-nl-btn ${!cur?'active':''}" data-nl="" aria-pressed="${!cur}">상관없음</button><button type="button" class="hk-nl-btn ${cur==='on'?'active':''}" data-nl="on" aria-pressed="${cur==='on'}">ON</button><button type="button" class="hk-nl-btn ${cur==='off'?'active':''}" data-nl="off" aria-pressed="${cur==='off'}">OFF</button></div>`;$$('.hk-nl-btn',box).forEach(btn=>btn.onclick=()=>{draft.numLock=btn.dataset.nl||'';draw()})}
- function status(){const st=o.querySelector('#hkStatus'),conf=mode==='shortcut'?findHotkeyConflict(draft,exceptAutoId):null,modOnly=modifierOnlyInfo156(draft),modCount=['ctrl','alt','shift','win'].filter(k=>!!draft[k]).length;if(conf){st.className='hotkey-status bad';st.textContent=`충돌 · ${conf.g.name} / ${conf.a.name} (적용 가능)`;o.querySelector('#hkApply').disabled=false}else if(mode==='key'&&!draft.key&&modCount>1){st.className='hotkey-status bad';st.textContent='보조키만 매핑할 때는 Ctrl / Alt / Shift / Win 중 하나만 선택하세요.';o.querySelector('#hkApply').disabled=true}else if(mode==='key'&&!draft.key&&!modOnly){st.className='hotkey-status';st.textContent='일반 키 또는 Ctrl / Alt / Shift / Win 하나를 선택하세요.';o.querySelector('#hkApply').disabled=true}else if(mode==='shortcut'&&!draft.key){st.className='hotkey-status';st.textContent='키를 선택하거나 단축키를 해제할 수 있습니다.';o.querySelector('#hkApply').disabled=false}else{st.className='hotkey-status ok';st.textContent=modOnly?'보조키 단독 매핑 가능':'사용 가능';o.querySelector('#hkApply').disabled=false}}
- function drawTab(){const b=o.querySelector('#hkTabBody');if(tab==='fn2'){const dec=fn2DecodeHotkey19(draft),rows=[0,1,2,3].map(r=>fn2Map19().filter(x=>x.row===r)),modTag={shift:'S+',ctrl:'C+',alt:'A+','':''};b.innerHTML=`<div class="fn2-kbd19">${rows.map((row,ri)=>`<div class="fn2-row19 fn2-r${ri}">${row.map(it=>{const on=dec&&dec.label===it.label;return `<button type="button" class="fn2-key19 ${it.mod?'mod-'+it.mod:'mod-none'} ${on?'active':''}" data-fn2pick="${esc(it.label)}" title="${esc((modTag[it.mod]||'')+it.key)}"><b>${esc(it.label)}</b><small>${esc((modTag[it.mod]||'')+it.key)}</small></button>`}).join('')}</div>`).join('')}</div><div style="font-size:9px;color:#98a2b3;margin-top:5px">FN2 키 클릭 시 왼쪽 보조키+F13~F24가 자동 입력됩니다. 상단 R 보조키와 조합할 수 있습니다.</div>`;$$('[data-fn2pick]',b).forEach(btn=>btn.onclick=()=>{const curDec=fn2DecodeHotkey19(draft);const extra=curDec?{...curDec.extra,numLock:draft.numLock}:{ctrl:draft.ctrl==='R'||draft.ctrl==='B'?'R':'',alt:draft.alt==='R'||draft.alt==='B'?'R':'',shift:draft.shift==='R'||draft.shift==='B'?'R':'',win:draft.win||'',numLock:draft.numLock};draft=fn2EncodeHotkey19(btn.dataset.fn2pick,extra);draw()})}else if(tab==='select'){b.innerHTML=`<select class="select" id="hkSelect"><option value="">키 선택</option>${commonKeys.map(k=>`<option value="${k}" ${draft.key===k?'selected':''}>${esc(keyDisplay15(k))}</option>`).join('')}</select><div class="hk-numpad-hint15">숫자패드와 볼륨·미디어·브라우저·앱 실행 기능키를 각각 구분합니다.</div>`;b.querySelector('#hkSelect').onchange=e=>{draft.key=e.target.value;draw()}}else if(tab==='capture'){b.innerHTML=`<button class="capture-box ${capturing?'active':''}" id="captureBox"><span><strong>${capturing?'키를 누르세요':'키 인식 시작'}</strong><br><small>${capturing?'좌·우 보조키와 숫자패드를 구분합니다. · Esc 취소':'클릭 후 실제 키 조합을 누르세요. 숫자패드 입력 시 NumLock 상태도 인식합니다.'}</small></span></button>`;b.querySelector('#captureBox').onclick=()=>startCapture()}else{b.innerHTML=`<input class="input" id="hkManual" placeholder="예: RShift + fn2[;] 또는 LCtrl + RShift + F20" value="${esc(manualHotkeyText15(draft))}"><div style="font-size:9px;color:#98a2b3;margin-top:5px">fn2[키] · Ctrl / LCtrl / RCtrl / LRCtrl · Numpad0~9 · NumLock ON/OFF</div>`;b.querySelector('#hkManual').oninput=e=>{draft=parseManualHotkey(e.target.value);drawMods();drawNumLock();o.querySelector('#hkCurrent').textContent=formatHotkey(draft);status()}}
+ function drawMods(){const box=o.querySelector('#hkMods'),hint=o.querySelector('#hkModHint');const hide=tab==='leader';if(box)box.style.display=hide?'none':'';if(hint)hint.style.display=hide?'none':'';if(hide)return;box.innerHTML=[['ctrl','Ctrl'],['alt','Alt'],['shift','Shift'],['win','Win']].map(([k,l])=>`<div class="mod-card ${draft[k]?'active':''}" data-mod="${k}"><div class="mod-name">${l}${draft[k]==='L'?' L':draft[k]==='R'?' R':draft[k]==='B'?' L+R':''}</div><div class="mod-sides"><button class="mod-side ${draft[k]==='A'?'on':''}" data-side="A">•</button><button class="mod-side ${draft[k]==='L'||draft[k]==='B'?'on':''}" data-side="L">L</button><button class="mod-side ${draft[k]==='R'||draft[k]==='B'?'on':''}" data-side="R">R</button></div></div>`).join('');$$('.mod-side',box).forEach(b=>b.onclick=()=>{const c=b.closest('.mod-card'),k=c.dataset.mod,s=b.dataset.side;delete draft.leaderSeq;if(draft.key==='__LDR__')draft.key='';draft[k]=toggleModSide15(draft[k],s);draw();})}
+ function drawNumLock(){let box=o.querySelector('#hkNumLock15');if(!triggerMode||tab==='leader'){box?.remove();return}if(!box){box=document.createElement('div');box.id='hkNumLock15';box.className='hk-numlock15';o.querySelector('#hkMods').insertAdjacentElement('afterend',box)}const cur=normalizeNumLock15(draft.numLock);box.innerHTML=`<span><b>NumLock 조건</b><small>키 실행 조건</small></span><div class="hk-numlock-btns" role="radiogroup" aria-label="NumLock 조건"><button type="button" class="hk-nl-btn ${!cur?'active':''}" data-nl="" aria-pressed="${!cur}">상관없음</button><button type="button" class="hk-nl-btn ${cur==='on'?'active':''}" data-nl="on" aria-pressed="${cur==='on'}">ON</button><button type="button" class="hk-nl-btn ${cur==='off'?'active':''}" data-nl="off" aria-pressed="${cur==='off'}">OFF</button></div>`;$$('.hk-nl-btn',box).forEach(btn=>btn.onclick=()=>{draft.numLock=btn.dataset.nl||'';draw()})}
+ function status(){const st=o.querySelector('#hkStatus'),conf=mode==='shortcut'?findHotkeyConflict(draft,exceptAutoId):null,modOnly=modifierOnlyInfo156(draft),modCount=['ctrl','alt','shift','win'].filter(k=>!!draft[k]).length,ls=leaderSeqOf(draft);if(conf){st.className='hotkey-status bad';st.textContent=`충돌 · ${conf.g.name} / ${conf.a.name} (적용 가능)`;o.querySelector('#hkApply').disabled=false}else if(ls){st.className='hotkey-status ok';st.textContent=`리더키 시퀀스 사용 가능 (${formatLeaderSeq(ls)})`;o.querySelector('#hkApply').disabled=false}else if(mode==='key'&&!draft.key&&modCount>1){st.className='hotkey-status bad';st.textContent='보조키만 매핑할 때는 Ctrl / Alt / Shift / Win 중 하나만 선택하세요.';o.querySelector('#hkApply').disabled=true}else if(mode==='key'&&!draft.key&&!modOnly){st.className='hotkey-status';st.textContent='일반 키 또는 Ctrl / Alt / Shift / Win 하나를 선택하세요.';o.querySelector('#hkApply').disabled=true}else if(mode==='shortcut'&&!draft.key){st.className='hotkey-status';st.textContent='키를 선택하거나 단축키를 해제할 수 있습니다.';o.querySelector('#hkApply').disabled=false}else{st.className='hotkey-status ok';st.textContent=modOnly?'보조키 단독 매핑 가능':'사용 가능';o.querySelector('#hkApply').disabled=false}}
+ function drawTab(){const b=o.querySelector('#hkTabBody');if(tab==='leader'){const ld=state.runtimeSettings?.leader||{enabled:true,hotkey:{ctrl:'A',alt:'A',shift:'',win:'',key:'Space'},timeoutSec:1.5};const curSeq=leaderSeqOf(draft);b.innerHTML=`<div style="padding:10px;border:1px solid #dbe7fb;border-radius:10px;background:#f8fbff"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:11px;color:#344054"><span>리더 키: <b>${esc(formatHotkey(ld.hotkey))}</b> · 제한 ${esc(ld.timeoutSec||1.5)}초</span><span style="font-size:10px;color:#667085">실행 설정에서 변경</span></div><input class="input" id="hkLeaderSeq" maxlength="6" placeholder="예: ab, ca, wg (영문·숫자 1~6자)" value="${esc(curSeq.toUpperCase())}" style="font-weight:700;letter-spacing:2px;text-transform:uppercase"><div id="hkLeaderPreview" style="margin-top:8px;font-size:11px;color:#1d4ed8;font-weight:700">${curSeq?`${esc(formatHotkey(ld.hotkey))}  →  ${esc(formatLeaderSeq(curSeq))}`:'시퀀스를 입력하면 리더 키 이후 순서대로 눌러 실행됩니다.'}</div><div style="font-size:10px;color:#667085;line-height:1.5;margin-top:6px">• 첫 글자로 카테고리를 묶어 외우기 쉽게 구성하세요 (예: <b>C→A</b> 캡처, <b>W→G</b> 창관리)<br>• 대기 모드에서는 한글 입력 상태여도 영문·숫자 물리 키로 인식되며 작업 창에 써지지 않습니다.</div></div>`;const inp=b.querySelector('#hkLeaderSeq');inp.oninput=e=>{const seq=normalizeLeaderSeq(e.target.value);draft=seq?{ctrl:'',alt:'',shift:'',win:'',key:'__LDR__',leaderSeq:seq,numLock:''}:{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''};o.querySelector('#hkCurrent').textContent=formatHotkey(draft);const pv=b.querySelector('#hkLeaderPreview');if(pv)pv.textContent=seq?`${formatHotkey(ld.hotkey)}  →  ${formatLeaderSeq(seq)}`:'시퀀스를 입력하면 리더 키 이후 순서대로 눌러 실행됩니다.';status()};setTimeout(()=>inp.focus(),20)}else if(tab==='fn2'){const dec=fn2DecodeHotkey19(draft),rows=[0,1,2,3].map(r=>fn2Map19().filter(x=>x.row===r)),modTag={shift:'S+',ctrl:'C+',alt:'A+','':''};b.innerHTML=`<div class="fn2-kbd19">${rows.map((row,ri)=>`<div class="fn2-row19 fn2-r${ri}">${row.map(it=>{const on=dec&&dec.label===it.label;return `<button type="button" class="fn2-key19 ${it.mod?'mod-'+it.mod:'mod-none'} ${on?'active':''}" data-fn2pick="${esc(it.label)}" title="${esc((modTag[it.mod]||'')+it.key)}"><b>${esc(it.label)}</b><small>${esc((modTag[it.mod]||'')+it.key)}</small></button>`}).join('')}</div>`).join('')}</div><div style="font-size:9px;color:#98a2b3;margin-top:5px">FN2 키 클릭 시 왼쪽 보조키+F13~F24가 자동 입력됩니다. 상단 R 보조키와 조합할 수 있습니다.</div>`;$$('[data-fn2pick]',b).forEach(btn=>btn.onclick=()=>{const curDec=fn2DecodeHotkey19(draft);const extra=curDec?{...curDec.extra,numLock:draft.numLock}:{ctrl:draft.ctrl==='R'||draft.ctrl==='B'?'R':'',alt:draft.alt==='R'||draft.alt==='B'?'R':'',shift:draft.shift==='R'||draft.shift==='B'?'R':'',win:draft.win||'',numLock:draft.numLock};draft=fn2EncodeHotkey19(btn.dataset.fn2pick,extra);draw()})}else if(tab==='select'){b.innerHTML=`<select class="select" id="hkSelect"><option value="">키 선택</option>${commonKeys.map(k=>`<option value="${k}" ${draft.key===k?'selected':''}>${esc(keyDisplay15(k))}</option>`).join('')}</select><div class="hk-numpad-hint15">숫자패드와 볼륨·미디어·브라우저·앱 실행 기능키를 각각 구분합니다.</div>`;b.querySelector('#hkSelect').onchange=e=>{delete draft.leaderSeq;draft.key=e.target.value;draw()}}else if(tab==='capture'){b.innerHTML=`<button class="capture-box ${capturing?'active':''}" id="captureBox"><span><strong>${capturing?'키를 누르세요':'키 인식 시작'}</strong><br><small>${capturing?'좌·우 보조키와 숫자패드를 구분합니다. · Esc 취소':'클릭 후 실제 키 조합을 누르세요. 숫자패드 입력 시 NumLock 상태도 인식합니다.'}</small></span></button>`;b.querySelector('#captureBox').onclick=()=>startCapture()}else{b.innerHTML=`<input class="input" id="hkManual" placeholder="예: RShift + fn2[;] 또는 LCtrl + RShift + F20" value="${esc(leaderSeqOf(draft)?'':manualHotkeyText15(draft))}"><div style="font-size:9px;color:#98a2b3;margin-top:5px">fn2[키] · Ctrl / LCtrl / RCtrl / LRCtrl · Numpad0~9 · NumLock ON/OFF</div>`;b.querySelector('#hkManual').oninput=e=>{draft=parseManualHotkey(e.target.value);drawMods();drawNumLock();o.querySelector('#hkCurrent').textContent=formatHotkey(draft);status()}}
  }
- function draw(){o.querySelector('#hkCurrent').textContent=formatHotkey(draft);const dec=fn2DecodeHotkey19(draft),sub=o.querySelector('#hkCurrentSub');if(sub)sub.textContent=dec?`현재 입력 · 실제값: ${manualHotkeyText15(draft)}`:'현재 입력';drawMods();drawNumLock();$$('.hk-tab',o).forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));drawTab();status()}
+ function draw(){o.querySelector('#hkCurrent').textContent=formatHotkey(draft);const dec=fn2DecodeHotkey19(draft),ls=leaderSeqOf(draft),sub=o.querySelector('#hkCurrentSub');if(sub)sub.textContent=ls?`리더키 시퀀스 · 대기 후 ${formatLeaderSeq(ls)}`:(dec?`현재 입력 · 실제값: ${manualHotkeyText15(draft)}`:'현재 입력');drawMods();drawNumLock();$$('.hk-tab',o).forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));drawTab();status()}
  function stopCapture(){capturing=false;if(cleanupCapture){cleanupCapture();cleanupCapture=null}}
  function startCapture(){if(capturing)return;capturing=true;draw();const mods=new Set();let sawMultiple=false;const isMod=e=>['Control','Alt','Shift','Meta'].includes(e.key);const kd=e=>{e.preventDefault();e.stopPropagation();if(e.key==='Escape'){stopCapture();draw();return}if(isMod(e)){mods.add(e.code);if(mods.size>1)sawMultiple=true;return}const key=humanKeyName(e),h={ctrl:'',alt:'',shift:'',win:'',key,numLock:triggerMode&&isNumpadKey15(key)&&key!=='NumLock'?(e.getModifierState?.('NumLock')?'on':'off'):(draft.numLock||'')};for(const [k,l,r,flag] of [['ctrl','ControlLeft','ControlRight','ctrlKey'],['alt','AltLeft','AltRight','altKey'],['shift','ShiftLeft','ShiftRight','shiftKey'],['win','MetaLeft','MetaRight','metaKey']]){const L=mods.has(l),R=mods.has(r);h[k]=L&&R?'B':L&&!R?'L':R&&!L?'R':e[flag]?'A':''}draft=h;stopCapture();draw()};const ku=e=>{if(!isMod(e))return;e.preventDefault();e.stopPropagation();if(mode==='key'&&!sawMultiple&&mods.size===1&&mods.has(e.code)){const h={ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''};const map={ControlLeft:['ctrl','L'],ControlRight:['ctrl','R'],AltLeft:['alt','L'],AltRight:['alt','R'],ShiftLeft:['shift','L'],ShiftRight:['shift','R'],MetaLeft:['win','L'],MetaRight:['win','R']};const hit=map[e.code];if(hit){h[hit[0]]=hit[1];draft=h;stopCapture();draw();return}}mods.delete(e.code)};window.addEventListener('keydown',kd,true);window.addEventListener('keyup',ku,true);cleanupCapture=()=>{window.removeEventListener('keydown',kd,true);window.removeEventListener('keyup',ku,true)}}
  $$('.hk-tab',o).forEach(b=>b.onclick=()=>{stopCapture();tab=b.dataset.tab;draw()});o.querySelector('#hkClear').onclick=()=>{draft={ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''};draw()};o.querySelector('#hkCancel').onclick=()=>{stopCapture();o.remove()};o.querySelector('.dialog-close').onclick=()=>{stopCapture();o.remove()};o.onclick=e=>{if(e.target===o){stopCapture();o.remove()}};o.querySelector('#hkApply').onclick=()=>{if(mode!=='shortcut'&&!hasKeyMappingChord156(draft))return;const conf=mode==='shortcut'?findHotkeyConflict(draft,exceptAutoId):null;onApply(clone(draft));stopCapture();o.remove();toast(conf?'충돌이 있지만 키 입력을 적용했습니다.':'키 입력을 적용했습니다.',conf?'warn':'good')};draw()}
@@ -2434,6 +2442,7 @@ body.module-view #addActionTop{display:none}
     return scan[k]||ahkKeyName(k);
   }
   function hotIfExpr15(h){
+    if(leaderSeqOf(h))return'';
     const conds=[];
     const v=normalizeNumLock15(h?.numLock);
     if(v==='on')conds.push('GetKeyState("NumLock", "T")');
@@ -2449,7 +2458,9 @@ body.module-view #addActionTop{display:none}
   function hotIfEnd15(h,out){if(hotIfExpr15(h))out.push('#HotIf')}
   function modPrefix(v,sym){return v==='L'?'<'+sym:v==='R'? '>'+sym:v? sym:''}
   function hotkeyLabel12(h,{hook=true}={}){
-    if(!h?.key)return'';
+    const ls=leaderSeqOf(h);
+    if(ls)return `__E1_LEADER_SEQ__${ls}__`;
+    if(!h?.key||h.key==='__LDR__')return'';
     const key=ahkTriggerKey15(h.key);
     return (hook?'$':'')+modPrefix(h.ctrl,'^')+modPrefix(h.alt,'!')+modPrefix(h.shift,'+')+modPrefix(h.win,'#')+key;
   }
@@ -6084,6 +6095,14 @@ W_CleanTitle(title) {
     if(state.runtimeSettings.winHistSettleSec===undefined||state.runtimeSettings.winHistSettleSec===null||!Number.isFinite(Number(state.runtimeSettings.winHistSettleSec)))state.runtimeSettings.winHistSettleSec=3;
     state.runtimeSettings.winHistSettleSec=Math.max(0,Math.min(60,Math.round(Number(state.runtimeSettings.winHistSettleSec)*10)/10));
     if(state.runtimeSettings.winBlinkMode!=='restore'&&state.runtimeSettings.winBlinkMode!=='switch')state.runtimeSettings.winBlinkMode='switch';
+    if(!state.runtimeSettings.leader||typeof state.runtimeSettings.leader!=='object')state.runtimeSettings.leader={};
+    if(typeof state.runtimeSettings.leader.enabled!=='boolean')state.runtimeSettings.leader.enabled=true;
+    if(!state.runtimeSettings.leader.hotkey||typeof state.runtimeSettings.leader.hotkey!=='object'||!state.runtimeSettings.leader.hotkey.key||state.runtimeSettings.leader.hotkey.key==='__LDR__'){
+      state.runtimeSettings.leader.hotkey={ctrl:'A',alt:'A',shift:'',win:'',key:'Space',numLock:''};
+    }
+    if(!Number.isFinite(Number(state.runtimeSettings.leader.timeoutSec)))state.runtimeSettings.leader.timeoutSec=1.5;
+    state.runtimeSettings.leader.timeoutSec=Math.max(0.5,Math.min(10,Math.round(Number(state.runtimeSettings.leader.timeoutSec)*10)/10));
+    if(typeof state.runtimeSettings.leader.showTooltip!=='boolean')state.runtimeSettings.leader.showTooltip=true;
     if(!state.runtimeSettings.winLayout.hotkeys||typeof state.runtimeSettings.winLayout.hotkeys!=='object')state.runtimeSettings.winLayout.hotkeys={};
     for(const d of WIN_LAYOUT_DEFS19){
       if(!state.runtimeSettings.winLayout.hotkeys[d.id]||typeof state.runtimeSettings.winLayout.hotkeys[d.id]!=='object')state.runtimeSettings.winLayout.hotkeys[d.id]=EMPTY14();
@@ -6202,6 +6221,7 @@ W_CleanTitle(title) {
     if(!h?.key&&!modifierOnlyInfo156(h))return null;
     if(except!=='__stop__'&&hotkeysConflict15(state.runtimeSettings.stopHotkey,h))return{id:'__stop__',section:'실행 설정',name:'긴급 종료 키'};
     if(except!=='__addAction__'&&hotkeysConflict15(state.runtimeSettings.addActionHotkey,h))return{id:'__addAction__',section:'실행 설정',name:'동작 추가 단축키'};
+    if(except!=='__leader__'&&state.runtimeSettings.leader?.enabled!==false&&hotkeysConflict15(state.runtimeSettings.leader?.hotkey,h))return{id:'__leader__',section:'실행 설정',name:'리더 키'};
     for(const d of WIN_HOTKEY_DEFS14){
       const eid=`__win_${d.id}__`;
       if(except!==eid&&hotkeysConflict15(state.runtimeSettings.winHotkeys?.[d.id],h))return{id:eid,section:'창핫키 · 고정기능',name:d.label};
@@ -6211,19 +6231,47 @@ W_CleanTitle(title) {
   }
   findHotkeyConflict=function(h,exceptAutoId=''){const c=conflictEntry14(h,exceptAutoId);return c?{g:{name:c.section},a:{name:c.name}}:null};
 
+  function leaderEntries14(scope='all'){
+    const out=[];
+    for(const e of hotkeyEntries14(scope)){
+      const seq=leaderSeqOf(e.h);
+      if(seq)out.push({seq,section:e.section,name:e.name});
+    }
+    if(scope==='all'){
+      for(const d of WIN_HOTKEY_DEFS14){
+        const seq=leaderSeqOf(state.runtimeSettings?.winHotkeys?.[d.id]);
+        if(seq)out.push({seq,section:'창핫키 · 고정기능',name:d.label});
+      }
+    }
+    out.sort((a,b)=>a.seq.localeCompare(b.seq));
+    return out;
+  }
+
   function stopConflict14(){return conflictEntry14(state.runtimeSettings.stopHotkey,'__stop__')}
   function openRuntimeSettings14(){
     document.querySelector('.runtime-overlay14')?.remove();ensure14();
     const o=document.createElement('div');o.className='overlay runtime-overlay14';o.innerHTML=`<section class="dialog runtime-dialog"><div class="dialog-head"><strong>실행 설정</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body" id="runtimeBody14"></div><div class="dialog-foot"><button class="btn" id="runtimeStopTest14">종료키 시험 AHK</button><button class="btn" id="runtimeMeasure14">측정기 AHK</button><span class="push"></span><button class="btn primary" id="runtimeDone14">완료</button></div></section>`;document.body.append(o);
     const draw=()=>{
       const cf=stopConflict14(),addCf=conflictEntry14(state.runtimeSettings.addActionHotkey,'__addAction__');
+      const ldr=state.runtimeSettings.leader,ldrCf=ldr.enabled!==false?conflictEntry14(ldr.hotkey,'__leader__'):null;
+      const ldrList=leaderEntries14('all');
+      const ldrListHtml=ldrList.length
+        ?`<div style="margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);max-height:140px;overflow:auto;font-size:11px;display:flex;flex-direction:column;gap:4px">${ldrList.map(x=>`<div style="display:flex;align-items:center;gap:8px"><code style="font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap">${esc(formatLeaderSeq(x.seq))}</code><span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:10px;white-space:nowrap">${esc(x.section)}</span></div>`).join('')}</div>`
+        :`<div class="runtime-note" style="margin-top:6px">등록된 리더키 시퀀스가 아직 없습니다. 아무 기능의 단축키 편집창에서 <b>리더키</b> 탭을 선택해 시퀀스(예: c → a)를 지정해 보세요.</div>`;
       o.querySelector('#runtimeBody14').innerHTML=`
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>긴급 종료 키</strong><p>생성되는 모든 easy-1HK AHK에 공통으로 들어갑니다.</p></div></div><button class="runtime-hotkey" id="stopHotkey14">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</span><small>변경</small></button><div class="runtime-note ${cf?'bad':''}">${cf?`충돌 · ${esc(cf.section)} / ${esc(cf.name)}`:'추가 보조 종료 키로 Pause가 항상 예약됩니다. 일반 자동화·키매핑·클립보드·파일작업과 전역 충돌검사를 합니다.'}</div></section>
+        <section class="runtime-card"><div class="runtime-card-head"><div><strong>리더 키 (시퀀스 단축키)</strong><p>리더 키를 한 번 누르고 뗀 뒤, 영문/숫자 조합(예: c → a, w → g)을 순서대로 눌러 기능을 실행합니다. 대기 중 입력은 활성 창에 써지지 않습니다.</p></div><label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap"><input type="checkbox" id="leaderEnabled14" ${ldr.enabled!==false?'checked':''}> 사용</label></div><button class="runtime-hotkey" id="leaderHotkey14" ${ldr.enabled===false?'disabled':''}>${ICONS.keyboard}<span>${esc(formatHotkey(ldr.hotkey))}</span><small>변경</small></button><div class="runtime-note ${ldrCf?'bad':''}">${ldrCf?`충돌 · ${esc(ldrCf.section)} / ${esc(ldrCf.name)}`:'리더 키만 안 겹치게 정하면 뒤따르는 시퀀스는 다른 프로그램 단축키와 충돌하지 않습니다. (Esc 취소 · Backspace 지우기)'}</div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px"><div class="runtime-delay145" style="margin-top:0"><span style="font-size:11.5px;color:var(--muted)">제한 시간</span><input id="leaderTimeout14" type="number" min="0.5" max="10" step="0.1" value="${ldr.timeoutSec}" ${ldr.enabled===false?'disabled':''}><span>초</span></div><label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="leaderTooltip14" ${ldr.showTooltip!==false?'checked':''} ${ldr.enabled===false?'disabled':''}> 마우스 옆 안내 툴팁 표시</label></div>${ldrListHtml}</section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 추가 단축키</strong><p>자동화 편집 화면에서 「동작 추가」 창을 바로 엽니다.</p></div></div><button class="runtime-hotkey" id="addActionHotkey147">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.addActionHotkey))}</span><small>변경</small></button><div class="runtime-note ${addCf?'bad':''}">${addCf?`충돌 · ${esc(addCf.section)} / ${esc(addCf.name)}`:'미지정으로 둘 수도 있습니다. 편집기에서만 작동하며 생성 AHK에는 포함되지 않습니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 후 기본 대기</strong><p>새로 추가하는 동작의 「동작 후 대기」 기본값입니다. 기존 동작의 값은 바뀌지 않습니다.</p></div></div><div class="runtime-delay145"><input id="defaultActionDelay14" type="number" min="0" max="60000" step="10" value="${state.runtimeSettings.defaultActionDelayMs}"><span>ms</span></div><div class="runtime-note">0이면 바로 다음 동작으로 넘어갑니다. 일반적인 자동화는 50~300ms 정도가 안정적입니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 프리셋</strong><p>APP 단계·창 제어·창 대기에서 한 번에 대상 정보를 채웁니다.</p></div></div><div class="preset-list">${state.windowPresets.map(p=>`<div class="preset-row" data-preset-row="${p.id}"><input value="${esc(p.name)}" data-pname><select data-ptype><option value="exe" ${p.targetMode==='exe'?'selected':''}>APP / EXE</option><option value="title" ${p.targetMode==='title'?'selected':''}>창 제목</option></select><input value="${esc(p.target)}" data-ptarget><button data-pdel title="삭제">${ICONS.trash}</button></div>`).join('')}</div><div class="preset-add"><input id="newPresetName14" placeholder="이름"><select id="newPresetType14"><option value="exe">APP / EXE</option><option value="title">창 제목</option></select><input id="newPresetTarget14" placeholder="EXCEL.EXE / 창 제목"><button id="addPreset14">추가</button></div></section>`;
-      o.querySelector('#stopHotkey14').onclick=()=>openHotkeyEditor({title:'긴급 종료 키',value:state.runtimeSettings.stopHotkey,exceptAutoId:'__stop__',onApply:v=>{if(!v?.key){toast('긴급 종료 키는 해제할 수 없습니다.','warn');return}commit(()=>state.runtimeSettings.stopHotkey=v,{render:false});draw()}});
-      o.querySelector('#addActionHotkey147').onclick=()=>openHotkeyEditor({title:'동작 추가 단축키',value:state.runtimeSettings.addActionHotkey,exceptAutoId:'__addAction__',onApply:v=>{commit(()=>state.runtimeSettings.addActionHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});draw()}});
+      o.querySelector('#stopHotkey14').onclick=()=>openHotkeyEditor({title:'긴급 종료 키',value:state.runtimeSettings.stopHotkey,exceptAutoId:'__stop__',allowLeader:false,onApply:v=>{if(!v?.key){toast('긴급 종료 키는 해제할 수 없습니다.','warn');return}commit(()=>state.runtimeSettings.stopHotkey=v,{render:false});draw()}});
+      o.querySelector('#leaderEnabled14').onchange=e=>{commit(()=>state.runtimeSettings.leader.enabled=e.target.checked,{render:false});draw()};
+      o.querySelector('#leaderHotkey14').onclick=()=>openHotkeyEditor({title:'리더 키 (대기 모드 진입)',value:state.runtimeSettings.leader.hotkey,exceptAutoId:'__leader__',allowLeader:false,onApply:v=>{if(!v?.key){toast('리더 키를 해제하려면 상단의 사용 체크를 꺼주세요.','warn');return}commit(()=>state.runtimeSettings.leader.hotkey=v,{render:false});draw()}});
+      const ldrTimeInput=o.querySelector('#leaderTimeout14');
+      ldrTimeInput.oninput=()=>{const v=Math.max(0.5,Math.min(10,Math.round((Number(ldrTimeInput.value)||1.5)*10)/10));state.runtimeSettings.leader.timeoutSec=v;markSaving()};
+      ldrTimeInput.onblur=()=>{ldrTimeInput.value=state.runtimeSettings.leader.timeoutSec};
+      o.querySelector('#leaderTooltip14').onchange=e=>{commit(()=>state.runtimeSettings.leader.showTooltip=e.target.checked,{render:false})};
+      o.querySelector('#addActionHotkey147').onclick=()=>openHotkeyEditor({title:'동작 추가 단축키',value:state.runtimeSettings.addActionHotkey,exceptAutoId:'__addAction__',allowLeader:false,onApply:v=>{commit(()=>state.runtimeSettings.addActionHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});draw()}});
       const delayInput=o.querySelector('#defaultActionDelay14');
       delayInput.oninput=()=>{const v=Math.max(0,Math.min(60000,Math.round(Number(delayInput.value)||0)));state.runtimeSettings.defaultActionDelayMs=v;markSaving()};
       delayInput.onblur=()=>{delayInput.value=state.runtimeSettings.defaultActionDelayMs};
@@ -7540,15 +7588,164 @@ W_CleanTitle(title) {
     }
     return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
+  function applyLeaderKey14(code,scope='all'){
+    const ldr=state.runtimeSettings?.leader||{};
+    const labelBySeq=new Map();
+    for(const item of leaderEntries14(scope)){
+      if(!labelBySeq.has(item.seq))labelBySeq.set(item.seq,item.name);
+    }
+    const items=[];
+    let idx=0;
+    const regItem=seq=>{
+      idx+=1;
+      const fnName=`E1_LdrAct_${idx}`;
+      items.push({seq,fnName,label:labelBySeq.get(seq)||formatLeaderSeq(seq)});
+      return fnName;
+    };
+    code=code.replace(/^__E1_LEADER_SEQ__([a-z0-9]+)__::([^\r\n]+)(?=\r?\n|$)/gm,(_,seq,expr)=>{
+      const fnName=regItem(seq);
+      return `${fnName}()\r\n{\r\n    ${expr.trim()}\r\n}`;
+    });
+    code=code.replace(/^__E1_LEADER_SEQ__([a-z0-9]+)__::(?=\r?\n|$)/gm,(_,seq)=>{
+      const fnName=regItem(seq);
+      return `${fnName}()`;
+    });
+    if(!items.length||ldr.enabled===false)return code;
+    const ldrHk=api.hotkeyLabel(ldr.hotkey);
+    if(!ldrHk)return code;
+    const ldrCond=api.hotIfExpr?.(ldr.hotkey)||'';
+    const timeoutSec=Math.max(0.5,Math.min(10,Math.round((Number(ldr.timeoutSec)||1.5)*10)/10));
+    const showTip=ldr.showTooltip!==false?1:0;
+    const mapLines=items.map(it=>`  "${escAhk14(it.seq)}", {fn: ${it.fnName}, label: "${escAhk14(it.label)}"}`).join(',\r\n');
+    const leaderBlock=[
+      '',
+      '; ===== leader key =====',
+      'global E1_LeaderActive := false',
+      'global E1_LeaderMap := Map(',
+      mapLines,
+      ')',
+      `${ldrCond?'#HotIf '+ldrCond+'\r\n':''}${ldrHk}::E1_LeaderStart()${ldrCond?'\r\n#HotIf':''}`,
+      '',
+      'E1_LeaderFmtSeq(seq) {',
+      '  out := ""',
+      '  Loop Parse seq {',
+      '    out .= (A_Index > 1 ? " → " : "") A_LoopField',
+      '  }',
+      '  return out',
+      '}',
+      '',
+      'E1_LeaderKeyChar(vk) {',
+      '  if (vk >= 0x41 && vk <= 0x5A)',
+      '    return Chr(vk + 32)',
+      '  if (vk >= 0x30 && vk <= 0x39)',
+      '    return Chr(vk)',
+      '  if (vk >= 0x60 && vk <= 0x69)',
+      '    return Chr(vk - 0x30)',
+      '  return ""',
+      '}',
+      '',
+      'E1_LeaderTipText(prefix) {',
+      '  global E1_LeaderMap',
+      '  pLen := StrLen(prefix)',
+      '  hdr := pLen ? ("[리더키] " E1_LeaderFmtSeq(prefix) " → ...  (BS 지우기 · Esc 취소)") : "[리더키 대기]  (Esc 취소)"',
+      '  lines := []',
+      '  for k, v in E1_LeaderMap {',
+      '    if (pLen = 0 || SubStr(k, 1, pLen) = prefix)',
+      '      lines.Push(E1_LeaderFmtSeq(k) "  ·  " v.label)',
+      '  }',
+      '  if !lines.Length',
+      '    return hdr "`n(일치하는 시퀀스 없음)"',
+      '  out := hdr',
+      '  maxShow := 16',
+      '  Loop Min(lines.Length, maxShow)',
+      '    out .= "`n" lines[A_Index]',
+      '  if (lines.Length > maxShow)',
+      '    out .= "`n… 외 " (lines.Length - maxShow) "개"',
+      '  return out',
+      '}',
+      '',
+      'E1_LeaderStart() {',
+      '  global E1_LeaderActive, E1_LeaderMap',
+      '  if E1_LeaderActive',
+      '    return',
+      '  E1_LeaderActive := true',
+      `  timeoutSec := ${timeoutSec}`,
+      `  showTip := ${showTip}`,
+      '  seq := ""',
+      '  matchedFn := 0',
+      '  try {',
+      '    CoordMode("ToolTip", "Screen")',
+      '    CoordMode("Mouse", "Screen")',
+      '    Loop {',
+      '      if showTip {',
+      '        MouseGetPos(&mx, &my)',
+      '        ToolTip(E1_LeaderTipText(seq), mx + 18, my + 22, 19)',
+      '      }',
+      '      gotVk := 0',
+      '      ih := InputHook("T" timeoutSec, "{Escape}")',
+      '      ih.KeyOpt("{All}", "NS")',
+      '      ih.KeyOpt("{LControl}{RControl}{LAlt}{RAlt}{LShift}{RShift}{LWin}{RWin}", "-NS")',
+      '      ih.OnKeyDown := (h, vk, sc) => (gotVk := vk, h.Stop())',
+      '      ih.Start()',
+      '      ih.Wait()',
+      '      if (ih.EndReason = "Timeout" || ih.EndReason = "EndKey" || gotVk = 0x1B || gotVk = 0)',
+      '        break',
+      '      if (gotVk = 0x08) {',
+      '        if (StrLen(seq) > 0)',
+      '          seq := SubStr(seq, 1, StrLen(seq) - 1)',
+      '        continue',
+      '      }',
+      '      ch := E1_LeaderKeyChar(gotVk)',
+      '      if (ch = "")',
+      '        break',
+      '      seq .= ch',
+      '      if E1_LeaderMap.Has(seq) {',
+      '        matchedFn := E1_LeaderMap[seq].fn',
+      '        break',
+      '      }',
+      '      hasPrefix := false',
+      '      pLen := StrLen(seq)',
+      '      for k, _ in E1_LeaderMap {',
+      '        if (SubStr(k, 1, pLen) = seq) {',
+      '          hasPrefix := true',
+      '          break',
+      '        }',
+      '      }',
+      '      if !hasPrefix',
+      '        break',
+      '    }',
+      '  } finally {',
+      '    ToolTip(, , , 19)',
+      '    E1_LeaderActive := false',
+      '  }',
+      '  if matchedFn',
+      '    SetTimer(matchedFn, -1)',
+      '}',
+      '; ===== leader key end =====',
+      ''
+    ].join('\r\n');
+    return code+leaderBlock;
+  }
   function buildAHK14(scope='all'){
     ensure14();let code=baseBuild(scope);const modes=coordModes14(scope);let mi=0;code=code.replace(/CoordMode "Mouse", "Client"/g,()=>`CoordMode "Mouse", "${modes[mi++]||'Client'}"`);
     const stop=api.hotkeyLabel(state.runtimeSettings.stopHotkey),stopCond=api.hotIfExpr?.(state.runtimeSettings.stopHotkey)||'';const block=`\r\n; ===== emergency stop =====\r\n${stopCond?'#HotIf '+stopCond+'\r\n':''}${stop}::ExitApp()\r\n${stopCond?'#HotIf\r\n':''}Pause::ExitApp()\r\n; ===== emergency stop end =====\r\n`+winToolsAHK14(scope);
-    code=code.replace(/(SetWorkingDir A_ScriptDir\r?\n)/,`$1${block}`);return code;
+    code=code.replace(/(SetWorkingDir A_ScriptDir\r?\n)/,`$1${block}`);
+    code=applyLeaderKey14(code,scope);
+    return code;
   }
   function issues14(scope='all'){
     const issues=baseIssues(scope).slice(),stop=state.runtimeSettings.stopHotkey;if(!stop?.key)issues.push({level:'error',where:'실행 설정',msg:'긴급 종료 키가 없습니다.'});
     if(isBarePause14(stop))issues.push({level:'error',where:'실행 설정',msg:'Pause는 보조 긴급 종료 키로 이미 예약되어 있습니다.'});
     const entries=hotkeyEntries14(scope);
+    const ldr=state.runtimeSettings.leader,ldrItems=leaderEntries14(scope);
+    if(ldr?.enabled!==false&&ldr?.hotkey?.key){
+      if(hotkeysConflict15(ldr.hotkey,stop))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:'긴급 종료 키와 겹칩니다.'});
+      if(isBarePause14(ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:'Pause는 보조 긴급 종료 키로 예약되어 있습니다.'});
+      for(const e of entries)if(hotkeysConflict15(e.h,ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:`${e.section} · ${e.name} 단축키와 겹칩니다.`});
+      for(const d of WIN_HOTKEY_DEFS14){const wh=state.runtimeSettings.winHotkeys?.[d.id];if((wh?.key||modifierOnlyInfo156(wh))&&hotkeysConflict15(wh,ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:`창핫키 · 고정기능(${d.label}) 단축키와 겹칩니다.`})}
+    }else if(ldrItems.length&&ldr?.enabled===false){
+      issues.push({level:'warn',where:'실행 설정 · 리더 키',msg:`리더키 시퀀스가 ${ldrItems.length}개 설정되어 있지만 리더 키가 꺼져 있습니다.`});
+    }
     for(const e of entries){if(hotkeysConflict15(e.h,stop))issues.push({level:'error',where:`${e.section} · ${e.name}`,msg:'긴급 종료 키와 겹칩니다.'});if(isBarePause14(e.h))issues.push({level:'error',where:`${e.section} · ${e.name}`,msg:'Pause는 보조 긴급 종료 키로 예약되어 있습니다.'})}
     for(let i=0;i<WIN_HOTKEY_DEFS14.length;i++){
       const d=WIN_HOTKEY_DEFS14[i],h=state.runtimeSettings.winHotkeys?.[d.id];
