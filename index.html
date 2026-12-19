@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v144</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v145</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -4204,8 +4204,27 @@ body.module-view #addActionTop{display:none}
       '    return true',
       '}',
       '',
-      'E1_FolderBindMove(bindKey, label := "폴더바인딩") {',
+      'E1_FolderBindZAbove(hwnd) {',
+      '    prev := DllCall("GetWindow", "Ptr", hwnd, "UInt", 3, "Ptr")',
+      '    while prev {',
+      '        if (prev != hwnd && DllCall("IsWindowVisible", "Ptr", prev) && !DllCall("IsIconic", "Ptr", prev)) {',
+      '            ex := 0',
+      '            try ex := WinGetExStyle("ahk_id " prev)',
+      '            if !((ex & 0x8) || ((ex & 0x80) && !(ex & 0x40000))) {',
+      '                t := ""',
+      '                try t := Trim(WinGetTitle("ahk_id " prev))',
+      '                if (t != "")',
+      '                    return prev',
+      '            }',
+      '        }',
+      '        prev := DllCall("GetWindow", "Ptr", prev, "UInt", 3, "Ptr")',
+      '    }',
+      '    return 0',
+      '}',
+      '',
+      'E1_FolderBindMove(bindKey, label := "폴더바인딩", restoreZ := 0) {',
       '    static shell := ComObject("Shell.Application")',
+      '    static peekMap := Map()',
       '    bindMap := E1_FolderBindSet("__getmap__")',
       '    binderHwnd := bindMap.Has(bindKey) ? bindMap[bindKey] : 0',
       '    if (!binderHwnd || !WinExist("ahk_id " binderHwnd)) {',
@@ -4219,35 +4238,49 @@ body.module-view #addActionTop{display:none}
       '    if (!srcHwnd || (srcCls != "CabinetWClass" && srcCls != "ExploreWClass")) {',
       '        if (srcHwnd && srcHwnd != binderHwnd && srcCls != "Progman" && srcCls != "WorkerW" && srcCls != "Shell_TrayWnd" && srcCls != "Shell_SecondaryTrayWnd")',
       '            E1_FolderBindTabHist("setprev", binderHwnd, srcHwnd)',
+      '        wasMin := false, prevAbove := 0',
+      '        try wasMin := (WinGetMinMax("ahk_id " binderHwnd) = -1)',
+      '        if !wasMin',
+      '            prevAbove := E1_FolderBindZAbove(binderHwnd)',
+      '        peekMap[binderHwnd] := {prevHwnd: srcHwnd, prevAbove: prevAbove, wasMin: wasMin}',
       '        try {',
       '            DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
-      '            if (WinGetMinMax("ahk_id " binderHwnd) = -1)',
+      '            if wasMin',
       '                WinRestore("ahk_id " binderHwnd)',
       '            WinActivate("ahk_id " binderHwnd)',
       '        }',
       '        return true',
       '    }',
       '    if (srcHwnd = binderHwnd) {',
+      '        st := peekMap.Has(binderHwnd) ? peekMap[binderHwnd] : 0',
+      '        if peekMap.Has(binderHwnd)',
+      '            peekMap.Delete(binderHwnd)',
       '        target := E1_FolderBindTabHist("getprev", binderHwnd)',
       '        if (!target || target = binderHwnd || !WinExist("ahk_id " target)) {',
-      '            target := 0',
-      '            for h in WinGetList() {',
-      '                if (h = binderHwnd)',
-      '                    continue',
-      '                c := "", ttl := "", ex := 0',
-      '                try c := WinGetClass("ahk_id " h)',
-      '                if (c = "" || c = "Progman" || c = "WorkerW" || c = "Shell_TrayWnd" || c = "Shell_SecondaryTrayWnd" || c = "NotifyIconOverflowWindow" || c = "Windows.UI.Core.CoreWindow")',
-      '                    continue',
-      '                try ttl := Trim(WinGetTitle("ahk_id " h))',
-      '                if (ttl = "")',
-      '                    continue',
-      '                try ex := WinGetExStyle("ahk_id " h)',
-      '                if (ex & 0x80)',
-      '                    continue',
-      '                target := h',
-      '                break',
+      '            if (IsObject(st) && st.prevHwnd && st.prevHwnd != binderHwnd && WinExist("ahk_id " st.prevHwnd))',
+      '                target := st.prevHwnd',
+      '            else {',
+      '                target := 0',
+      '                for h in WinGetList() {',
+      '                    if (h = binderHwnd)',
+      '                        continue',
+      '                    c := "", ttl := "", ex := 0',
+      '                    try c := WinGetClass("ahk_id " h)',
+      '                    if (c = "" || c = "Progman" || c = "WorkerW" || c = "Shell_TrayWnd" || c = "Shell_SecondaryTrayWnd" || c = "NotifyIconOverflowWindow" || c = "Windows.UI.Core.CoreWindow")',
+      '                        continue',
+      '                    try ttl := Trim(WinGetTitle("ahk_id " h))',
+      '                    if (ttl = "")',
+      '                        continue',
+      '                    try ex := WinGetExStyle("ahk_id " h)',
+      '                    if (ex & 0x80)',
+      '                        continue',
+      '                    target := h',
+      '                    break',
+      '                }',
       '            }',
       '        }',
+      '        if (restoreZ && IsObject(st) && st.wasMin && WinExist("ahk_id " binderHwnd))',
+      '            try WinMinimize("ahk_id " binderHwnd)',
       '        if target {',
       '            try {',
       '                DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
@@ -4255,6 +4288,12 @@ body.module-view #addActionTop{display:none}
       '                    WinRestore("ahk_id " target)',
       '                WinActivate("ahk_id " target)',
       '            }',
+      '        }',
+      '        if (restoreZ && IsObject(st) && !st.wasMin && WinExist("ahk_id " binderHwnd)) {',
+      '            Sleep(15)',
+      '            afterHwnd := (st.prevAbove && st.prevAbove != binderHwnd && WinExist("ahk_id " st.prevAbove)) ? st.prevAbove : ((target && target != binderHwnd && WinExist("ahk_id " target)) ? target : 0)',
+      '            if afterHwnd',
+      '                try DllCall("SetWindowPos", "Ptr", binderHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x13)',
       '        }',
       '        return true',
       '    }',
@@ -6634,8 +6673,8 @@ W_CleanTitle(title) {
           <div class="clip13-field">
             <label>창깜빡 작동 방식</label>
             <select id="wu19WinBlinkMode">
-              <option value="switch" ${state.runtimeSettings.winBlinkMode!=='restore'?'selected':''}>단순 전환 (최근 창 ↔ 이전 창 활성화)</option>
-              <option value="restore" ${state.runtimeSettings.winBlinkMode==='restore'?'selected':''}>원위치 복귀 (재입력 시 깜빡한 창 원래 자리로)</option>
+              <option value="switch" ${state.runtimeSettings.winBlinkMode!=='restore'?'selected':''}>단순전환 (최근 창 ↔ 이전 창 활성화)</option>
+              <option value="restore" ${state.runtimeSettings.winBlinkMode==='restore'?'selected':''}>원위치 (재입력 시 깜빡한 창 원래 자리로)</option>
             </select>
           </div>
         </div>
@@ -6813,9 +6852,20 @@ W_CleanTitle(title) {
           </div>
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
-        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>직전의 활성화된 다른 창으로 깜빡 복귀</b>합니다.</div>`:`
+        ${isFb?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div class="clip13-grid">
+            <div class="clip13-field">
+              <label>바인더 깜빡 방식</label>
+              <select id="wu14FbPeekBehavior">
+                <option value="switch" ${(s.peekBehavior||'switch')!=='restore'?'selected':''}>단순전환 (직전 창 활성화)</option>
+                <option value="restore" ${s.peekBehavior==='restore'?'selected':''}>원위치 (바인더 창 원래 Z순서/최소화로 복귀)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>${s.peekBehavior==='restore'?'바인더 창을 원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전의 활성화된 다른 창으로 단순 전환'}</b>합니다.</div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
+          <div class="clip13-grid" style="${hasRem||peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
             <div class="clip13-field">
               <label>창호출 방식</label>
               <select id="wu14PeekMode">
@@ -6823,6 +6873,13 @@ W_CleanTitle(title) {
                 <option value="1" ${peekMode?'selected':''}>창깜빡 (토글: 위로 / 재입력 시 복귀)</option>
               </select>
             </div>
+            ${peekMode?`<div class="clip13-field">
+              <label>창깜빡 작동 방식</label>
+              <select id="wu14PeekBehavior">
+                <option value="restore" ${(s.peekBehavior||'restore')!=='switch'?'selected':''}>원위치 (원래 Z순서/최소화 복귀)</option>
+                <option value="switch" ${s.peekBehavior==='switch'?'selected':''}>단순전환 (이전 창만 활성화)</option>
+              </select>
+            </div>`:''}
             ${!hasRem?`<div class="clip13-field">
               <label>단독 창호출 모드</label>
               <select id="wu14RecallMode">
@@ -6853,7 +6910,7 @@ W_CleanTitle(title) {
             <div class="clip13-field"><label>순환 시 창 목록 표시</label><select id="wu14AppCycleView"><option value="" ${appCycleView===''?'selected':''}>표시 안 함 (순환만)</option><option value="grid" ${appCycleView==='grid'?'selected':''}>그리드 (타일)</option><option value="list" ${appCycleView==='list'?'selected':''}>리스트 (세로 목록)</option></select></div>
           </div>`:''}
         </div>
-        <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.${appCycleView?` 전환과 동시에 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
+        <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드 (${s.peekBehavior==='switch'?'단순전환':'원위치'})</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 ${s.peekBehavior==='switch'?'원래 보던 창만 다시 활성화':'원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀'}합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.${appCycleView?` 전환과 동시에 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
         ${hasRem&&chromeTabAuto?`<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 확장프로그램 연동 시 탭 내 페이지 이동·새 창 분리 후에도 그대로 호출됩니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:''}`}
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
@@ -6882,6 +6939,10 @@ W_CleanTitle(title) {
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const peekModeEl=$('#wu14PeekMode');
     if(peekModeEl)peekModeEl.onchange=()=>{commit(()=>{s.peekMode=peekModeEl.value==='1';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const peekBehEl=$('#wu14PeekBehavior');
+    if(peekBehEl)peekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=peekBehEl.value==='switch'?'switch':'restore';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const fbPeekBehEl=$('#wu14FbPeekBehavior');
+    if(fbPeekBehEl)fbPeekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=fbPeekBehEl.value==='restore'?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const recallModeEl=$('#wu14RecallMode');
     if(recallModeEl)recallModeEl.onchange=()=>{
       const m=recallModeEl.value;
@@ -7560,13 +7621,15 @@ W_CleanTitle(title) {
             const lbl=api.hotkeyLabel(ws.recall);
             if(lbl){
               const cond=api.hotIfExpr?.(ws.recall)||'';
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              const fbRestore=ws.peekBehavior==='restore'?1:0;
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}", ${fbRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
             }
           }
           continue;
         }
         const chromeTabAuto=ws.chromeTabAuto!==false;
         const peekMode=Boolean(ws.peekMode);
+        const peekRestore=ws.peekBehavior==='switch'?0:1;
         const appExe=String(ws.appExe||'').trim();
         const appRun=String(ws.appRun||'').trim()||appExe;
         const rMode=!hasRem&&(ws.recallMode==='appCycle'||(!ws.recallMode&&appExe))?'appCycle':'';
@@ -7587,7 +7650,7 @@ W_CleanTitle(title) {
               const exeOnly=appExe.replace(/\//g,'\\').split('\\').pop()||appExe;
               const targetSpec=/^explorer\.exe$/i.test(exeOnly)?`ahk_class CabinetWClass ahk_exe ${exeOnly}`:`ahk_exe ${exeOnly}`;
               if(peekMode){
-                bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppPeek("${escAhk14(targetSpec)}", "${escAhk14(appRun)}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+                bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppPeek("${escAhk14(targetSpec)}", "${escAhk14(appRun)}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
                 needAppPeekFn=true;
               }else{
                 const cView=ws.appCycleView||(ws.appCycleGrid?'grid':'');
@@ -7596,7 +7659,7 @@ W_CleanTitle(title) {
                 if(cView)needAppCycleHudFn=true;
               }
             }else if(peekMode){
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotPeek("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotPeek("${sKey}", "${sName}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
               needSlotFns=true;
               needSlotPeekFn=true;
               if(chromeTabAuto)needChromeTabFns=true;
@@ -7649,16 +7712,16 @@ W_CleanTitle(title) {
         fns.push(`E1_WinSlotRecall(slotKey, slotName, viewMode := "list") {\r\n  global E1_WinSlotMap, E1_CycleSeq, E1_CycleSeqTarget, E1_CycleSeqTick\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  if (arr.Length = 1) {\r\n    if !E1_WinSlotActivateEntry(arr[1]) {\r\n      dead := arr[1]\r\n      arr.RemoveAt(1)\r\n      E1_WinSlotMap[slotKey] := arr\r\n      E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(dead), 1, 32))\r\n    }\r\n    return\r\n  }\r\n  tKey := "slot:" slotKey\r\n  list := []\r\n  if (E1_CycleSeq.Length && E1_CycleSeqTarget = tKey && (A_TickCount - E1_CycleSeqTick) <= 1100) {\r\n    for en in E1_CycleSeq {\r\n      for liveEn in arr {\r\n        if E1_WinSlotSameEntry(en, liveEn) {\r\n          list.Push(liveEn)\r\n          break\r\n        }\r\n      }\r\n    }\r\n  }\r\n  if !list.Length\r\n    list := arr.Clone()\r\n  curHwnd := WinExist("A")\r\n  curIdx := 0\r\n  hasTabs := false\r\n  for en in list {\r\n    if (en.kind = "tab") {\r\n      hasTabs := true\r\n      break\r\n    }\r\n  }\r\n${needChromeTabFns?'  if (hasTabs && curHwnd) {\r\n    proc := ""\r\n    try proc := StrLower(WinGetProcessName("ahk_id " curHwnd))\r\n    if (proc = "chrome.exe") {\r\n      curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n      if curTab {\r\n        for i, en in list {\r\n          if E1_WinSlotSameEntry(en, curTab) {\r\n            curIdx := i\r\n            break\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n':''}  if !curIdx {\r\n    for i, en in list {\r\n      if (en.kind = "win" && en.hwnd = curHwnd) {\r\n        curIdx := i\r\n        break\r\n      }\r\n    }\r\n  }\r\n  startIdx := (curIdx > 0) ? Mod(curIdx, list.Length) + 1 : 1\r\n  act := 0, deadList := []\r\n  Loop list.Length {\r\n    tryIdx := Mod(startIdx + A_Index - 2, list.Length) + 1\r\n    cand := list[tryIdx]\r\n    if E1_WinSlotActivateEntry(cand) {\r\n      act := cand\r\n      break\r\n    }\r\n    deadList.Push(cand)\r\n  }\r\n  if deadList.Length {\r\n    for d in deadList {\r\n      for i, en in arr {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          arr.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n      for i, en in list {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          list.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n    }\r\n    E1_WinSlotMap[slotKey] := arr\r\n  }\r\n  if !act {\r\n    E1_WinCycleHudClose()\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다.")\r\n    return\r\n  }\r\n  for i, en in arr {\r\n    if E1_WinSlotSameEntry(en, act) {\r\n      arr.RemoveAt(i)\r\n      arr.InsertAt(1, act)\r\n      break\r\n    }\r\n  }\r\n  E1_WinSlotMap[slotKey] := arr\r\n  E1_CycleSeq := list, E1_CycleSeqTarget := tKey, E1_CycleSeqTick := A_TickCount\r\n  if (list.Length >= 2)\r\n    E1_SlotHudShow(slotKey, tKey, act, slotName, viewMode, list)\r\n  else\r\n    E1_WinCycleHudClose()\r\n}`);
       }
       if(needSlotPeekFn){
-        fns.push(`E1_WinSlotPeek(slotKey, slotName) {\r\n  global E1_WinSlotMap, E1_PeekState\r\n  pKey := "slot:" slotKey\r\n  curHwnd := WinExist("A")\r\n  if E1_PeekState.Has(pKey) {\r\n    st := E1_PeekState[pKey]\r\n    if (st.targetHwnd && curHwnd = st.targetHwnd) {\r\n      samePeek := true\r\n${needChromeTabFns?'      if (st.isTab && st.prevHwnd = st.targetHwnd && IsObject(st.entry)) {\r\n        curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n        if (curTab && !E1_WinSlotSameEntry(curTab, st.entry))\r\n          samePeek := false\r\n      }\r\n':''}      if samePeek {\r\n        E1_PeekState.Delete(pKey)\r\n        E1_WinPeekRestore(st)\r\n        return\r\n      }\r\n    }\r\n    E1_PeekState.Delete(pKey)\r\n  }\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  prevHwnd := curHwnd\r\n  prevTab := 0\r\n  entry := arr[1]\r\n${needChromeTabFns?'  if (entry.kind = "tab" && prevHwnd && prevHwnd = entry.hwnd)\r\n    prevTab := E1_ChromeTabActiveForWin(prevHwnd)\r\n':''}  wasMin := false\r\n  prevAbove := 0\r\n  if (entry.hwnd && WinExist("ahk_id " entry.hwnd)) {\r\n    try wasMin := (WinGetMinMax("ahk_id " entry.hwnd) = -1)\r\n    if !wasMin\r\n      prevAbove := E1_WinZAnchorAbove(entry.hwnd)\r\n  }\r\n  if !E1_WinSlotActivateEntry(entry) {\r\n    arr.RemoveAt(1)\r\n    E1_WinSlotMap[slotKey] := arr\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(entry), 1, 32))\r\n    return\r\n  }\r\n  E1_PeekState[pKey] := {targetHwnd: entry.hwnd, prevHwnd: prevHwnd, prevAbove: prevAbove, wasMin: wasMin, isTab: (entry.kind = "tab"), prevTab: prevTab, entry: entry}\r\n}`);
+        fns.push(`E1_WinSlotPeek(slotKey, slotName, restoreZ := 1) {\r\n  global E1_WinSlotMap, E1_PeekState\r\n  pKey := "slot:" slotKey\r\n  curHwnd := WinExist("A")\r\n  if E1_PeekState.Has(pKey) {\r\n    st := E1_PeekState[pKey]\r\n    if (st.targetHwnd && curHwnd = st.targetHwnd) {\r\n      samePeek := true\r\n${needChromeTabFns?'      if (st.isTab && st.prevHwnd = st.targetHwnd && IsObject(st.entry)) {\r\n        curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n        if (curTab && !E1_WinSlotSameEntry(curTab, st.entry))\r\n          samePeek := false\r\n      }\r\n':''}      if samePeek {\r\n        E1_PeekState.Delete(pKey)\r\n        E1_WinPeekRestore(st, restoreZ)\r\n        return\r\n      }\r\n    }\r\n    E1_PeekState.Delete(pKey)\r\n  }\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  prevHwnd := curHwnd\r\n  prevTab := 0\r\n  entry := arr[1]\r\n${needChromeTabFns?'  if (entry.kind = "tab" && prevHwnd && prevHwnd = entry.hwnd)\r\n    prevTab := E1_ChromeTabActiveForWin(prevHwnd)\r\n':''}  wasMin := false\r\n  prevAbove := 0\r\n  if (entry.hwnd && WinExist("ahk_id " entry.hwnd)) {\r\n    try wasMin := (WinGetMinMax("ahk_id " entry.hwnd) = -1)\r\n    if !wasMin\r\n      prevAbove := E1_WinZAnchorAbove(entry.hwnd)\r\n  }\r\n  if !E1_WinSlotActivateEntry(entry) {\r\n    arr.RemoveAt(1)\r\n    E1_WinSlotMap[slotKey] := arr\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(entry), 1, 32))\r\n    return\r\n  }\r\n  E1_PeekState[pKey] := {targetHwnd: entry.hwnd, prevHwnd: prevHwnd, prevAbove: prevAbove, wasMin: wasMin, isTab: (entry.kind = "tab"), prevTab: prevTab, entry: entry}\r\n}`);
       }
     }
     const winBlinkRestore=(state.runtimeSettings?.winBlinkMode==='restore');
     if(needSlotPeekFn||needAppPeekFn||(needWinHistFn&&winBlinkRestore)){
       fns.push(`E1_WinZAnchorAbove(targetHwnd) {\r\n  if (!targetHwnd || !WinExist("ahk_id " targetHwnd))\r\n    return 0\r\n  tEx := 0\r\n  try tEx := WinGetExStyle("ahk_id " targetHwnd)\r\n  tTop := (tEx & 0x8) != 0\r\n  anchor := 0\r\n  for h in WinGetList() {\r\n    if (h = targetHwnd)\r\n      return anchor\r\n    st := 0, ex := 0\r\n    try st := WinGetStyle("ahk_id " h)\r\n    try ex := WinGetExStyle("ahk_id " h)\r\n    if !(st & 0x10000000)\r\n      continue\r\n    if ((ex & 0x80) && !(ex & 0x40000))\r\n      continue\r\n    if (((ex & 0x8) != 0) != tTop)\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    if (mm = -1)\r\n      continue\r\n    cloaked := 0\r\n    try DllCall("dwmapi\\DwmGetWindowAttribute", "Ptr", h, "UInt", 14, "Int*", &cloaked, "UInt", 4)\r\n    if cloaked\r\n      continue\r\n    if (DllCall("GetWindow", "Ptr", h, "UInt", 4, "Ptr") = targetHwnd)\r\n      continue\r\n    t := ""\r\n    try t := Trim(WinGetTitle("ahk_id " h))\r\n    if (t = "")\r\n      continue\r\n    anchor := h\r\n  }\r\n  return anchor\r\n}`);
-      fns.push(`E1_WinPeekRestore(st) {\r\n  if !IsObject(st)\r\n    return\r\n  targetHwnd := st.targetHwnd, prevHwnd := st.prevHwnd, prevAbove := st.prevAbove, wasMin := st.wasMin\r\n${needChromeTabFns?'  if (st.isTab && IsObject(st.prevTab) && prevHwnd && prevHwnd = targetHwnd) {\r\n    E1_ChromeTabActivateEntry(st.prevTab)\r\n    return\r\n  }\r\n':''}  if (wasMin && targetHwnd && WinExist("ahk_id " targetHwnd))\r\n    try WinMinimize("ahk_id " targetHwnd)\r\n  if (prevHwnd && prevHwnd != targetHwnd && WinExist("ahk_id " prevHwnd)) {\r\n    try WinActivate("ahk_id " prevHwnd)\r\n    Sleep(15)\r\n  }\r\n  if (!wasMin && targetHwnd && WinExist("ahk_id " targetHwnd)) {\r\n    afterHwnd := (prevAbove && prevAbove != targetHwnd && WinExist("ahk_id " prevAbove)) ? prevAbove : ((prevHwnd && prevHwnd != targetHwnd && WinExist("ahk_id " prevHwnd)) ? prevHwnd : 0)\r\n    if afterHwnd\r\n      try DllCall("SetWindowPos", "Ptr", targetHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x13)\r\n  }\r\n}`);
+      fns.push(`E1_WinPeekRestore(st, restoreZ := 1) {\r\n  if !IsObject(st)\r\n    return\r\n  targetHwnd := st.targetHwnd, prevHwnd := st.prevHwnd, prevAbove := st.prevAbove, wasMin := st.wasMin\r\n${needChromeTabFns?'  if (st.isTab && IsObject(st.prevTab) && prevHwnd && prevHwnd = targetHwnd) {\r\n    E1_ChromeTabActivateEntry(st.prevTab)\r\n    return\r\n  }\r\n':''}  if (restoreZ && wasMin && targetHwnd && WinExist("ahk_id " targetHwnd))\r\n    try WinMinimize("ahk_id " targetHwnd)\r\n  if (prevHwnd && prevHwnd != targetHwnd && WinExist("ahk_id " prevHwnd)) {\r\n    try {\r\n      if (WinGetMinMax("ahk_id " prevHwnd) = -1)\r\n        WinRestore("ahk_id " prevHwnd)\r\n      WinActivate("ahk_id " prevHwnd)\r\n    }\r\n    if restoreZ\r\n      Sleep(15)\r\n  }\r\n  if (restoreZ && !wasMin && targetHwnd && WinExist("ahk_id " targetHwnd)) {\r\n    afterHwnd := (prevAbove && prevAbove != targetHwnd && WinExist("ahk_id " prevAbove)) ? prevAbove : ((prevHwnd && prevHwnd != targetHwnd && WinExist("ahk_id " prevHwnd)) ? prevHwnd : 0)\r\n    if afterHwnd\r\n      try DllCall("SetWindowPos", "Ptr", targetHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x13)\r\n  }\r\n}`);
     }
     if(needAppPeekFn){
-      fns.push(`E1_WinAppPeek(target, runCmd) {\r\n  global E1_PeekState\r\n  pKey := "app:" target\r\n  curHwnd := WinExist("A")\r\n  if E1_PeekState.Has(pKey) {\r\n    st := E1_PeekState[pKey]\r\n    E1_PeekState.Delete(pKey)\r\n    if (st.targetHwnd && curHwnd = st.targetHwnd) {\r\n      E1_WinPeekRestore(st)\r\n      return\r\n    }\r\n  }\r\n  if !WinExist(target) {\r\n    try Run(runCmd)\r\n    catch\r\n      E1_WinNotice("프로그램 실행 실패: " runCmd)\r\n    return\r\n  }\r\n  prevHwnd := curHwnd\r\n  list := []\r\n  for h in WinGetList(target) {\r\n    t := ""\r\n    try t := Trim(WinGetTitle("ahk_id " h))\r\n    if (t = "")\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    st := 0, ex := 0\r\n    try st := WinGetStyle("ahk_id " h)\r\n    try ex := WinGetExStyle("ahk_id " h)\r\n    if (mm != -1 && !(st & 0x10000000))\r\n      continue\r\n    if ((ex & 0x80) && !(ex & 0x40000))\r\n      continue\r\n    list.Push(h)\r\n  }\r\n  act := 0\r\n  if list.Length {\r\n    act := (list[1] = prevHwnd && list.Length >= 2) ? list[2] : list[1]\r\n  } else {\r\n    act := WinExist(target)\r\n  }\r\n  if !act\r\n    return\r\n  wasMin := false\r\n  prevAbove := 0\r\n  try wasMin := (WinGetMinMax("ahk_id " act) = -1)\r\n  if !wasMin\r\n    prevAbove := E1_WinZAnchorAbove(act)\r\n  try {\r\n    if wasMin\r\n      WinRestore("ahk_id " act)\r\n    WinActivate("ahk_id " act)\r\n  }\r\n  E1_PeekState[pKey] := {targetHwnd: act, prevHwnd: prevHwnd, prevAbove: prevAbove, wasMin: wasMin, isTab: false, prevTab: 0, entry: 0}\r\n}`);
+      fns.push(`E1_WinAppPeek(target, runCmd, restoreZ := 1) {\r\n  global E1_PeekState\r\n  pKey := "app:" target\r\n  curHwnd := WinExist("A")\r\n  if E1_PeekState.Has(pKey) {\r\n    st := E1_PeekState[pKey]\r\n    E1_PeekState.Delete(pKey)\r\n    if (st.targetHwnd && curHwnd = st.targetHwnd) {\r\n      E1_WinPeekRestore(st, restoreZ)\r\n      return\r\n    }\r\n  }\r\n  if !WinExist(target) {\r\n    try Run(runCmd)\r\n    catch\r\n      E1_WinNotice("프로그램 실행 실패: " runCmd)\r\n    return\r\n  }\r\n  prevHwnd := curHwnd\r\n  list := []\r\n  for h in WinGetList(target) {\r\n    t := ""\r\n    try t := Trim(WinGetTitle("ahk_id " h))\r\n    if (t = "")\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    st := 0, ex := 0\r\n    try st := WinGetStyle("ahk_id " h)\r\n    try ex := WinGetExStyle("ahk_id " h)\r\n    if (mm != -1 && !(st & 0x10000000))\r\n      continue\r\n    if ((ex & 0x80) && !(ex & 0x40000))\r\n      continue\r\n    list.Push(h)\r\n  }\r\n  act := 0\r\n  if list.Length {\r\n    act := (list[1] = prevHwnd && list.Length >= 2) ? list[2] : list[1]\r\n  } else {\r\n    act := WinExist(target)\r\n  }\r\n  if !act\r\n    return\r\n  wasMin := false\r\n  prevAbove := 0\r\n  try wasMin := (WinGetMinMax("ahk_id " act) = -1)\r\n  if !wasMin\r\n    prevAbove := E1_WinZAnchorAbove(act)\r\n  try {\r\n    if wasMin\r\n      WinRestore("ahk_id " act)\r\n    WinActivate("ahk_id " act)\r\n  }\r\n  E1_PeekState[pKey] := {targetHwnd: act, prevHwnd: prevHwnd, prevAbove: prevAbove, wasMin: wasMin, isTab: false, prevTab: 0, entry: 0}\r\n}`);
     }
     if(needAppCycleFn){
       fns.push(`E1_WinAppCycle(target, runCmd, viewMode := "", appLabel := "") {\r\n  global E1_CycleSeq, E1_CycleSeqTarget, E1_CycleSeqTick\r\n  if !WinExist(target) {\r\n    try Run(runCmd)\r\n    catch\r\n      E1_WinNotice("프로그램 실행 실패: " runCmd)\r\n    return\r\n  }\r\n  list := []\r\n  if (E1_CycleSeq.Length && E1_CycleSeqTarget = target && (A_TickCount - E1_CycleSeqTick) <= 1100) {\r\n    for h in E1_CycleSeq {\r\n      if WinExist("ahk_id " h)\r\n        list.Push(h)\r\n    }\r\n  }\r\n  if !list.Length {\r\n    for h in WinGetList(target) {\r\n      t := ""\r\n      try t := Trim(WinGetTitle("ahk_id " h))\r\n      if (t = "")\r\n        continue\r\n      mm := 0\r\n      try mm := WinGetMinMax("ahk_id " h)\r\n      st := 0, ex := 0\r\n      try st := WinGetStyle("ahk_id " h)\r\n      try ex := WinGetExStyle("ahk_id " h)\r\n      if (mm != -1 && !(st & 0x10000000))\r\n        continue\r\n      if ((ex & 0x80) && !(ex & 0x40000))\r\n        continue\r\n      list.Push(h)\r\n    }\r\n  }\r\n  if !list.Length {\r\n    hwnd := WinExist(target)\r\n    try {\r\n      if (WinGetMinMax("ahk_id " hwnd) = -1)\r\n        WinRestore("ahk_id " hwnd)\r\n      WinActivate("ahk_id " hwnd)\r\n    }\r\n    return\r\n  }\r\n  E1_CycleSeq := list, E1_CycleSeqTarget := target, E1_CycleSeqTick := A_TickCount\r\n  curHwnd := WinExist("A")\r\n  curIdx := 0\r\n  for i, h in list {\r\n    if (h = curHwnd) {\r\n      curIdx := i\r\n      break\r\n    }\r\n  }\r\n  act := (curIdx > 0) ? list[Mod(curIdx, list.Length) + 1] : list[1]\r\n  try {\r\n    if (WinGetMinMax("ahk_id " act) = -1)\r\n      WinRestore("ahk_id " act)\r\n    WinActivate("ahk_id " act)\r\n  }\r\n  if (viewMode != "")\r\n    E1_WinCycleHudShow(target, act, appLabel, viewMode, list)\r\n}`);
