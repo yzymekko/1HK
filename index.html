@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v137</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v138</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -606,7 +606,7 @@ function E1_applyDefaultDelay145(node){
       <aside class="files-sidebar" id="filesSidebar">
         <div class="files-side-head">
           <div class="files-side-title"><strong>기타핫키</strong><button type="button" class="keymap-group-toggle1510" id="filesGroupToggle" title="현재 그룹 활성/비활성">ON</button><span id="filesTotalCount">0</span></div>
-          <div id="filesSubtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="filesTabCustom" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="filesTabSolo" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">단독기능</button></div>
+          <div id="filesSubtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="filesTabCustom" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="filesTabSolo" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">고정기능</button></div>
           <div class="keymap-group-row" id="filesGroupRow" style="margin-top:6px"><select id="filesGroup"></select><button type="button" class="keymap-square" id="filesGroupAdd" title="그룹 추가">+</button><button type="button" class="keymap-square" id="filesGroupMore" title="그룹 관리">⋯</button></div>
         </div>
         <label class="files-search" id="filesSearchWrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="filesSearch" placeholder="작업 검색"></label>
@@ -2123,7 +2123,7 @@ body.module-view #addActionTop{display:none}
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       for(const d of ETC_SOLO_DEFS24){
         const eid=`__etcsolo_${d.id}__`;
-        if(eid!==exceptId&&hotkeySignature(state.runtimeSettings.etcSolo.hotkeys?.[d.id])===sig)return{g:{name:'기타핫키 · 단독기능'},a:{name:d.label}};
+        if(eid!==exceptId&&hotkeySignature(state.runtimeSettings.etcSolo.hotkeys?.[d.id])===sig)return{g:{name:'기타핫키 · 고정기능'},a:{name:d.label}};
       }
     }
     return null;
@@ -2140,13 +2140,13 @@ body.module-view #addActionTop{display:none}
     $('#filesGroupRow').style.display='none';
     $('#filesSearchWrap').style.display='none';
     $('#filesRuleHead').style.display='none';
-    $('#filesFootLabel').textContent='Solo AHK';
-    $('#filesKicker').textContent='ETC AHK · SOLO';
-    $('#filesPageTitle').textContent='단독기능';
+    $('#filesFootLabel').textContent='Fixed AHK';
+    $('#filesKicker').textContent='ETC AHK · FIXED';
+    $('#filesPageTitle').textContent='고정기능';
     $('#filesPageDesc').textContent='별도 세부 설정 없이 고정된 기능에 단축키만 지정해 바로 사용합니다.';
     $('#filesDuplicateBtn').style.display='none';
     $('#filesDeleteBtn').style.display='none';
-    if(!layout.hidden){$('#crumbGroup').textContent='기타핫키';$('#crumbAuto').textContent='단독기능';$('#statusGroup').textContent='기타핫키';$('#statusAuto').textContent='단독기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
+    if(!layout.hidden){$('#crumbGroup').textContent='기타핫키';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='기타핫키';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
     $('#filesList').innerHTML=ETC_SOLO_DEFS24.map(d=>{
       const hk=solo.hotkeys[d.id]||EMPTY11();
       const set=hasKey(hk);
@@ -2160,8 +2160,8 @@ body.module-view #addActionTop{display:none}
     });
     const ed=$('#filesEditor');
     ed.innerHTML=`<div class="files-editor wf23-wrap">
-      ${!isOn?`<div class="files-warning">현재 <b>기타핫키 · 단독기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 단독기능 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 단독기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>단독기능 활성</label></section>
+      ${!isOn?`<div class="files-warning">현재 <b>기타핫키 · 고정기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 고정기능 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
+      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 고정기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>고정기능 활성</label></section>
       ${ETC_SOLO_DEFS24.map(d=>{
         const hk=solo.hotkeys[d.id]||EMPTY11();
         const set=hasKey(hk);
@@ -2249,8 +2249,7 @@ body.module-view #addActionTop{display:none}
       ]},
       {title:'탐색기 · 다운로드',tone:'teal',items:[
         {id:'downJump',name:'다운점프',sub:'연타 횟수만큼 최신 N개 복사'},
-        {id:'copyLatestDown',name:'신규다운복사',sub:'미복사 최신 파일 1개씩'},
-        {id:'folderBind',name:'폴더바인딩',sub:'탐색기 창을 바인더 탭으로'}
+        {id:'copyLatestDown',name:'신규다운복사',sub:'미복사 최신 파일 1개씩'}
       ]},
       {title:'선택 파일 정리',tone:'purple',items:[
         {id:'move',name:'파일 이동',sub:'선택 파일을 지정 폴더로'},
@@ -2361,7 +2360,7 @@ body.module-view #addActionTop{display:none}
       const next=state.runtimeSettings.etcSolo.enabled===false;
       commit(()=>{state.runtimeSettings.etcSolo.enabled=next},{render:false});
       markSaving();renderFiles11();
-      toast(next?'기타핫키 단독기능을 사용합니다.':'기타핫키 단독기능을 비활성화했습니다.',next?'good':'');
+      toast(next?'기타핫키 고정기능을 사용합니다.':'기타핫키 고정기능을 비활성화했습니다.',next?'good':'');
       return;
     }
     const g=fGroup();if(!g)return;
@@ -2611,7 +2610,7 @@ body.module-view #addActionTop{display:none}
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       for(const d of window.ETC_SOLO_DEFS24||[]){
         const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
-        if(hk?.key)addHK(hk,`기타핫키 · 단독기능 / ${d.label}`,`__etcsolo_${d.id}__`);
+        if(hk?.key)addHK(hk,`기타핫키 · 고정기능 / ${d.label}`,`__etcsolo_${d.id}__`);
       }
     }
     return issues;
@@ -4722,7 +4721,7 @@ body.module-view #addActionTop{display:none}
         if(!hk?.key&&!hasModOnly)continue;
         const lbl=hotkeyLabel12(hk);
         if(!lbl||!soloCalls[d.id])continue;
-        out.push(`; 기타핫키 · 단독기능 / ${comment(d.label)}`);
+        out.push(`; 기타핫키 · 고정기능 / ${comment(d.label)}`);
         hotIfStart15(hk,out);
         out.push(`${lbl}::`);
         out.push('{');
@@ -6047,6 +6046,35 @@ W_CleanTitle(title) {
         if(!ws.recall||typeof ws.recall!=='object')ws.recall=EMPTY14();
       }
     }
+    if(Array.isArray(state.fileJobGroups)){
+      let migrated=false;
+      for(const fg of state.fileJobGroups){
+        if(!Array.isArray(fg.jobs))continue;
+        const keep=[];
+        for(const j of fg.jobs){
+          if(j&&j.operation==='folderBind'){
+            const targetGrp=state.windowSlotGroups.find(wg=>wg.name===fg.name)||state.windowSlotGroups[0];
+            if(targetGrp&&!targetGrp.slots.some(ws=>ws.id===j.id)){
+              targetGrp.slots.push({
+                id:j.id||uid('wslot'),
+                name:j.name||'폴더바인딩',
+                memo:j.memo||'',
+                enabled:j.enabled!==false,
+                slotKind:'folderBind',
+                remember:j.shortcut&&typeof j.shortcut==='object'?clone(j.shortcut):EMPTY14(),
+                recall:j.bindShortcut&&typeof j.bindShortcut==='object'?clone(j.bindShortcut):EMPTY14()
+              });
+            }
+            migrated=true;
+          }else keep.push(j);
+        }
+        fg.jobs=keep;
+      }
+      if(migrated){
+        state.fileJobs=state.fileJobGroups.flatMap(g=>Array.isArray(g.jobs)?g.jobs:[]);
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch{}
+      }
+    }
     syncWinSlots14();
     if(!Number.isFinite(Number(state.runtimeSettings.defaultActionDelayMs)))state.runtimeSettings.defaultActionDelayMs=100;
     state.runtimeSettings.defaultActionDelayMs=Math.max(0,Math.min(60000,Math.round(Number(state.runtimeSettings.defaultActionDelayMs)||0)));
@@ -6085,11 +6113,15 @@ W_CleanTitle(title) {
     for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)add(a.id,'자동화',`${g.name} / ${a.name}`,a.shortcut);
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)add(r.id,'키매핑',`${g.name} / ${r.name||formatHotkey(r.input)}`,r.input);
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
-    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){add(ws.id+':remember','창버튼',`${ws.name||'창 슬롯'} · 창기억`,ws.remember);add(ws.id+':recall','창버튼',`${ws.name||'창 슬롯'} · 창호출`,ws.recall)}
+    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){
+      const isFb=ws.slotKind==='folderBind';
+      add(ws.id+':remember','창버튼 · 설정기능',`${ws.name||(isFb?'폴더바인딩':'창 슬롯')} · ${isFb?'바인더 설정':'창기억'}`,ws.remember);
+      add(ws.id+':recall','창버튼 · 설정기능',`${ws.name||(isFb?'폴더바인딩':'창 슬롯')} · ${isFb?'바인딩':'창호출'}`,ws.recall);
+    }
     if(state.runtimeSettings?.winLayout?.enabled!==false){
       for(const d of WIN_LAYOUT_DEFS19){
         const hk=state.runtimeSettings?.winLayout?.hotkeys?.[d.id];
-        add(`__wlay_${d.id}__`,'창버튼 · 창기능',d.label,hk);
+        add(`__wlay_${d.id}__`,'창버튼 · 고정기능',d.label,hk);
       }
     }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false){
@@ -6100,7 +6132,7 @@ W_CleanTitle(title) {
     }
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       for(const d of window.ETC_SOLO_DEFS24||[]){
-        add(`__etcsolo_${d.id}__`,'기타핫키 · 단독기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id]);
+        add(`__etcsolo_${d.id}__`,'기타핫키 · 고정기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id]);
       }
     }
     return out;
@@ -6221,7 +6253,7 @@ W_CleanTitle(title) {
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
   const WIN_LAYOUT_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>';
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기억·호출</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">창기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span id="wu14FootLabel">Remember → Recall</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p id="wu14Desc">창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창버튼</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">고정기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.0</span><span id="wu14FootLabel">Window Custom</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창버튼</h1><p id="wu14Desc">창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
   }
   function renderWinLayout19(){
     ensure14();
@@ -6238,14 +6270,14 @@ W_CleanTitle(title) {
     $('#wu14GroupRow').style.display='none';
     $('#wu14SearchWrap').style.display='none';
     $('#wu14RuleHead').style.display='none';
-    $('#wu14FootLabel').textContent='Window Tools';
-    $('#wu14Kicker').textContent='WINDOW TOOLS';
-    $('#wu14Title').textContent='창기능';
+    $('#wu14FootLabel').textContent='Window Fixed';
+    $('#wu14Kicker').textContent='WINDOW BUTTONS · FIXED';
+    $('#wu14Title').textContent='고정기능';
     $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다.';
     $('#wu14Batch').style.display='none';
     $('#wu14Dup').style.display='none';
     $('#wu14Del').style.display='none';
-    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent='창기능';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent='창기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${totalDefs}`}
+    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${totalDefs}`}
     const laySideHtml=WIN_LAYOUT_DEFS19.map(d=>{
       const hk=lay.hotkeys[d.id]||EMPTY14();
       const set=Boolean(hk.key||modifierOnlyInfo156(hk));
@@ -6296,7 +6328,7 @@ W_CleanTitle(title) {
     const ed=$('#wu14Editor');
     ed.innerHTML=`<div class="clip13-editor wf23-wrap">
       ${!isOn?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 <b>창배치(좌·우/확대·축소/채우기)</b>가 <b>OFF</b> 상태입니다. ON으로 켜야 배치 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="clip13-card clip13-hero wf23-hero"><span class="clip13-hero-icon wf23-hero-ico">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong class="wf23-hero-title">창기능 · 배치 / 유틸리티</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${totalDefs}개</b> · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
+      <section class="clip13-card clip13-hero wf23-hero"><span class="clip13-hero-icon wf23-hero-ico">${WIN_LAYOUT_ICON}</span><div class="clip13-hero-copy"><strong class="wf23-hero-title">창버튼 · 고정기능 (배치 / 유틸리티)</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${totalDefs}개</b> · 다중 모니터 &amp; 작업영역 자동 보정</small></div><label class="clip13-switch"><input type="checkbox" id="wu19LayEnabled" ${isOn?'checked':''}>배치 활성</label></section>
       <section class="clip13-card wf23-card">
         <div class="wf23-head">
           <span class="wf23-badge blue">01</span>
@@ -6383,7 +6415,7 @@ W_CleanTitle(title) {
     };
     ed.querySelectorAll('[data-wlay-pick]').forEach(btn=>{
       const id=btn.dataset.wlayPick,def=WIN_LAYOUT_DEFS19.find(x=>x.id===id);
-      btn.onclick=()=>openHotkeyEditor({title:`창기능 · ${def?.label||id}`,value:lay.hotkeys[id]||EMPTY14(),exceptAutoId:`__wlay_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+      btn.onclick=()=>openHotkeyEditor({title:`창버튼 · 고정기능 · ${def?.label||id}`,value:lay.hotkeys[id]||EMPTY14(),exceptAutoId:`__wlay_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
     });
     ed.querySelectorAll('[data-wlay-clear]').forEach(btn=>{
       const id=btn.dataset.wlayClear;
@@ -6391,7 +6423,7 @@ W_CleanTitle(title) {
     });
     ed.querySelectorAll('[data-winhk-pick]').forEach(btn=>{
       const id=btn.dataset.winhkPick,def=WIN_HOTKEY_DEFS14.find(x=>x.id===id);
-      btn.onclick=()=>openHotkeyEditor({title:`창기능 · ${def?.label||id}`,value:whk[id]||EMPTY14(),exceptAutoId:`__win_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+      btn.onclick=()=>openHotkeyEditor({title:`창버튼 · 고정기능 · ${def?.label||id}`,value:whk[id]||EMPTY14(),exceptAutoId:`__win_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
     });
     ed.querySelectorAll('[data-winhk-clear]').forEach(btn=>{
       const id=btn.dataset.winhkClear;
@@ -6414,9 +6446,9 @@ W_CleanTitle(title) {
     $('#wu14GroupRow').style.display='';
     $('#wu14SearchWrap').style.display='';
     $('#wu14RuleHead').style.display='';
-    $('#wu14FootLabel').textContent='Remember → Recall';
-    $('#wu14Kicker').textContent='WINDOW BUTTONS';
-    $('#wu14Desc').textContent='창기억 단축키로 현재 활성 창을 저장하고, 창호출 단축키로 언제든 맨 앞으로 활성화합니다.';
+    $('#wu14FootLabel').textContent='Window Custom';
+    $('#wu14Kicker').textContent='WINDOW BUTTONS · CUSTOM';
+    $('#wu14Desc').textContent='창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.';
     $('#wu14Batch').style.display='';
     $('#wu14Dup').style.display='';
     $('#wu14Del').style.display='';
@@ -6438,30 +6470,33 @@ W_CleanTitle(title) {
       {id:'vscode',label:'VS Code (Code.exe)',exe:'Code.exe',run:'code'},
       {id:'hwp',label:'한글 (Hwp.exe)',exe:'Hwp.exe',run:'Hwp.exe'}
     ];
-    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.peekMode?'창깜빡 peek':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
+    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.slotKind==='folderBind'?'폴더바인딩 바인더':''} ${x.peekMode?'창깜빡 peek':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
     $('#wu14List').innerHTML=list.length?list.map(x=>{
+      const xIsFb=x.slotKind==='folderBind';
       const xHasRem=Boolean(x.remember?.key||modifierOnlyInfo156(x.remember));
       const r1=xHasRem?formatHotkey(x.remember):'미지정';
       const r2=(x.recall?.key||modifierOnlyInfo156(x.recall))?formatHotkey(x.recall):'미지정';
-      const xMode=!xHasRem&&(x.recallMode==='appCycle'||(!x.recallMode&&String(x.appExe||'').trim()))?'appCycle':'';
+      const xMode=!xIsFb&&!xHasRem&&(x.recallMode==='appCycle'||(!x.recallMode&&String(x.appExe||'').trim()))?'appCycle':'';
       const xCycleView=x.appCycleView||(x.appCycleGrid?'grid':'');
       const pkTag=x.peekMode?'창깜빡 · ':'';
-      const subTxt=xMode==='appCycle'&&String(x.appExe||'').trim()?`${pkTag}앱 순환${!x.peekMode&&xCycleView==='list'?'·리스트':!x.peekMode&&xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${pkTag}${r1} → ${r2}`;
-      return `<button type="button" class="clip13-item ${x.id===s?.id?'active':''} ${x.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-wu14="${x.id}"><span class="clip13-item-icon">${WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(x.name)}</strong><small>${esc(subTxt)}</small></span><span class="clip13-badge">${x.enabled===false?'OFF':'ON'}</span></button>`;
+      const subTxt=xIsFb?`폴더바인딩 · ${r1} → ${r2}`:(xMode==='appCycle'&&String(x.appExe||'').trim()?`${pkTag}앱 순환${!x.peekMode&&xCycleView==='list'?'·리스트':!x.peekMode&&xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${pkTag}${r1} → ${r2}`);
+      const badgeTxt=x.enabled===false?'OFF':(xIsFb?'바인딩':'ON');
+      return `<button type="button" class="clip13-item ${x.id===s?.id?'active':''} ${x.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-wu14="${x.id}"><span class="clip13-item-icon">${xIsFb?ICONS.folder:WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(x.name)}</strong><small>${esc(subTxt)}</small></span><span class="clip13-badge">${badgeTxt}</span></button>`;
     }).join(''):`<div class="clip13-empty"><strong>슬롯이 없습니다.</strong>새 슬롯을 만들어 시작하세요.</div>`;
     $('#wu14Title').textContent=s?.name||'창버튼';
     $('#wu14Dup').disabled=!s;
     $('#wu14Del').disabled=!s;
-    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent=g?.name||'';$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent=g?.name||'그룹 없음';$('#statusNodes').textContent=`슬롯 ${total}`}
+    if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창버튼';$('#crumbAuto').textContent=`설정기능 · ${g?.name||''}`;$('#statusGroup').textContent='창버튼';$('#statusAuto').textContent=g?.name||'그룹 없음';$('#statusNodes').textContent=`슬롯 ${total}`}
     const ed=$('#wu14Editor');
     const groupOffNotice=g&&g.enabled===false?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 창버튼 단축키가 생성·실행됩니다.</div>`:'';
     if(!s){ed.innerHTML=`${groupOffNotice}<div class="clip13-empty"><strong>창 슬롯이 없습니다.</strong>왼쪽에서 새 슬롯을 만들거나 상단 「일괄 생성·수정」을 눌러보세요.</div>`;return}
+    const isFb=s.slotKind==='folderBind';
     const chromeTabAuto=s.chromeTabAuto!==false;
     const peekMode=Boolean(s.peekMode);
     const hasRem=Boolean(s.remember?.key||modifierOnlyInfo156(s.remember));
     const hasRec=Boolean(s.recall?.key||modifierOnlyInfo156(s.recall));
     const appExe=String(s.appExe||'').trim(),appRun=String(s.appRun||'').trim();
-    const recallMode=!hasRem&&(s.recallMode==='appCycle'||(!s.recallMode&&appExe))?'appCycle':'';
+    const recallMode=!isFb&&!hasRem&&(s.recallMode==='appCycle'||(!s.recallMode&&appExe))?'appCycle':'';
     const isAppCycle=recallMode==='appCycle'&&Boolean(appExe);
     const appCycleView=s.appCycleView||(s.appCycleGrid?'grid':'');
     const matchedPreset=APP_CYCLE_PRESETS19.find(p=>p.exe&&p.exe.toLowerCase()===appExe.toLowerCase());
@@ -6469,29 +6504,36 @@ W_CleanTitle(title) {
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isAppCycle?`${peekMode?'창깜빡 · ':''}앱 실행·순환${!peekMode&&appCycleView==='list'?' + 창 리스트':!peekMode&&appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`${peekMode?'창깜빡 · ':''}창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`;
+    const heroSub=isFb?`폴더바인딩 · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`${peekMode?'창깜빡 · ':''}앱 실행·순환${!peekMode&&appCycleView==='list'?' + 창 리스트':!peekMode&&appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`${peekMode?'창깜빡 · ':''}창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
-      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
+      <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${isFb?ICONS.folder:WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
+      <section class="clip13-card">
+        <div class="clip13-card-title">기능 종류</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button type="button" class="op-opt25 ${!isFb?'on':''}" data-wukind="winSlot" aria-pressed="${!isFb?'true':'false'}"><strong>창기억 · 창호출</strong><small>창·크롬 탭 기억, 스택 호출, 창깜빡, 앱 순환</small></button>
+          <button type="button" class="op-opt25 ${isFb?'on':''}" data-wukind="folderBind" aria-pressed="${isFb?'true':'false'}"><strong>폴더바인딩</strong><small>탐색기를 바인더 탭으로 통합 · 활성화 · 탭깜빡</small></button>
+        </div>
+      </section>
       <section class="clip13-card">
         <div class="clip13-card-title">기본 설정</div>
         <div class="clip13-grid">
-          <div class="clip13-field"><label>슬롯 이름</label><input id="wu14Name" value="${esc(s.name)}" placeholder="예: 엑셀 메인창"></div>
+          <div class="clip13-field"><label>슬롯 이름</label><input id="wu14Name" value="${esc(s.name)}" placeholder="${isFb?'예: 메인 폴더바인더':'예: 엑셀 메인창'}"></div>
           <div class="clip13-field"><label>메모</label><input id="wu14Memo" value="${esc(s.memo||'')}" placeholder="선택 사항"></div>
         </div>
       </section>
       <section class="clip13-card">
-        <div class="clip13-card-title">창기억 → 창호출 세트</div>
+        <div class="clip13-card-title">${isFb?'폴더바인딩 단축키 세트':'창기억 → 창호출 세트'}</div>
         <div class="clip13-grid">
           <div class="clip13-field">
-            <label>① 창기억 단축키</label>
+            <label>${isFb?'① 바인더 설정 단축키':'① 창기억 단축키'}</label>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Remember">${ICONS.keyboard}<span>${esc(remTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RememberClear" ${hasRem?'':'disabled'} title="단축키 해제">해제</button>
             </div>
           </div>
           <div class="clip13-field">
-            <label>② 창호출 단축키</label>
+            <label>${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Recall">${ICONS.keyboard}<span>${esc(recTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RecallClear" ${hasRec?'':'disabled'} title="단축키 해제">해제</button>
@@ -6499,6 +6541,7 @@ W_CleanTitle(title) {
           </div>
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
+        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 탐색기가 아닌 앱에서 누르면 바인더 창 활성화 · 바인더 창 활성 중 누르면 <b>이전 탭 ↔ 현재 탭 왕복(탭깜빡)</b>으로 작동합니다.</div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
             <div class="clip13-field">
@@ -6539,13 +6582,30 @@ W_CleanTitle(title) {
           </div>`:''}
         </div>
         <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>창호출</b> 단축키를 누르면 <b>${esc(appExe)}</b> 창이 없을 때 새로 실행하고, 다른 창을 보고 있으면 최근 창을 활성화하며, 이미 활성화 상태면 다음 창으로 순환합니다.${appCycleView?` 전환과 동시에 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
-        ${hasRem&&chromeTabAuto?`<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 확장프로그램 연동 시 탭 내 페이지 이동·새 창 분리 후에도 그대로 호출됩니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:''}
+        ${hasRem&&chromeTabAuto?`<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 확장프로그램 연동 시 탭 내 페이지 이동·새 창 분리 후에도 그대로 호출됩니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:''}`}
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
       <div class="clip13-note" style="margin-top:2px;text-align:right;background:transparent;padding-right:2px">변경사항은 자동 저장됩니다.</div>
     </div>`;
-    $('#wu14Remember').onclick=()=>openHotkeyEditor({title:`${s.name} · 창기억 단축키`,value:s.remember,exceptAutoId:`${s.id}:remember`,onApply:v=>{commit(()=>{s.remember=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
-    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · 창호출 단축키`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
+    ed.querySelectorAll('[data-wukind]').forEach(btn=>{
+      btn.onclick=()=>{
+        const nextKind=btn.dataset.wukind==='folderBind'?'folderBind':'winSlot';
+        if((s.slotKind==='folderBind'?'folderBind':'winSlot')===nextKind)return;
+        commit(()=>{
+          if(nextKind==='folderBind'){
+            s.slotKind='folderBind';
+            if(/^창 슬롯(\s+\d+)?$/.test(String(s.name||'').trim()))s.name='폴더바인딩';
+          }else{
+            delete s.slotKind;
+            if(String(s.name||'').trim()==='폴더바인딩')s.name=`창 슬롯 ${g.slots.indexOf(s)+1}`;
+          }
+          syncWinSlots14();
+        },{render:false});
+        markSaving();renderWinUtil14();
+      };
+    });
+    $('#wu14Remember').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?'바인더 설정 단축키':'창기억 단축키'}`,value:s.remember,exceptAutoId:`${s.id}:remember`,onApply:v=>{commit(()=>{s.remember=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
+    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?'바인딩 단축키':'창호출 단축키'}`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14RememberClear').onclick=()=>{commit(()=>{s.remember=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const peekModeEl=$('#wu14PeekMode');
@@ -7208,10 +7268,27 @@ W_CleanTitle(title) {
         if(g.enabled===false)continue;
         for(const ws of g.slots||[]){
         if(ws.enabled===false)continue;
-        const sKey=escAhk14(ws.id),sName=escAhk14(ws.name||'창 슬롯');
+        const sKey=escAhk14(ws.id),sName=escAhk14(ws.name||(ws.slotKind==='folderBind'?'폴더바인딩':'창 슬롯'));
+        const hasRem=Boolean(ws.remember?.key||modifierOnlyInfo156(ws.remember));
+        if(ws.slotKind==='folderBind'){
+          if(hasRem){
+            const lbl=api.hotkeyLabel(ws.remember);
+            if(lbl){
+              const cond=api.hotIfExpr?.(ws.remember)||'';
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindSet("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+            }
+          }
+          if(ws.recall?.key||modifierOnlyInfo156(ws.recall)){
+            const lbl=api.hotkeyLabel(ws.recall);
+            if(lbl){
+              const cond=api.hotIfExpr?.(ws.recall)||'';
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+            }
+          }
+          continue;
+        }
         const chromeTabAuto=ws.chromeTabAuto!==false;
         const peekMode=Boolean(ws.peekMode);
-        const hasRem=Boolean(ws.remember?.key||modifierOnlyInfo156(ws.remember));
         const appExe=String(ws.appExe||'').trim();
         const appRun=String(ws.appRun||'').trim()||appExe;
         const rMode=!hasRem&&(ws.recallMode==='appCycle'||(!ws.recallMode&&appExe))?'appCycle':'';
@@ -10555,9 +10632,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)push(a.shortcut,`자동화 · ${g.name}`,a.name);
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)push(r.input,`키매핑 · ${g.name}`,r.name||'규칙');
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.copy,`클립보드 · ${g.name}`,`${s.name} (복사)`);push(s.paste,`클립보드 · ${g.name}`,`${s.name} (붙여넣기)`);}
-    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.remember,`창버튼 · ${g.name}`,`${s.name} (기억)`);push(s.recall,`창버튼 · ${g.name}`,`${s.name} (호출)`);}
+    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){const isFb=s.slotKind==='folderBind';push(s.remember,`창버튼 · ${g.name}`,`${s.name} (${isFb?'바인더 설정':'기억'})`);push(s.recall,`창버튼 · ${g.name}`,`${s.name} (${isFb?'바인딩':'호출'})`);}
     for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false){if(j.operation==='folderBind'){push(j.shortcut,`기타핫키 · ${g.name}`,`${j.name} (바인더 설정)`);push(j.bindShortcut,`기타핫키 · ${g.name}`,`${j.name} (바인딩)`);}else push(j.shortcut,`기타핫키 · ${g.name}`,j.name);}
-    if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[])push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타핫키 · 단독기능',d.label);
+    if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[])push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타핫키 · 고정기능',d.label);
     return usage;
   }
 
@@ -11437,8 +11514,8 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 (()=>{
   const CAT_META={
     auto:{label:'자동화',color:'#2563eb'},
-    winSlot:{label:'창버튼',color:'#7c3aed'},
-    winLayout:{label:'창기능',color:'#ea580c'},
+    winSlot:{label:'창버튼 · 설정',color:'#7c3aed'},
+    winLayout:{label:'창버튼 · 고정',color:'#ea580c'},
     file:{label:'기타핫키',color:'#16a34a'},
     clip:{label:'클립보드',color:'#db2777'},
     keymap:{label:'키매핑',color:'#0891b2'},
@@ -11631,16 +11708,22 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       const gOn=g.enabled!==false;
       for(const ws of g.slots||[]){
         const on=gOn&&ws.enabled!==false;
-        const nm=ws.name||'창 슬롯';
-        const tag=ws.peekMode?'창깜빡':(ws.recallMode==='appCycle'?'실행·순환':'창호출');
-        push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (기억)`,ws.remember,on);
-        push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (${tag})`,ws.recall,on);
+        const isFb=ws.slotKind==='folderBind';
+        const nm=ws.name||(isFb?'폴더바인딩':'창 슬롯');
+        if(isFb){
+          push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (바인더 설정)`,ws.remember,on);
+          push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (바인딩)`,ws.recall,on);
+        }else{
+          const tag=ws.peekMode?'창깜빡':(ws.recallMode==='appCycle'?'실행·순환':'창호출');
+          push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (기억)`,ws.remember,on);
+          push('winSlot',`창버튼 · ${g.name||'기본'}`,`${nm} (${tag})`,ws.recall,on);
+        }
       }
     }
     const layOn=state.runtimeSettings?.winLayout?.enabled!==false;
     const layNames={left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'};
     for(const [id,lbl] of Object.entries(layNames)){
-      push('winLayout','창기능',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
+      push('winLayout','창버튼 · 고정기능',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
     }
     const utilNames={
       pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',
@@ -11649,7 +11732,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       tabRewind:'탭되감기',tabForward:'탭앞감기',tabBlink:'탭깜빡'
     };
     for(const [id,lbl] of Object.entries(utilNames)){
-      push('winLayout','창기능',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
+      push('winLayout','창버튼 · 고정기능',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
     }
     for(const fg of state.fileJobGroups||[]){
       const gOn=fg.enabled!==false;
@@ -11664,7 +11747,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     }
     const soloOn=state.runtimeSettings?.etcSolo?.enabled!==false;
     for(const d of window.ETC_SOLO_DEFS24||[]){
-      push('file','기타핫키 · 단독기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],soloOn);
+      push('file','기타핫키 · 고정기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],soloOn);
     }
     for(const cg of state.clipboardGroups||[]){
       const gOn=cg.enabled!==false;
