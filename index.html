@@ -4839,7 +4839,8 @@ body.module-view #addActionTop{display:none}
 
   function fileName12(scope){
     const base=scope==='current'?(currentAuto()?.name||'automation'):'yzy-1HK_2.0';
-    return String(base).replace(/[\\/:*?"<>|]+/g,'_').trim()+'.ahk';
+    const ver=(document.getElementById('buildVerBadge')?.textContent||'').trim().replace(/[\\/:*?"<>|\s]+/g,'');
+    return String(base).replace(/[\\/:*?"<>|]+/g,'_').trim()+(ver?`_${ver}`:'')+'.ahk';
   }
   function downloadAHK12(scope){
     const issues=generationIssues12(scope),errors=issues.filter(x=>x.level==='error');
@@ -7766,7 +7767,7 @@ W_CleanTitle(title) {
     }
     return issues;
   }
-  function fileName14(scope){const base=scope==='current'?(currentAuto()?.name||'automation'):'yzy-1HK_2.0';return String(base).replace(/[\\/:*?"<>|]+/g,'_').trim()+'.ahk'}
+  function fileName14(scope){const base=scope==='current'?(currentAuto()?.name||'automation'):'yzy-1HK_2.0';const ver=(document.getElementById('buildVerBadge')?.textContent||'').trim().replace(/[\\/:*?"<>|\s]+/g,'');return String(base).replace(/[\\/:*?"<>|]+/g,'_').trim()+(ver?`_${ver}`:'')+'.ahk'}
   function saveAHK14(scope){const issues=issues14(scope),errors=issues.filter(x=>x.level==='error');if(errors.length){toast(`AHK 생성 전 확인할 오류가 ${errors.length}개 있습니다.`,'warn');openBuilder14(scope);return}downloadText14(fileName14(scope),buildAHK14(scope));toast('AHK v2 파일을 생성했습니다.','good')}
   function openBuilder14(initial='all'){
     document.querySelector('.ahk-overlay')?.remove();let scope=initial;const o=document.createElement('div');o.className='ahk-overlay';o.innerHTML=`<section class="ahk-dialog" role="dialog" aria-modal="true"><div class="ahk-head"><span class="ahk-head-icon">A1</span><div class="ahk-head-copy"><strong>AHK v2 빌드</strong><small>긴급 종료 · 전역 충돌검사 · 2.0 Native</small></div><button class="ahk-close">×</button></div><div class="ahk-body"><div class="ahk-summary" id="ahkSummary14"></div><div id="ahkHealth14"></div><div class="ahk-tabs"><button class="ahk-tab" data-scope="current">현재 자동화</button><button class="ahk-tab" data-scope="all">전체 프로젝트</button></div><div class="ahk-code-wrap"><div class="ahk-code-head"><strong id="ahkCodeName14"></strong><span id="ahkCodeSize14"></span></div><pre class="ahk-code" id="ahkCode14"></pre></div></div><div class="ahk-foot"><button class="btn" id="ahkRuntime14">실행 설정</button><span class="push"></span><button class="btn" id="ahkCopy14">코드 복사</button><button class="btn primary" id="ahkSave14">AHK 저장</button></div></section>`;document.body.append(o);
