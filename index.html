@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v141</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v143</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -2006,9 +2006,11 @@ body.module-view #addActionTop{display:none}
     if(!state.runtimeSettings.etcSolo||typeof state.runtimeSettings.etcSolo!=='object')state.runtimeSettings.etcSolo={enabled:true,hotkeys:{},options:{}};
     if(typeof state.runtimeSettings.etcSolo.enabled!=='boolean')state.runtimeSettings.etcSolo.enabled=true;
     if(!state.runtimeSettings.etcSolo.hotkeys||typeof state.runtimeSettings.etcSolo.hotkeys!=='object')state.runtimeSettings.etcSolo.hotkeys={};
+    if(!state.runtimeSettings.etcSolo.hotkeys2||typeof state.runtimeSettings.etcSolo.hotkeys2!=='object')state.runtimeSettings.etcSolo.hotkeys2={};
     if(!state.runtimeSettings.etcSolo.options||typeof state.runtimeSettings.etcSolo.options!=='object')state.runtimeSettings.etcSolo.options={};
     for(const d of ETC_SOLO_DEFS24){
       if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
+      if(!state.runtimeSettings.etcSolo.hotkeys2[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys2[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys2[d.id]=EMPTY11();
     }
     const legCap=state.runtimeSettings.winHotkeys?.winCapture;
     if(legCap&&(legCap.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(legCap)))){
@@ -2132,6 +2134,8 @@ body.module-view #addActionTop{display:none}
       for(const d of ETC_SOLO_DEFS24){
         const eid=`__etcsolo_${d.id}__`;
         if(eid!==exceptId&&hotkeySignature(state.runtimeSettings.etcSolo.hotkeys?.[d.id])===sig)return{g:{name:'기타핫키 · 고정기능'},a:{name:d.label}};
+        const eid2=`__etcsolo2_${d.id}__`;
+        if(eid2!==exceptId&&hotkeySignature(state.runtimeSettings.etcSolo.hotkeys2?.[d.id])===sig)return{g:{name:'기타핫키 · 고정기능'},a:{name:`${d.label} (보조)`}};
       }
     }
     return null;
@@ -2141,7 +2145,7 @@ body.module-view #addActionTop{display:none}
     const solo=state.runtimeSettings.etcSolo;
     const isOn=solo.enabled!==false;
     const hasKey=hk=>Boolean(hk?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk)));
-    const activeCount=ETC_SOLO_DEFS24.filter(d=>hasKey(solo.hotkeys[d.id])).length;
+    const activeCount=ETC_SOLO_DEFS24.filter(d=>hasKey(solo.hotkeys[d.id])||hasKey(solo.hotkeys2[d.id])).length;
     $('#filesTotalCount').textContent=`${activeCount}/${ETC_SOLO_DEFS24.length}`;
     const gt=$('#filesGroupToggle');
     if(gt){gt.textContent=isOn?'ON':'OFF';gt.classList.toggle('off',!isOn);gt.setAttribute('aria-pressed',isOn?'true':'false')}
@@ -2151,15 +2155,15 @@ body.module-view #addActionTop{display:none}
     $('#filesFootLabel').textContent='Fixed AHK';
     $('#filesKicker').textContent='ETC AHK · FIXED';
     $('#filesPageTitle').textContent='고정기능';
-    $('#filesPageDesc').textContent='별도 세부 설정 없이 고정된 기능에 단축키만 지정해 바로 사용합니다.';
+    $('#filesPageDesc').textContent='별도 세부 설정 없이 고정된 기능에 단축키만 지정해 바로 사용합니다. (+ 버튼으로 보조 단축키 1개 추가 가능)';
     $('#filesDuplicateBtn').style.display='none';
     $('#filesDeleteBtn').style.display='none';
     if(!layout.hidden){$('#crumbGroup').textContent='기타핫키';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='기타핫키';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
     $('#filesList').innerHTML=ETC_SOLO_DEFS24.map(d=>{
-      const hk=solo.hotkeys[d.id]||EMPTY11();
-      const set=hasKey(hk);
-      const txt=set?formatHotkey(hk):'미지정';
-      return `<button type="button" class="files-item ${set?'active':''} ${!isOn?'off':''}" data-etcsolo-jump="${d.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="files-item-badge">${set?'SET':'-'}</span></button>`;
+      const hk=solo.hotkeys[d.id]||EMPTY11(),hk2=solo.hotkeys2[d.id]||EMPTY11();
+      const set1=hasKey(hk),set2=hasKey(hk2),set=set1||set2;
+      const txt=set?[set1?formatHotkey(hk):'',set2?formatHotkey(hk2):''].filter(Boolean).join(' / '):'미지정';
+      return `<button type="button" class="files-item ${set?'active':''} ${!isOn?'off':''}" data-etcsolo-jump="${d.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="files-item-badge">${set?(set1&&set2?'2':'SET'):'-'}</span></button>`;
     }).join('');
     $$('[data-etcsolo-jump]',layout).forEach(b=>b.onclick=()=>{
       const target=$(`#etcSoloCard_${b.dataset.etcsoloJump}`);
@@ -2169,13 +2173,16 @@ body.module-view #addActionTop{display:none}
     const ed=$('#filesEditor');
     ed.innerHTML=`<div class="files-editor wf23-wrap">
       ${!isOn?`<div class="files-warning">현재 <b>기타핫키 · 고정기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 고정기능 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 고정기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>고정기능 활성</label></section>
+      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 고정기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정 (기능당 최대 2개)</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>고정기능 활성</label></section>
       ${ETC_SOLO_DEFS24.map(d=>{
-        const hk=solo.hotkeys[d.id]||EMPTY11();
-        const set=hasKey(hk);
+        const hk=solo.hotkeys[d.id]||EMPTY11(),hk2=solo.hotkeys2[d.id]||EMPTY11();
+        const set=hasKey(hk),set2=hasKey(hk2);
         const txt=set?formatHotkey(hk):'미지정';
+        const txt2=set2?formatHotkey(hk2):'미지정';
         const cf=isOn?findHotkeyConflict(hk,`__etcsolo_${d.id}__`):null;
+        const cf2=isOn&&set2?findHotkeyConflict(hk2,`__etcsolo2_${d.id}__`):null;
         const cfTxt=cf?`${cf.g?.name||''} / ${cf.a?.name||''}`:'';
+        const cf2Txt=cf2?`${cf2.g?.name||''} / ${cf2.a?.name||''}`:'';
         return `<section class="files-card wf23-card" id="etcSoloCard_${d.id}">
           <div class="wf23-head">
             <span class="wf23-badge ${esc(d.badgeClass||'blue')}">${esc(d.badge||'기능')}</span>
@@ -2190,10 +2197,17 @@ body.module-view #addActionTop{display:none}
               <div style="display:flex;gap:6px;align-items:center">
                 <button type="button" class="files-shortcut-button" style="flex:1" data-etcsolo-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>설정</em></button>
                 <button type="button" class="btn" data-etcsolo-clear="${d.id}" ${set?'':'disabled'} title="단축키 해제">해제</button>
+                ${!set2?`<button type="button" class="btn" data-etcsolo-add2="${d.id}" title="보조 단축키 추가 (최대 2개)" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
               </div>
+              ${set2?`<div style="display:flex;gap:6px;align-items:center;margin-top:6px">
+                <span style="font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;padding:0 4px">보조</span>
+                <button type="button" class="files-shortcut-button" style="flex:1;min-height:32px;padding:4px 10px" data-etcsolo-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>설정</em></button>
+                <button type="button" class="btn" data-etcsolo-clear2="${d.id}" title="보조 단축키 제거" style="padding:0 9px;min-width:30px">×</button>
+              </div>`:''}
             </div>
           </div>
           ${cfTxt?`<div class="files-warning" style="margin-top:8px">충돌 · ${esc(cfTxt)}</div>`:''}
+          ${cf2Txt?`<div class="files-warning" style="margin-top:6px">보조 충돌 · ${esc(cf2Txt)}</div>`:''}
           <div class="wf23-solo-guide">${d.descHtml||esc(d.desc)}</div>
         </section>`;
       }).join('')}
@@ -2213,6 +2227,20 @@ body.module-view #addActionTop{display:none}
       const id=btn.dataset.etcsoloClear;
       btn.onclick=()=>{
         commit(()=>{state.runtimeSettings.etcSolo.hotkeys[id]=EMPTY11()},{render:false});
+        markSaving();renderFiles11();
+      };
+    });
+    $$('[data-etcsolo-add2],[data-etcsolo-pick2]',ed).forEach(btn=>{
+      const id=btn.dataset.etcsoloAdd2||btn.dataset.etcsoloPick2,def=ETC_SOLO_DEFS24.find(x=>x.id===id);
+      btn.onclick=()=>openHotkeyEditor({mode:'shortcut',title:`기타핫키 · ${def?.label||id} (보조)`,value:solo.hotkeys2[id]||EMPTY11(),exceptAutoId:`__etcsolo2_${id}__`,onApply:v=>{
+        commit(()=>{state.runtimeSettings.etcSolo.hotkeys2[id]=v||EMPTY11()},{render:false});
+        markSaving();renderFiles11();toast(`${def?.label||id} 보조 단축키를 저장했습니다.`,'good');
+      }});
+    });
+    $$('[data-etcsolo-clear2]',ed).forEach(btn=>{
+      const id=btn.dataset.etcsoloClear2;
+      btn.onclick=()=>{
+        commit(()=>{state.runtimeSettings.etcSolo.hotkeys2[id]=EMPTY11()},{render:false});
         markSaving();renderFiles11();
       };
     });
@@ -2622,6 +2650,8 @@ body.module-view #addActionTop{display:none}
       for(const d of window.ETC_SOLO_DEFS24||[]){
         const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
         if(hk?.key)addHK(hk,`기타핫키 · 고정기능 / ${d.label}`,`__etcsolo_${d.id}__`);
+        const hk2=state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id];
+        if(hk2?.key)addHK(hk2,`기타핫키 · 고정기능 / ${d.label} (보조)`,`__etcsolo2_${d.id}__`);
       }
     }
     return issues;
@@ -4786,17 +4816,19 @@ body.module-view #addActionTop{display:none}
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)'};
       for(const d of window.ETC_SOLO_DEFS24||[]){
-        const hk=state.runtimeSettings?.etcSolo?.hotkeys?.[d.id];
-        const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
-        if(!hk?.key&&!hasModOnly)continue;
-        const lbl=hotkeyLabel12(hk);
-        if(!lbl||!soloCalls[d.id])continue;
-        out.push(`; 기타핫키 · 고정기능 / ${comment(d.label)}`);
-        hotIfStart15(hk,out);
-        out.push(`${lbl}::`);
-        out.push('{');
-        out.push(`    ${soloCalls[d.id]}`);
-        out.push('}');hotIfEnd15(hk,out);out.push('');
+        if(!soloCalls[d.id])continue;
+        for(const [hk,suf] of [[state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],''],[state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id],' (보조)']]){
+          const hasModOnly=typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk);
+          if(!hk?.key&&!hasModOnly)continue;
+          const lbl=hotkeyLabel12(hk);
+          if(!lbl)continue;
+          out.push(`; 기타핫키 · 고정기능 / ${comment(d.label+suf)}`);
+          hotIfStart15(hk,out);
+          out.push(`${lbl}::`);
+          out.push('{');
+          out.push(`    ${soloCalls[d.id]}`);
+          out.push('}');hotIfEnd15(hk,out);out.push('');
+        }
       }
     }
   }
@@ -6086,10 +6118,12 @@ W_CleanTitle(title) {
     if(!state.runtimeSettings.stopHotkey?.key)state.runtimeSettings.stopHotkey=clone(DEFAULT_STOP);
     if(!state.runtimeSettings.addActionHotkey||typeof state.runtimeSettings.addActionHotkey!=='object')state.runtimeSettings.addActionHotkey={ctrl:'',alt:'',shift:'',win:'',key:''};
     if(!state.runtimeSettings.winHotkeys||typeof state.runtimeSettings.winHotkeys!=='object')state.runtimeSettings.winHotkeys={};
+    if(!state.runtimeSettings.winHotkeys2||typeof state.runtimeSettings.winHotkeys2!=='object')state.runtimeSettings.winHotkeys2={};
     for(const d of WIN_HOTKEY_DEFS14){
       if(!state.runtimeSettings.winHotkeys[d.id]||typeof state.runtimeSettings.winHotkeys[d.id]!=='object')state.runtimeSettings.winHotkeys[d.id]=EMPTY14();
+      if(!state.runtimeSettings.winHotkeys2[d.id]||typeof state.runtimeSettings.winHotkeys2[d.id]!=='object')state.runtimeSettings.winHotkeys2[d.id]=EMPTY14();
     }
-    if(!state.runtimeSettings.winLayout||typeof state.runtimeSettings.winLayout!=='object')state.runtimeSettings.winLayout={enabled:true,stepPct:10,hotkeys:{}};
+    if(!state.runtimeSettings.winLayout||typeof state.runtimeSettings.winLayout!=='object')state.runtimeSettings.winLayout={enabled:true,stepPct:10,hotkeys:{},hotkeys2:{}};
     if(typeof state.runtimeSettings.winLayout.enabled!=='boolean')state.runtimeSettings.winLayout.enabled=true;
     if(!Number.isFinite(Number(state.runtimeSettings.winLayout.stepPct)))state.runtimeSettings.winLayout.stepPct=10;
     state.runtimeSettings.winLayout.stepPct=Math.max(5,Math.min(30,Math.round(Number(state.runtimeSettings.winLayout.stepPct)||10)));
@@ -6105,8 +6139,10 @@ W_CleanTitle(title) {
     state.runtimeSettings.leader.timeoutSec=Math.max(0.5,Math.min(10,Math.round(Number(state.runtimeSettings.leader.timeoutSec)*10)/10));
     if(typeof state.runtimeSettings.leader.showTooltip!=='boolean')state.runtimeSettings.leader.showTooltip=true;
     if(!state.runtimeSettings.winLayout.hotkeys||typeof state.runtimeSettings.winLayout.hotkeys!=='object')state.runtimeSettings.winLayout.hotkeys={};
+    if(!state.runtimeSettings.winLayout.hotkeys2||typeof state.runtimeSettings.winLayout.hotkeys2!=='object')state.runtimeSettings.winLayout.hotkeys2={};
     for(const d of WIN_LAYOUT_DEFS19){
       if(!state.runtimeSettings.winLayout.hotkeys[d.id]||typeof state.runtimeSettings.winLayout.hotkeys[d.id]!=='object')state.runtimeSettings.winLayout.hotkeys[d.id]=EMPTY14();
+      if(!state.runtimeSettings.winLayout.hotkeys2[d.id]||typeof state.runtimeSettings.winLayout.hotkeys2[d.id]!=='object')state.runtimeSettings.winLayout.hotkeys2[d.id]=EMPTY14();
     }
     if(!Array.isArray(state.windowSlotGroups)||!state.windowSlotGroups.length){
       const legacy=Array.isArray(state.windowSlots)&&state.windowSlots.length?clone(state.windowSlots):[{id:uid('wslot'),name:'창 슬롯 1',memo:'',enabled:true,remember:EMPTY14(),recall:EMPTY14()}];
@@ -6202,6 +6238,8 @@ W_CleanTitle(title) {
       for(const d of WIN_LAYOUT_DEFS19){
         const hk=state.runtimeSettings?.winLayout?.hotkeys?.[d.id];
         add(`__wlay_${d.id}__`,'창핫키 · 고정기능',d.label,hk);
+        const hk2=state.runtimeSettings?.winLayout?.hotkeys2?.[d.id];
+        add(`__wlay2_${d.id}__`,'창핫키 · 고정기능',`${d.label} (보조)`,hk2);
       }
     }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false){
@@ -6213,6 +6251,7 @@ W_CleanTitle(title) {
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       for(const d of window.ETC_SOLO_DEFS24||[]){
         add(`__etcsolo_${d.id}__`,'기타핫키 · 고정기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id]);
+        add(`__etcsolo2_${d.id}__`,'기타핫키 · 고정기능',`${d.label} (보조)`,state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id]);
       }
     }
     return out;
@@ -6226,6 +6265,8 @@ W_CleanTitle(title) {
     for(const d of WIN_HOTKEY_DEFS14){
       const eid=`__win_${d.id}__`;
       if(except!==eid&&hotkeysConflict15(state.runtimeSettings.winHotkeys?.[d.id],h))return{id:eid,section:'창핫키 · 고정기능',name:d.label};
+      const eid2=`__win2_${d.id}__`;
+      if(except!==eid2&&hotkeysConflict15(state.runtimeSettings.winHotkeys2?.[d.id],h))return{id:eid2,section:'창핫키 · 고정기능',name:`${d.label} (보조)`};
     }
     if(isBarePause14(h)&&except!=='__pause__')return{id:'__pause__',section:'실행 설정',name:'보조 긴급 종료 키 Pause'};
     return hotkeyEntries14('all').find(x=>x.id!==except&&hotkeysConflict15(x.h,h))||null;
@@ -6242,6 +6283,8 @@ W_CleanTitle(title) {
       for(const d of WIN_HOTKEY_DEFS14){
         const seq=leaderSeqOf(state.runtimeSettings?.winHotkeys?.[d.id]);
         if(seq)out.push({seq,section:'창핫키 · 고정기능',name:d.label});
+        const seq2=leaderSeqOf(state.runtimeSettings?.winHotkeys2?.[d.id]);
+        if(seq2)out.push({seq:seq2,section:'창핫키 · 고정기능',name:`${d.label} (보조)`});
       }
     }
     out.sort((a,b)=>a.seq.localeCompare(b.seq));
@@ -6368,9 +6411,12 @@ W_CleanTitle(title) {
     ensure14();
     const lay=state.runtimeSettings.winLayout;
     const whk=state.runtimeSettings.winHotkeys;
+    const lay2=lay.hotkeys2||(lay.hotkeys2={});
+    const whk2=state.runtimeSettings.winHotkeys2||(state.runtimeSettings.winHotkeys2={});
     const isOn=lay.enabled!==false;
-    const layCount=WIN_LAYOUT_DEFS19.filter(d=>Boolean(lay.hotkeys[d.id]?.key||modifierOnlyInfo156(lay.hotkeys[d.id]))).length;
-    const utilCount=WIN_HOTKEY_DEFS14.filter(d=>Boolean(whk[d.id]?.key||modifierOnlyInfo156(whk[d.id]))).length;
+    const hasHk=hk=>Boolean(hk?.key||modifierOnlyInfo156(hk));
+    const layCount=WIN_LAYOUT_DEFS19.filter(d=>hasHk(lay.hotkeys[d.id])||hasHk(lay2[d.id])).length;
+    const utilCount=WIN_HOTKEY_DEFS14.filter(d=>hasHk(whk[d.id])||hasHk(whk2[d.id])).length;
     const totalDefs=WIN_LAYOUT_DEFS19.length+WIN_HOTKEY_DEFS14.length;
     const activeCount=layCount+utilCount;
     $('#wu14Count').textContent=`${activeCount}/${totalDefs}`;
@@ -6382,50 +6428,65 @@ W_CleanTitle(title) {
     $('#wu14FootLabel').textContent='Window Fixed';
     $('#wu14Kicker').textContent='WINDOW BUTTONS · FIXED';
     $('#wu14Title').textContent='고정기능';
-    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다.';
+    $('#wu14Desc').textContent='좌/우 순환 배치, 가로폭 확대·축소, 화면 채우기 및 창·탭 되감기·창고정·창월담·창워프·창치우기/채우기 단축키를 설정합니다. (+ 버튼으로 보조 단축키 1개 추가 가능)';
     $('#wu14Batch').style.display='none';
     $('#wu14Dup').style.display='none';
     $('#wu14Del').style.display='none';
     if(document.body.classList.contains('winutil-view')){$('#crumbGroup').textContent='창핫키';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='창핫키';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${totalDefs}`}
     const laySideHtml=WIN_LAYOUT_DEFS19.map(d=>{
-      const hk=lay.hotkeys[d.id]||EMPTY14();
-      const set=Boolean(hk.key||modifierOnlyInfo156(hk));
-      const txt=set?formatHotkey(hk):'미지정';
-      return `<button type="button" class="clip13-item ${set?'active':''} ${!isOn?'off':''}" data-wlay-jump="lay:${d.id}"><span class="clip13-item-icon">${WIN_LAYOUT_ICON}</span><span class="clip13-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="clip13-badge">${set?'SET':'-'}</span></button>`;
+      const hk=lay.hotkeys[d.id]||EMPTY14(),hk2=lay2[d.id]||EMPTY14();
+      const set1=hasHk(hk),set2=hasHk(hk2),set=set1||set2;
+      const txt=set?[set1?formatHotkey(hk):'',set2?formatHotkey(hk2):''].filter(Boolean).join(' / '):'미지정';
+      return `<button type="button" class="clip13-item ${set?'active':''} ${!isOn?'off':''}" data-wlay-jump="lay:${d.id}"><span class="clip13-item-icon">${WIN_LAYOUT_ICON}</span><span class="clip13-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="clip13-badge">${set?(set1&&set2?'2':'SET'):'-'}</span></button>`;
     }).join('');
     const utilSideHtml=WIN_HOTKEY_DEFS14.map(d=>{
-      const hk=whk[d.id]||EMPTY14();
-      const set=Boolean(hk.key||modifierOnlyInfo156(hk));
-      const txt=set?formatHotkey(hk):'미지정';
-      return `<button type="button" class="clip13-item ${set?'active':''}" data-wlay-jump="util:${d.id}"><span class="clip13-item-icon">${WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="clip13-badge">${set?'SET':'-'}</span></button>`;
+      const hk=whk[d.id]||EMPTY14(),hk2=whk2[d.id]||EMPTY14();
+      const set1=hasHk(hk),set2=hasHk(hk2),set=set1||set2;
+      const txt=set?[set1?formatHotkey(hk):'',set2?formatHotkey(hk2):''].filter(Boolean).join(' / '):'미지정';
+      return `<button type="button" class="clip13-item ${set?'active':''}" data-wlay-jump="util:${d.id}"><span class="clip13-item-icon">${WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="clip13-badge">${set?(set1&&set2?'2':'SET'):'-'}</span></button>`;
     }).join('');
     $('#wu14List').innerHTML=laySideHtml+utilSideHtml;
     const renderKeyField=d=>{
-      const hk=lay.hotkeys[d.id]||EMPTY14();
-      const has=Boolean(hk.key||modifierOnlyInfo156(hk));
-      const txt=has?formatHotkey(hk):'미지정';
+      const hk=lay.hotkeys[d.id]||EMPTY14(),hk2=lay2[d.id]||EMPTY14();
+      const has=hasHk(hk),has2=hasHk(hk2);
+      const txt=has?formatHotkey(hk):'미지정',txt2=has2?formatHotkey(hk2):'미지정';
       const cf=isOn?wuConflict(hk,`__wlay_${d.id}__`):'';
+      const cf2=isOn&&has2?wuConflict(hk2,`__wlay2_${d.id}__`):'';
       return `<div class="clip13-field" id="wlayCard_${d.id}">
         <label>${esc(d.label)}</label>
         <div style="display:flex;gap:6px;align-items:center">
           <button type="button" class="clip13-hotkey" style="flex:1" data-wlay-pick="${d.id}">${ICONS.keyboard}<span>${esc(txt)}</span><small>설정</small></button>
           <button type="button" class="btn" data-wlay-clear="${d.id}" ${has?'':'disabled'} title="단축키 해제">해제</button>
+          ${!has2?`<button type="button" class="btn" data-wlay-add2="${d.id}" title="보조 단축키 추가 (최대 2개)" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
         </div>
+        ${has2?`<div style="display:flex;gap:6px;align-items:center;margin-top:5px">
+          <span style="font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;padding:0 3px">보조</span>
+          <button type="button" class="clip13-hotkey" style="flex:1;min-height:30px;padding:3px 9px" data-wlay-pick2="${d.id}">${ICONS.keyboard}<span>${esc(txt2)}</span><small>설정</small></button>
+          <button type="button" class="btn" data-wlay-clear2="${d.id}" title="보조 단축키 제거" style="padding:0 9px;min-width:30px">×</button>
+        </div>`:''}
         ${cf?`<div class="clip13-note" style="margin-top:6px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(cf)}</div>`:''}
+        ${cf2?`<div class="clip13-note" style="margin-top:4px;border-color:rgba(248,113,113,.35);color:#f87171">보조 충돌 · ${esc(cf2)}</div>`:''}
       </div>`;
     };
     const renderUtilField=d=>{
-      const hk=whk[d.id]||EMPTY14();
-      const has=Boolean(hk.key||modifierOnlyInfo156(hk));
-      const txt=has?formatHotkey(hk):'미지정';
+      const hk=whk[d.id]||EMPTY14(),hk2=whk2[d.id]||EMPTY14();
+      const has=hasHk(hk),has2=hasHk(hk2);
+      const txt=has?formatHotkey(hk):'미지정',txt2=has2?formatHotkey(hk2):'미지정';
       const cf=wuConflict(hk,`__win_${d.id}__`);
+      const cf2=has2?wuConflict(hk2,`__win2_${d.id}__`):'';
       return `<div class="clip13-field" id="wutilCard_${d.id}">
         <label>${esc(d.label)}</label>
         <div style="display:flex;gap:6px;align-items:center">
           <button type="button" class="clip13-hotkey" style="flex:1" data-winhk-pick="${d.id}">${ICONS.keyboard}<span>${esc(txt)}</span><small>설정</small></button>
           <button type="button" class="btn" data-winhk-clear="${d.id}" ${has?'':'disabled'} title="단축키 해제">해제</button>
+          ${!has2?`<button type="button" class="btn" data-winhk-add2="${d.id}" title="보조 단축키 추가 (최대 2개)" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
         </div>
-        <div style="font-size:11px;color:${cf?'#f87171':'var(--muted)'};margin-top:5px">${cf?`충돌 · ${esc(cf)}`:esc(d.desc)}</div>
+        ${has2?`<div style="display:flex;gap:6px;align-items:center;margin-top:5px">
+          <span style="font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;padding:0 3px">보조</span>
+          <button type="button" class="clip13-hotkey" style="flex:1;min-height:30px;padding:3px 9px" data-winhk-pick2="${d.id}">${ICONS.keyboard}<span>${esc(txt2)}</span><small>설정</small></button>
+          <button type="button" class="btn" data-winhk-clear2="${d.id}" title="보조 단축키 제거" style="padding:0 9px;min-width:30px">×</button>
+        </div>`:''}
+        <div style="font-size:11px;color:${cf||cf2?'#f87171':'var(--muted)'};margin-top:5px">${cf?`충돌 · ${esc(cf)}`:(cf2?`보조 충돌 · ${esc(cf2)}`:esc(d.desc))}</div>
       </div>`;
     };
     const snapDefs=WIN_LAYOUT_DEFS19.filter(d=>d.group==='snap');
@@ -6540,6 +6601,14 @@ W_CleanTitle(title) {
       const id=btn.dataset.wlayClear;
       btn.onclick=()=>{commit(()=>{state.runtimeSettings.winLayout.hotkeys[id]=EMPTY14()},{render:false});markSaving();renderWinUtil14()};
     });
+    ed.querySelectorAll('[data-wlay-add2],[data-wlay-pick2]').forEach(btn=>{
+      const id=btn.dataset.wlayAdd2||btn.dataset.wlayPick2,def=WIN_LAYOUT_DEFS19.find(x=>x.id===id);
+      btn.onclick=()=>openHotkeyEditor({title:`창핫키 · 고정기능 · ${def?.label||id} (보조)`,value:lay2[id]||EMPTY14(),exceptAutoId:`__wlay2_${id}__`,onApply:v=>{commit(()=>{if(!state.runtimeSettings.winLayout.hotkeys2)state.runtimeSettings.winLayout.hotkeys2={};state.runtimeSettings.winLayout.hotkeys2[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+    });
+    ed.querySelectorAll('[data-wlay-clear2]').forEach(btn=>{
+      const id=btn.dataset.wlayClear2;
+      btn.onclick=()=>{commit(()=>{if(!state.runtimeSettings.winLayout.hotkeys2)state.runtimeSettings.winLayout.hotkeys2={};state.runtimeSettings.winLayout.hotkeys2[id]=EMPTY14()},{render:false});markSaving();renderWinUtil14()};
+    });
     ed.querySelectorAll('[data-winhk-pick]').forEach(btn=>{
       const id=btn.dataset.winhkPick,def=WIN_HOTKEY_DEFS14.find(x=>x.id===id);
       btn.onclick=()=>openHotkeyEditor({title:`창핫키 · 고정기능 · ${def?.label||id}`,value:whk[id]||EMPTY14(),exceptAutoId:`__win_${id}__`,onApply:v=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
@@ -6547,6 +6616,14 @@ W_CleanTitle(title) {
     ed.querySelectorAll('[data-winhk-clear]').forEach(btn=>{
       const id=btn.dataset.winhkClear;
       btn.onclick=()=>{commit(()=>{state.runtimeSettings.winHotkeys[id]=EMPTY14()},{render:false});markSaving();renderWinUtil14()};
+    });
+    ed.querySelectorAll('[data-winhk-add2],[data-winhk-pick2]').forEach(btn=>{
+      const id=btn.dataset.winhkAdd2||btn.dataset.winhkPick2,def=WIN_HOTKEY_DEFS14.find(x=>x.id===id);
+      btn.onclick=()=>openHotkeyEditor({title:`창핫키 · 고정기능 · ${def?.label||id} (보조)`,value:whk2[id]||EMPTY14(),exceptAutoId:`__win2_${id}__`,onApply:v=>{commit(()=>{if(!state.runtimeSettings.winHotkeys2)state.runtimeSettings.winHotkeys2={};state.runtimeSettings.winHotkeys2[id]=v||EMPTY14()},{render:false});markSaving();renderWinUtil14()}});
+    });
+    ed.querySelectorAll('[data-winhk-clear2]').forEach(btn=>{
+      const id=btn.dataset.winhkClear2;
+      btn.onclick=()=>{commit(()=>{if(!state.runtimeSettings.winHotkeys2)state.runtimeSettings.winHotkeys2={};state.runtimeSettings.winHotkeys2[id]=EMPTY14()},{render:false});markSaving();renderWinUtil14()};
     });
   }
   function renderWinUtil14(){
@@ -7344,23 +7421,28 @@ W_CleanTitle(title) {
     const bindings=[];
     let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false;
     for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinClearAll()'},{id:'winRestoreAll',call:'E1_WinRestoreAll()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'winBlink',call:'E1_WinBlink()'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'},{id:'tabBlink',call:'E1_TabBlink()'}]){
-      const hk=state.runtimeSettings.winHotkeys?.[d.id];
-      if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
-      const lbl=api.hotkeyLabel(hk);
-      if(!lbl)continue;
-      const cond=api.hotIfExpr?.(hk)||'';
-      bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.call}\r\n${cond?'#HotIf\r\n':''}`);
-      if(d.id==='pinTop')needPinFn=true;
-      if(d.id==='monitorHop')needMonitorHopFn=true;
-      if(d.id==='desktopHop')needHopFn=true;
-      if(d.id==='winClear'||d.id==='winRestoreAll')needWinClearFn=true;
-      if(d.id==='winRewind'||d.id==='winForward'||d.id==='winBlink')needWinHistFn=true;
-      if(d.id==='tabRewind'||d.id==='tabForward'||d.id==='tabBlink'){needTabHistFn=true;needChromeTabFns=true;}
+      for(const hk of [state.runtimeSettings.winHotkeys?.[d.id],state.runtimeSettings.winHotkeys2?.[d.id]]){
+        if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
+        const lbl=api.hotkeyLabel(hk);
+        if(!lbl)continue;
+        const cond=api.hotIfExpr?.(hk)||'';
+        bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${d.call}\r\n${cond?'#HotIf\r\n':''}`);
+        if(d.id==='pinTop')needPinFn=true;
+        if(d.id==='monitorHop')needMonitorHopFn=true;
+        if(d.id==='desktopHop')needHopFn=true;
+        if(d.id==='winClear'||d.id==='winRestoreAll')needWinClearFn=true;
+        if(d.id==='winRewind'||d.id==='winForward'||d.id==='winBlink')needWinHistFn=true;
+        if(d.id==='tabRewind'||d.id==='tabForward'||d.id==='tabBlink'){needTabHistFn=true;needChromeTabFns=true;}
+      }
     }
     if(scope==='all'&&state.runtimeSettings?.etcSolo?.enabled!==false){
-      const capHk=state.runtimeSettings?.etcSolo?.hotkeys?.winCapture;
-      const capClipHk=state.runtimeSettings?.etcSolo?.hotkeys?.winCaptureClip;
-      if(capHk?.key||modifierOnlyInfo156(capHk)||capClipHk?.key||modifierOnlyInfo156(capClipHk))needWinCapFn=true;
+      const capHks=[
+        state.runtimeSettings?.etcSolo?.hotkeys?.winCapture,
+        state.runtimeSettings?.etcSolo?.hotkeys2?.winCapture,
+        state.runtimeSettings?.etcSolo?.hotkeys?.winCaptureClip,
+        state.runtimeSettings?.etcSolo?.hotkeys2?.winCaptureClip
+      ];
+      if(capHks.some(h=>h?.key||modifierOnlyInfo156(h)))needWinCapFn=true;
     }
     if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
       const lay=state.runtimeSettings.winLayout;
@@ -7373,13 +7455,14 @@ W_CleanTitle(title) {
         fill:'E1_WinLayoutFill()'
       };
       for(const d of WIN_LAYOUT_DEFS19){
-        const hk=lay?.hotkeys?.[d.id];
-        if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
-        const lbl=api.hotkeyLabel(hk);
-        if(!lbl)continue;
-        const cond=api.hotIfExpr?.(hk)||'';
-        bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${layCalls[d.id]}\r\n${cond?'#HotIf\r\n':''}`);
-        needWinLayoutFn=true;
+        for(const hk of [lay?.hotkeys?.[d.id],lay?.hotkeys2?.[d.id]]){
+          if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
+          const lbl=api.hotkeyLabel(hk);
+          if(!lbl)continue;
+          const cond=api.hotIfExpr?.(hk)||'';
+          bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::${layCalls[d.id]}\r\n${cond?'#HotIf\r\n':''}`);
+          needWinLayoutFn=true;
+        }
       }
     }
     if(scope==='all'){
@@ -7739,23 +7822,29 @@ W_CleanTitle(title) {
     if(isBarePause14(stop))issues.push({level:'error',where:'실행 설정',msg:'Pause는 보조 긴급 종료 키로 이미 예약되어 있습니다.'});
     const entries=hotkeyEntries14(scope);
     const ldr=state.runtimeSettings.leader,ldrItems=leaderEntries14(scope);
+    const winUtilItems=[];
+    for(const d of WIN_HOTKEY_DEFS14){
+      const h1=state.runtimeSettings.winHotkeys?.[d.id];
+      if(h1?.key||modifierOnlyInfo156(h1))winUtilItems.push({label:d.label,h:h1});
+      const h2=state.runtimeSettings.winHotkeys2?.[d.id];
+      if(h2?.key||modifierOnlyInfo156(h2))winUtilItems.push({label:`${d.label} (보조)`,h:h2});
+    }
     if(ldr?.enabled!==false&&ldr?.hotkey?.key){
       if(hotkeysConflict15(ldr.hotkey,stop))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:'긴급 종료 키와 겹칩니다.'});
       if(isBarePause14(ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:'Pause는 보조 긴급 종료 키로 예약되어 있습니다.'});
       for(const e of entries)if(hotkeysConflict15(e.h,ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:`${e.section} · ${e.name} 단축키와 겹칩니다.`});
-      for(const d of WIN_HOTKEY_DEFS14){const wh=state.runtimeSettings.winHotkeys?.[d.id];if((wh?.key||modifierOnlyInfo156(wh))&&hotkeysConflict15(wh,ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:`창핫키 · 고정기능(${d.label}) 단축키와 겹칩니다.`})}
+      for(const wi of winUtilItems)if(hotkeysConflict15(wi.h,ldr.hotkey))issues.push({level:'error',where:'실행 설정 · 리더 키',msg:`창핫키 · 고정기능(${wi.label}) 단축키와 겹칩니다.`});
     }else if(ldrItems.length&&ldr?.enabled===false){
       issues.push({level:'warn',where:'실행 설정 · 리더 키',msg:`리더키 시퀀스가 ${ldrItems.length}개 설정되어 있지만 리더 키가 꺼져 있습니다.`});
     }
     for(const e of entries){if(hotkeysConflict15(e.h,stop))issues.push({level:'error',where:`${e.section} · ${e.name}`,msg:'긴급 종료 키와 겹칩니다.'});if(isBarePause14(e.h))issues.push({level:'error',where:`${e.section} · ${e.name}`,msg:'Pause는 보조 긴급 종료 키로 예약되어 있습니다.'})}
-    for(let i=0;i<WIN_HOTKEY_DEFS14.length;i++){
-      const d=WIN_HOTKEY_DEFS14[i],h=state.runtimeSettings.winHotkeys?.[d.id];
-      if(!h?.key&&!modifierOnlyInfo156(h))continue;
-      const where=`실행 설정 · 창 유틸(${d.label})`;
+    for(let i=0;i<winUtilItems.length;i++){
+      const wi=winUtilItems[i],h=wi.h;
+      const where=`실행 설정 · 창 유틸(${wi.label})`;
       if(hotkeysConflict15(h,stop))issues.push({level:'error',where,msg:'긴급 종료 키와 겹칩니다.'});
       if(isBarePause14(h))issues.push({level:'error',where,msg:'Pause는 보조 긴급 종료 키로 예약되어 있습니다.'});
       for(const e of entries)if(hotkeysConflict15(e.h,h))issues.push({level:'error',where,msg:`${e.section} · ${e.name} 단축키와 겹칩니다.`});
-      for(let j=i+1;j<WIN_HOTKEY_DEFS14.length;j++){const d2=WIN_HOTKEY_DEFS14[j],h2=state.runtimeSettings.winHotkeys?.[d2.id];if((h2?.key||modifierOnlyInfo156(h2))&&hotkeysConflict15(h,h2))issues.push({level:'error',where,msg:`${d2.label} 단축키와 겹칩니다.`})}
+      for(let j=i+1;j<winUtilItems.length;j++){if(hotkeysConflict15(h,winUtilItems[j].h))issues.push({level:'error',where,msg:`${winUtilItems[j].label} 단축키와 겹칩니다.`})}
     }
     const wuEntries=entries.filter(e=>e.section==='창핫키 · 설정기능');
     for(const we of wuEntries){
@@ -10905,7 +10994,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.copy,`클립보드 · ${g.name}`,`${s.name} (복사)`);push(s.paste,`클립보드 · ${g.name}`,`${s.name} (붙여넣기)`);}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){const isFb=s.slotKind==='folderBind';push(s.remember,`창핫키 · ${g.name}`,`${s.name} (${isFb?'바인더 설정':'기억'})`);push(s.recall,`창핫키 · ${g.name}`,`${s.name} (${isFb?'바인딩':'호출'})`);}
     for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false){if(j.operation==='folderBind'){push(j.shortcut,`기타핫키 · ${g.name}`,`${j.name} (바인더 설정)`);push(j.bindShortcut,`기타핫키 · ${g.name}`,`${j.name} (바인딩)`);}else push(j.shortcut,`기타핫키 · ${g.name}`,j.name);}
-    if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[])push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타핫키 · 고정기능',d.label);
+    if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[]){push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타핫키 · 고정기능',d.label);push(state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id],'기타핫키 · 고정기능',`${d.label} (보조)`);}
+    for(const [id,lbl] of Object.entries({left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'})){push(state.runtimeSettings?.winLayout?.hotkeys?.[id],'창핫키 · 고정기능',lbl);push(state.runtimeSettings?.winLayout?.hotkeys2?.[id],'창핫키 · 고정기능',`${lbl} (보조)`);}
+    for(const [id,lbl] of Object.entries({pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',winClear:'창치우기',winRestoreAll:'창채우기',winRewind:'창되감기',winForward:'창앞감기',winBlink:'창깜빡',tabRewind:'탭되감기',tabForward:'탭앞감기',tabBlink:'탭깜빡'})){push(state.runtimeSettings?.winHotkeys?.[id],'창핫키 · 고정기능',lbl);push(state.runtimeSettings?.winHotkeys2?.[id],'창핫키 · 고정기능',`${lbl} (보조)`);}
     return usage;
   }
 
@@ -11995,6 +12086,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const layNames={left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'};
     for(const [id,lbl] of Object.entries(layNames)){
       push('winLayout','창핫키 · 고정기능',lbl,state.runtimeSettings?.winLayout?.hotkeys?.[id],layOn);
+      push('winLayout','창핫키 · 고정기능',`${lbl} (보조)`,state.runtimeSettings?.winLayout?.hotkeys2?.[id],layOn);
     }
     const utilNames={
       pinTop:'창고정',monitorHop:'창월담',desktopHop:'창워프',
@@ -12004,6 +12096,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     };
     for(const [id,lbl] of Object.entries(utilNames)){
       push('winLayout','창핫키 · 고정기능',lbl,state.runtimeSettings?.winHotkeys?.[id],true);
+      push('winLayout','창핫키 · 고정기능',`${lbl} (보조)`,state.runtimeSettings?.winHotkeys2?.[id],true);
     }
     for(const fg of state.fileJobGroups||[]){
       const gOn=fg.enabled!==false;
@@ -12019,6 +12112,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const soloOn=state.runtimeSettings?.etcSolo?.enabled!==false;
     for(const d of window.ETC_SOLO_DEFS24||[]){
       push('file','기타핫키 · 고정기능',d.label,state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],soloOn);
+      push('file','기타핫키 · 고정기능',`${d.label} (보조)`,state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id],soloOn);
     }
     for(const cg of state.clipboardGroups||[]){
       const gOn=cg.enabled!==false;
