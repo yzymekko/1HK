@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v147</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v148</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -6631,7 +6631,7 @@ W_CleanTitle(title) {
       const cf=wuConflict(hk,`__win_${d.id}__`);
       const cf2=has2?wuConflict(hk2,`__win2_${d.id}__`):'';
       return `<div class="clip13-field" id="wutilCard_${d.id}">
-        <label>${esc(d.label)}</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">${esc(d.label)}</label>${d.id==='winBlink'?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu19WinBlinkMode" ${state.runtimeSettings.winBlinkMode==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
         <div style="display:flex;gap:6px;align-items:center">
           <button type="button" class="clip13-hotkey" style="flex:1" data-winhk-pick="${d.id}">${ICONS.keyboard}<span>${esc(txt)}</span><small>설정</small></button>
           <button type="button" class="btn" data-winhk-clear="${d.id}" ${has?'':'disabled'} title="단축키 해제">해제</button>
@@ -6706,18 +6706,9 @@ W_CleanTitle(title) {
           </div>
         </div>
         <div class="clip13-grid">${histDefs.map(renderUtilField).join('')}</div>
-        <div class="clip13-grid" style="margin-top:10px">
-          <div class="clip13-field">
-            <label>되감기 사용 인정 시간 (초 · 기본 3초, 0=끔)</label>
-            <input type="number" id="wu19HistSettle" min="0" max="60" step="0.5" value="${state.runtimeSettings.winHistSettleSec}">
-          </div>
-          <div class="clip13-field">
-            <label>창깜빡 작동 방식</label>
-            <select id="wu19WinBlinkMode">
-              <option value="switch" ${state.runtimeSettings.winBlinkMode!=='restore'?'selected':''}>단순전환 (최근 창 ↔ 이전 창 활성화)</option>
-              <option value="restore" ${state.runtimeSettings.winBlinkMode==='restore'?'selected':''}>원위치 (재입력 시 깜빡한 창 원래 자리로)</option>
-            </select>
-          </div>
+        <div class="clip13-field" style="margin-top:10px;max-width:280px">
+          <label>되감기 사용 인정 시간 (초 · 기본 3초, 0=끔)</label>
+          <input type="number" id="wu19HistSettle" min="0" max="60" step="0.5" value="${state.runtimeSettings.winHistSettleSec}">
         </div>
         <div class="clip13-note" id="wu19HistSettleNote" style="margin-top:10px">${state.runtimeSettings.winHistSettleSec>0?`창되감기·탭되감기(A→B) 후 <b>${state.runtimeSettings.winHistSettleSec}초</b> 이내에 다시 누르면 이전 이력(B→C)으로 계속 거슬러 올라가고, <b>${state.runtimeSettings.winHistSettleSec}초</b>가 지난 뒤 다시 누르면 B를 사용한 것으로 보아 직전(B→A)으로 돌아갑니다. <b>창앞감기·탭앞감기</b>는 그대로 동작합니다. (탭되감기/앞감기는 크롬, 탭깜빡은 크롬·탐색기에서 작동)`:`사용 인정 시간이 꺼져 있어(0초) 시간 경과와 관계없이 항상 이전 이력 순서대로 되감습니다. (탭되감기/앞감기는 크롬, 탭깜빡은 크롬·탐색기에서 작동)`}</div>
         <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -6739,7 +6730,7 @@ W_CleanTitle(title) {
     </div>`;
     $('#wu19LayEnabled').onchange=()=>{commit(()=>{state.runtimeSettings.winLayout.enabled=$('#wu19LayEnabled').checked},{render:false});markSaving();renderWinUtil14()};
     $('#wu19LayStep').onchange=()=>{commit(()=>{state.runtimeSettings.winLayout.stepPct=Number($('#wu19LayStep').value)||10},{render:false});markSaving()};
-    $('#wu19WinBlinkMode').onchange=()=>{commit(()=>{state.runtimeSettings.winBlinkMode=$('#wu19WinBlinkMode').value==='restore'?'restore':'switch'},{render:false});markSaving()};
+    const wbEl=$('#wu19WinBlinkMode');if(wbEl)wbEl.onchange=()=>{commit(()=>{state.runtimeSettings.winBlinkMode=wbEl.checked?'restore':'switch'},{render:false});markSaving()};
     $('#wu19HistSettle').onchange=()=>{
       const raw=Number($('#wu19HistSettle').value);
       const val=Number.isFinite(raw)?Math.max(0,Math.min(60,Math.round(raw*10)/10)):3;
@@ -6885,7 +6876,7 @@ W_CleanTitle(title) {
             </div>
           </div>
           <div class="clip13-field">
-            <label>${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>${isFb?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Recall">${ICONS.keyboard}<span>${esc(recTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RecallClear" ${hasRec?'':'disabled'} title="단축키 해제">해제</button>
@@ -6893,34 +6884,16 @@ W_CleanTitle(title) {
           </div>
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
-        ${isFb?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div class="clip13-grid">
-            <div class="clip13-field">
-              <label>바인더 깜빡 방식</label>
-              <select id="wu14FbPeekBehavior">
-                <option value="switch" ${(s.peekBehavior||'switch')!=='restore'?'selected':''}>단순전환 (직전 창 활성화)</option>
-                <option value="restore" ${s.peekBehavior==='restore'?'selected':''}>원위치 (바인더 창 원래 Z순서/최소화로 복귀)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>${s.peekBehavior==='restore'?'바인더 창을 원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전의 활성화된 다른 창으로 단순 전환'}</b>합니다.</div>`:`
+        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>${s.peekBehavior==='restore'?'바인더 창을 원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전의 활성화된 다른 창으로 단순 전환'}</b>합니다.</div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div class="clip13-grid" style="${hasRem||peekMode||recallMode==='appCycle'?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
+          <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
             <div class="clip13-field">
-              <label>창호출 방식</label>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">창호출 방식</label>${peekMode||(!hasRem&&recallMode==='appCycle')?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
               <select id="wu14PeekMode">
                 <option value="0" ${!peekMode?'selected':''}>일반 호출 (전환 유지)</option>
                 <option value="1" ${peekMode?'selected':''}>창깜빡 (토글: 위로 / 재입력 시 복귀)</option>
               </select>
             </div>
-            ${peekMode||(!hasRem&&recallMode==='appCycle')?`<div class="clip13-field">
-              <label>${peekMode?'창깜빡 작동 방식':'창 1개 시 깜빡 방식'}</label>
-              <select id="wu14PeekBehavior">
-                <option value="restore" ${(s.peekBehavior||'restore')!=='switch'?'selected':''}>원위치 (원래 Z순서/최소화 복귀)</option>
-                <option value="switch" ${s.peekBehavior==='switch'?'selected':''}>단순전환 (이전 창만 활성화)</option>
-              </select>
-            </div>`:''}
             ${!hasRem?`<div class="clip13-field">
               <label>단독 창호출 모드</label>
               <select id="wu14RecallMode">
@@ -6951,7 +6924,7 @@ W_CleanTitle(title) {
             <div class="clip13-field"><label>순환 시 창 목록 표시</label><select id="wu14AppCycleView"><option value="" ${appCycleView===''?'selected':''}>표시 안 함 (순환만)</option><option value="grid" ${appCycleView==='grid'?'selected':''}>그리드 (타일)</option><option value="list" ${appCycleView==='list'?'selected':''}>리스트 (세로 목록)</option></select></div>
           </div>`:''}
         </div>
-        <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드 (${s.peekBehavior==='switch'?'단순전환':'원위치'})</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 ${s.peekBehavior==='switch'?'원래 보던 창만 다시 활성화':'원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀'}합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>${esc(appExe)}</b> 창이 없으면 새로 실행, <b>1개만 열려 있으면 창깜빡(${s.peekBehavior==='switch'?'단순전환':'원위치'})</b>으로 작동하고, 2개 이상 열려 있으면 창을 순환합니다.${appCycleView?` 2개 이상 순환 시 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
+        <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드 (${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 ${s.peekBehavior==='restore'?'원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀':'원래 보던 창만 다시 활성화'}합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>${esc(appExe)}</b> 창이 없으면 새로 실행, <b>1개만 열려 있으면 창깜빡(${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>으로 작동하고, 2개 이상 열려 있으면 창을 순환합니다.${appCycleView?` 2개 이상 순환 시 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
         ${hasRem&&chromeTabAuto?`<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 확장프로그램 연동 시 탭 내 페이지 이동·새 창 분리 후에도 그대로 호출됩니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:''}`}
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
@@ -6981,9 +6954,9 @@ W_CleanTitle(title) {
     const peekModeEl=$('#wu14PeekMode');
     if(peekModeEl)peekModeEl.onchange=()=>{commit(()=>{s.peekMode=peekModeEl.value==='1';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const peekBehEl=$('#wu14PeekBehavior');
-    if(peekBehEl)peekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=peekBehEl.value==='switch'?'switch':'restore';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    if(peekBehEl)peekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=peekBehEl.checked?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const fbPeekBehEl=$('#wu14FbPeekBehavior');
-    if(fbPeekBehEl)fbPeekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=fbPeekBehEl.value==='restore'?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    if(fbPeekBehEl)fbPeekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=fbPeekBehEl.checked?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const recallModeEl=$('#wu14RecallMode');
     if(recallModeEl)recallModeEl.onchange=()=>{
       const m=recallModeEl.value;
@@ -7670,7 +7643,7 @@ W_CleanTitle(title) {
         }
         const chromeTabAuto=ws.chromeTabAuto!==false;
         const peekMode=Boolean(ws.peekMode);
-        const peekRestore=ws.peekBehavior==='switch'?0:1;
+        const peekRestore=ws.peekBehavior==='restore'?1:0;
         const appExe=String(ws.appExe||'').trim();
         const appRun=String(ws.appRun||'').trim()||appExe;
         const rMode=!hasRem&&(ws.recallMode==='appCycle'||(!ws.recallMode&&appExe))?'appCycle':'';
