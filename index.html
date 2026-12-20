@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v148</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v149</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -6631,7 +6631,7 @@ W_CleanTitle(title) {
       const cf=wuConflict(hk,`__win_${d.id}__`);
       const cf2=has2?wuConflict(hk2,`__win2_${d.id}__`):'';
       return `<div class="clip13-field" id="wutilCard_${d.id}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">${esc(d.label)}</label>${d.id==='winBlink'?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu19WinBlinkMode" ${state.runtimeSettings.winBlinkMode==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
+        <div class="e1-field-head"><label>${esc(d.label)}</label>${d.id==='winBlink'?`<label class="e1-inline-chk" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu19WinBlinkMode" ${state.runtimeSettings.winBlinkMode==='restore'?'checked':''}>원위치</label>`:''}</div>
         <div style="display:flex;gap:6px;align-items:center">
           <button type="button" class="clip13-hotkey" style="flex:1" data-winhk-pick="${d.id}">${ICONS.keyboard}<span>${esc(txt)}</span><small>설정</small></button>
           <button type="button" class="btn" data-winhk-clear="${d.id}" ${has?'':'disabled'} title="단축키 해제">해제</button>
@@ -6876,7 +6876,7 @@ W_CleanTitle(title) {
             </div>
           </div>
           <div class="clip13-field">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>${isFb?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
+            <div class="e1-field-head"><label>${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>${isFb?`<label class="e1-inline-chk" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Recall">${ICONS.keyboard}<span>${esc(recTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RecallClear" ${hasRec?'':'disabled'} title="단축키 해제">해제</button>
@@ -6888,7 +6888,7 @@ W_CleanTitle(title) {
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
             <div class="clip13-field">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><label style="margin:0">창호출 방식</label>${peekMode||(!hasRem&&recallMode==='appCycle')?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;white-space:nowrap" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''} style="margin:0;cursor:pointer"> 원위치</label>`:''}</div>
+              <div class="e1-field-head"><label>창호출 방식</label>${peekMode||(!hasRem&&recallMode==='appCycle')?`<label class="e1-inline-chk" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
               <select id="wu14PeekMode">
                 <option value="0" ${!peekMode?'selected':''}>일반 호출 (전환 유지)</option>
                 <option value="1" ${peekMode?'selected':''}>창깜빡 (토글: 위로 / 재입력 시 복귀)</option>
@@ -12022,7 +12022,13 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .wf23-badge.blue{background:rgba(37,99,235,.12);color:#2563eb}
 .wf23-badge.purple{background:rgba(124,58,237,.12);color:#7c3aed}
 .wf23-badge.amber{background:rgba(234,88,12,.12);color:#ea580c}
-.wf23-wrap .clip13-field>label{font-size:13px;font-weight:700;color:var(--text)}
+.wf23-wrap .clip13-field>label,.wf23-wrap .clip13-field .e1-field-head>label:first-child{font-size:13px;font-weight:700;color:var(--text)}
+.clip13-grid{align-items:start}
+.clip13-field>label,.clip13-field .e1-field-head{display:flex;align-items:center;min-height:20px;margin:0 0 5px 1px;line-height:1.2}
+.clip13-field .e1-field-head{justify-content:space-between;gap:8px}
+.clip13-field .e1-field-head>label{margin:0!important;line-height:1.2}
+.clip13-field .e1-inline-chk{display:inline-flex!important;align-items:center;gap:5px;margin:0!important;white-space:nowrap;cursor:pointer;font-size:11px!important;font-weight:600!important;color:var(--text2)!important;line-height:1}
+.clip13-field .e1-inline-chk input[type="checkbox"]{width:14px!important;height:14px!important;min-width:14px!important;max-width:14px!important;padding:0!important;margin:0!important;border-radius:4px!important;flex:0 0 auto;accent-color:var(--accent,#2563eb);box-shadow:none!important;cursor:pointer}
 .wf23-solo-guide{margin-top:11px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);border-left:3px solid rgba(37,99,235,.48);background:rgba(37,99,235,.035);font-size:13px;line-height:1.62;color:var(--muted)}
 .wf23-guide-list{display:flex;flex-direction:column;gap:5px}
 .wf23-guide-list>div{position:relative;padding-left:11px}
