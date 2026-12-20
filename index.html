@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v154</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v155</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -6491,10 +6491,10 @@ W_CleanTitle(title) {
     }).join('\n');
   }
   function openLeaderManager154(){
-    ensure14();
+    document.querySelector('.leader-overlay154')?.remove();ensure14();
     const o=document.createElement('div');
-    o.className='runtime-overlay';
-    o.innerHTML=`<div class="runtime-dialog" style="width:min(820px,95vw)"><div class="dialog-head"><strong>리더키 · 단계별 맵</strong><button class="dialog-close" title="닫기">×</button></div><div class="runtime-body" id="leaderBody154"></div><div class="dialog-foot"><button class="btn primary" id="leaderDone154">완료</button></div></div>`;
+    o.className='overlay leader-overlay154';
+    o.innerHTML=`<section class="dialog runtime-dialog" style="width:min(820px,95vw)"><div class="dialog-head"><strong>리더키 · 단계별 맵</strong><button class="dialog-close" title="닫기">${ICONS.close}</button></div><div class="dialog-body" id="leaderBody154"></div><div class="dialog-foot"><span class="push"></span><button class="btn primary" id="leaderDone154">완료</button></div></section>`;
     document.body.append(o);
     let activeLid=state.runtimeSettings.leader.keys[0]?.id||'';
     let previewPrefix='';
@@ -12900,13 +12900,12 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     anchor.parentElement.insertBefore(b,anchor);
     b.onclick=openKeyboardMapModal22;
   }
-})();
-</script>
-
-</body>
-</html></svg><span class="txt">키보드 맵</span>`;
-    anchor.parentElement.insertBefore(b,anchor);
-    b.onclick=openKeyboardMapModal22;
+  const topActions=document.querySelector('.top-actions');
+  if(topActions){
+    for(const id of ['kbMapBtn22','leaderBtn154','runtimeSettingsBtn14','cloudSlotsBtn20','ahkBuildBtn']){
+      const el=document.getElementById(id);
+      if(el&&el.parentElement===topActions)topActions.appendChild(el);
+    }
   }
 })();
 </script>
