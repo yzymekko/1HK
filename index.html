@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v153</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v154</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -6238,6 +6238,7 @@ W_CleanTitle(title) {
     if(!Number.isFinite(Number(state.runtimeSettings.leader.timeoutSec)))state.runtimeSettings.leader.timeoutSec=1.5;
     state.runtimeSettings.leader.timeoutSec=Math.max(0.5,Math.min(10,Math.round(Number(state.runtimeSettings.leader.timeoutSec)*10)/10));
     if(typeof state.runtimeSettings.leader.showTooltip!=='boolean')state.runtimeSettings.leader.showTooltip=true;
+    if(!state.runtimeSettings.leader.prefixDesc||typeof state.runtimeSettings.leader.prefixDesc!=='object'||Array.isArray(state.runtimeSettings.leader.prefixDesc))state.runtimeSettings.leader.prefixDesc={};
     if(!state.runtimeSettings.winLayout.hotkeys||typeof state.runtimeSettings.winLayout.hotkeys!=='object')state.runtimeSettings.winLayout.hotkeys={};
     if(!state.runtimeSettings.winLayout.hotkeys2||typeof state.runtimeSettings.winLayout.hotkeys2!=='object')state.runtimeSettings.winLayout.hotkeys2={};
     for(const d of WIN_LAYOUT_DEFS19){
@@ -6316,7 +6317,8 @@ W_CleanTitle(title) {
   const top=$('.top-actions'),backup=$('#backupBtn');
   if(top&&backup&&!$('#runtimeSettingsBtn14')){
     const m=document.createElement('button');m.className='btn runtime-tool-btn';m.id='measureBtn14';m.style.display='none';m.setAttribute('aria-hidden','true');m.title='좌표 및 창 정보 측정기 AHK';m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><span class="txt">측정기</span>';top.insertBefore(m,backup);m.onclick=downloadHelper14;
-    const st=document.createElement('button');st.className='btn runtime-tool-btn';st.id='runtimeSettingsBtn14';st.title='설정 · FN2 · 측정기 · 백업 · 테마 · 긴급 종료 키 · 리더 키 · 창 프리셋';st.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.7a7 7 0 0 0-.7-1.7l.9-1.9-2.1-2.1-1.9.9a7 7 0 0 0-1.7-.7L10.5 2h-3l-.7 2a7 7 0 0 0-1.7.7l-1.9-.9L1.1 5.9l.9 1.9a7 7 0 0 0-.7 1.7l-2 .7v3l2 .7a7 7 0 0 0 .7 1.7l-.9 1.9 2.1 2.1 1.9-.9a7 7 0 0 0 1.7.7l.7 2h3l.7-2a7 7 0 0 0 1.7-.7l1.9.9 2.1-2.1-.9-1.9a7 7 0 0 0 .7-1.7z" transform="translate(1.5 0) scale(.88)"/></svg><span class="txt">설정</span>';top.insertBefore(st,backup);st.onclick=openRuntimeSettings14;
+    const ld=document.createElement('button');ld.className='btn runtime-tool-btn';ld.id='leaderBtn154';ld.title='리더키 설정 및 단계별 리더키 맵';ld.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h4v4H4zM16 6h4v4h-4zM10 14h4v4h-4z"/><path d="M8 8h8M6 10v6h4M18 10v6h-4"/></svg><span class="txt">리더키</span>';top.insertBefore(ld,backup);ld.onclick=openLeaderManager154;
+    const st=document.createElement('button');st.className='btn runtime-tool-btn';st.id='runtimeSettingsBtn14';st.title='설정 · FN2 · 측정기 · 백업 · 테마 · 긴급 종료 키 · 창 프리셋';st.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.7a7 7 0 0 0-.7-1.7l.9-1.9-2.1-2.1-1.9.9a7 7 0 0 0-1.7-.7L10.5 2h-3l-.7 2a7 7 0 0 0-1.7.7l-1.9-.9L1.1 5.9l.9 1.9a7 7 0 0 0-.7 1.7l-2 .7v3l2 .7a7 7 0 0 0 .7 1.7l-.9 1.9 2.1 2.1 1.9-.9a7 7 0 0 0 1.7.7l.7 2h3l.7-2a7 7 0 0 0 1.7-.7l1.9.9 2.1-2.1-.9-1.9a7 7 0 0 0 .7-1.7z" transform="translate(1.5 0) scale(.88)"/></svg><span class="txt">설정</span>';top.insertBefore(st,backup);st.onclick=openRuntimeSettings14;
   }
 
   function hotkeyEntries14(scope='all'){
@@ -6424,27 +6426,10 @@ W_CleanTitle(title) {
         <div style="display:flex;align-items:center;padding:5px 8px;border-radius:3px;background:#${th.normBg};border:1px solid #${th.normFrame};border-left:3px solid #${th.normBar};color:#${th.normTxt};font-size:12px">&nbsp;&nbsp;&nbsp;일반 창 미리보기</div>
         <div style="display:flex;align-items:center;padding:5px 8px;border-radius:3px;background:#${th.minBg};border:1px solid #${th.normFrame};border-left:3px solid #${th.minBar};color:#${th.minTxt};font-size:12px">▼  최소화된 창 미리보기</div>
       </div>`;
-      const ldr=state.runtimeSettings.leader,lks=ldr.keys||[];
-      const ldrList=leaderEntries14('all');
-      const ldrKeysHtml=lks.map((lk,idx)=>{
-        const kCf=ldr.enabled!==false?conflictEntry14(lk.hotkey,`__leader_${lk.id}__`):null;
-        return `<div style="display:flex;flex-direction:column;gap:3px">
-          <div style="display:flex;align-items:center;gap:6px">
-            <input class="input" data-ldr-name="${esc(lk.id)}" value="${esc(lk.name)}" placeholder="이름" style="width:94px;flex-shrink:0;padding:6px 8px;font-size:12px;font-weight:700" ${ldr.enabled===false?'disabled':''}>
-            <button type="button" class="runtime-hotkey" data-ldr-hk="${esc(lk.id)}" style="flex:1;margin:0" ${ldr.enabled===false?'disabled':''}>${ICONS.keyboard}<span>${esc(formatHotkey(lk.hotkey))}</span><small>변경</small></button>
-            ${lks.length>1?`<button type="button" class="btn" data-ldr-del="${esc(lk.id)}" title="리더 키 삭제" style="padding:0 8px;min-width:30px;height:36px">${ICONS.trash}</button>`:''}
-          </div>
-          ${kCf?`<div class="runtime-note bad" style="margin-top:0">충돌 · ${esc(kCf.section)} / ${esc(kCf.name)}</div>`:''}
-        </div>`;
-      }).join('');
-      const ldrListHtml=ldrList.length
-        ?`<div style="margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);max-height:140px;overflow:auto;font-size:11px;display:flex;flex-direction:column;gap:4px">${ldrList.map(x=>{const lk=leaderKeyById(x.leaderId);return `<div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;font-weight:700;color:#475467;background:#eef2f7;border-radius:5px;padding:1px 5px;white-space:nowrap">${esc(lk?.name||'리더')}</span><code style="font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap">${esc(formatLeaderSeq(x.seq))}</code><span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:10px;white-space:nowrap">${esc(x.section)}</span></div>`}).join('')}</div>`
-        :`<div class="runtime-note" style="margin-top:6px">등록된 리더키 시퀀스가 아직 없습니다. 아무 기능의 단축키 편집창에서 <b>리더키 시퀀스</b>를 선택해 시퀀스(예: c → a)를 지정해 보세요.</div>`;
       o.querySelector('#runtimeBody14').innerHTML=`
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>도구 · 백업</strong><p>FN2 키보드 매핑, 좌표·창 측정기 AHK, 프로젝트 JSON 백업/복원을 한곳에서 관리합니다.</p></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:6px"><button type="button" class="btn" id="cfgFn2Btn151" style="justify-content:center;gap:6px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h2M10 10h2M14 10h4M6 14h12"/></svg><span>FN2 키보드 설정</span></button><button type="button" class="btn" id="cfgMeasureBtn151" style="justify-content:center;gap:6px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><span>측정기 AHK 저장</span></button><button type="button" class="btn" id="cfgBackupBtn151" style="justify-content:center;gap:6px;height:36px">${ICONS.download}<span>JSON 백업</span></button><button type="button" class="btn" id="cfgRestoreBtn151" style="justify-content:center;gap:6px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 4h14"/></svg><span>프로젝트 불러오기</span></button></div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>리스트 / 그리드 팝업 테마</strong><p>창·탭 스택과 앱 순환 팝업의 글자·강조 색상을 선택합니다. (AHK 재저장 시 반영)</p></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${themeSwatches}</div>${themePreview}</section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>긴급 종료 키</strong><p>생성되는 모든 easy-1HK AHK에 공통으로 들어갑니다.</p></div></div><button class="runtime-hotkey" id="stopHotkey14">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</span><small>변경</small></button><div class="runtime-note ${cf?'bad':''}">${cf?`충돌 · ${esc(cf.section)} / ${esc(cf.name)}`:'추가 보조 종료 키로 Pause가 항상 예약됩니다. 일반 자동화·키매핑·클립보드·파일작업과 전역 충돌검사를 합니다.'}</div></section>
-        <section class="runtime-card"><div class="runtime-card-head"><div><strong>리더 키 (시퀀스 단축키)</strong><p>리더 키를 여러 개 등록해 용도별로 나눌 수 있습니다. 대기 중 입력은 활성 창에 써지지 않습니다.</p></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap"><input type="checkbox" id="leaderEnabled14" ${ldr.enabled!==false?'checked':''}> 사용</label><button type="button" class="btn" id="leaderAddKey14" style="padding:4px 9px;font-size:11.5px;font-weight:700" ${ldr.enabled===false?'disabled':''}>+ 추가</button></div></div><div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${ldrKeysHtml}</div><div class="runtime-note" style="margin-top:6px">서로 다른 리더 키는 같은 시퀀스를 써도 충돌하지 않습니다. (Esc 취소 · Backspace 지우기)</div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px"><div class="runtime-delay145" style="margin-top:0"><span style="font-size:11.5px;color:var(--muted)">제한 시간</span><input id="leaderTimeout14" type="number" min="0.5" max="10" step="0.1" value="${ldr.timeoutSec}" ${ldr.enabled===false?'disabled':''}><span>초</span></div><label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="leaderTooltip14" ${ldr.showTooltip!==false?'checked':''} ${ldr.enabled===false?'disabled':''}> 마우스 옆 안내 툴팁 표시</label></div>${ldrListHtml}</section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 추가 단축키</strong><p>자동화 편집 화면에서 「동작 추가」 창을 바로 엽니다.</p></div></div><button class="runtime-hotkey" id="addActionHotkey147">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.addActionHotkey))}</span><small>변경</small></button><div class="runtime-note ${addCf?'bad':''}">${addCf?`충돌 · ${esc(addCf.section)} / ${esc(addCf.name)}`:'미지정으로 둘 수도 있습니다. 편집기에서만 작동하며 생성 AHK에는 포함되지 않습니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 후 기본 대기</strong><p>새로 추가하는 동작의 「동작 후 대기」 기본값입니다. 기존 동작의 값은 바뀌지 않습니다.</p></div></div><div class="runtime-delay145"><input id="defaultActionDelay14" type="number" min="0" max="60000" step="10" value="${state.runtimeSettings.defaultActionDelayMs}"><span>ms</span></div><div class="runtime-note">0이면 바로 다음 동작으로 넘어갑니다. 일반적인 자동화는 50~300ms 정도가 안정적입니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 프리셋</strong><p>APP 단계·창 제어·창 대기에서 한 번에 대상 정보를 채웁니다.</p></div></div><div class="preset-list">${state.windowPresets.map(p=>`<div class="preset-row" data-preset-row="${p.id}"><input value="${esc(p.name)}" data-pname><select data-ptype><option value="exe" ${p.targetMode==='exe'?'selected':''}>APP / EXE</option><option value="title" ${p.targetMode==='title'?'selected':''}>창 제목</option></select><input value="${esc(p.target)}" data-ptarget><button data-pdel title="삭제">${ICONS.trash}</button></div>`).join('')}</div><div class="preset-add"><input id="newPresetName14" placeholder="이름"><select id="newPresetType14"><option value="exe">APP / EXE</option><option value="title">창 제목</option></select><input id="newPresetTarget14" placeholder="EXCEL.EXE / 창 제목"><button id="addPreset14">추가</button></div></section>`;
@@ -6461,12 +6446,152 @@ W_CleanTitle(title) {
         };
       });
       o.querySelector('#stopHotkey14').onclick=()=>openHotkeyEditor({title:'긴급 종료 키',value:state.runtimeSettings.stopHotkey,exceptAutoId:'__stop__',allowLeader:false,onApply:v=>{if(!v?.key){toast('긴급 종료 키는 해제할 수 없습니다.','warn');return}commit(()=>state.runtimeSettings.stopHotkey=v,{render:false});draw()}});
+      o.querySelector('#addActionHotkey147').onclick=()=>openHotkeyEditor({title:'동작 추가 단축키',value:state.runtimeSettings.addActionHotkey,exceptAutoId:'__addAction__',allowLeader:false,onApply:v=>{commit(()=>state.runtimeSettings.addActionHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});draw()}});
+      const delayInput=o.querySelector('#defaultActionDelay14');
+      delayInput.oninput=()=>{const v=Math.max(0,Math.min(60000,Math.round(Number(delayInput.value)||0)));state.runtimeSettings.defaultActionDelayMs=v;markSaving()};
+      delayInput.onblur=()=>{delayInput.value=state.runtimeSettings.defaultActionDelayMs};
+      o.querySelectorAll('[data-preset-row]').forEach(row=>{
+        const id=row.dataset.presetRow,p=state.windowPresets.find(x=>x.id===id);if(!p)return;
+        const save=()=>{p.name=row.querySelector('[data-pname]').value.trim()||p.name;p.targetMode=row.querySelector('[data-ptype]').value;p.target=row.querySelector('[data-ptarget]').value.trim();markSaving()};
+        row.querySelectorAll('input,select').forEach(x=>x.onchange=save);row.querySelector('[data-pdel]').onclick=()=>{if(state.windowPresets.length<=1){toast('프리셋은 하나 이상 남겨두세요.','warn');return}commit(()=>state.windowPresets=state.windowPresets.filter(x=>x.id!==id),{render:false});draw()};
+      });
+      o.querySelector('#addPreset14').onclick=()=>{const name=o.querySelector('#newPresetName14').value.trim(),target=o.querySelector('#newPresetTarget14').value.trim();if(!name||!target){toast('프리셋 이름과 대상을 입력하세요.','warn');return}commit(()=>state.windowPresets.push({id:uid('wp'),name,targetMode:o.querySelector('#newPresetType14').value,target}),{render:false});draw()};
+    };
+    const close=()=>o.remove();o.querySelector('.dialog-close').onclick=close;o.querySelector('#runtimeDone14').onclick=close;o.querySelector('#runtimeStopTest14').onclick=downloadStopTest14;o.onclick=e=>{if(e.target===o)close()};draw();
+  }
+
+  function buildLeaderTrie154(entries){
+    const root={prefix:'',children:new Map(),leaf:null,leafCount:0};
+    for(const it of entries){
+      const seq=String(it.seq||'').toLowerCase();
+      if(!seq)continue;
+      let cur=root;
+      cur.leafCount+=1;
+      for(let i=0;i<seq.length;i++){
+        const ch=seq[i];
+        if(!cur.children.has(ch))cur.children.set(ch,{prefix:seq.slice(0,i+1),ch,children:new Map(),leaf:null,leafCount:0});
+        cur=cur.children.get(ch);
+        cur.leafCount+=1;
+      }
+      cur.leaf=it;
+    }
+    return root;
+  }
+  function leaderTipPreview154(lid,node,prefixDesc){
+    const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
+    if(!kids.length)return '(하위 시퀀스 없음)';
+    return kids.map(ch=>{
+      const c=node.children.get(ch);
+      if(c.children.size){
+        const custom=String(prefixDesc[`${lid}|${c.prefix}`]||'').trim();
+        const subKeys=[...c.children.keys()].sort((a,b)=>a.localeCompare(b)).join(', ');
+        return `${ch}  ·  + ${custom||subKeys} (${c.leafCount})`;
+      }
+      return `${ch}  ·  ${c.leaf?.name||c.prefix}`;
+    }).join('\n');
+  }
+  function openLeaderManager154(){
+    ensure14();
+    const o=document.createElement('div');
+    o.className='runtime-overlay';
+    o.innerHTML=`<div class="runtime-dialog" style="width:min(820px,95vw)"><div class="dialog-head"><strong>리더키 · 단계별 맵</strong><button class="dialog-close" title="닫기">×</button></div><div class="runtime-body" id="leaderBody154"></div><div class="dialog-foot"><button class="btn primary" id="leaderDone154">완료</button></div></div>`;
+    document.body.append(o);
+    let activeLid=state.runtimeSettings.leader.keys[0]?.id||'';
+    let previewPrefix='';
+    const draw=()=>{
+      const ldr=state.runtimeSettings.leader,lks=ldr.keys||[];
+      if(!lks.some(k=>k.id===activeLid)){activeLid=lks[0]?.id||'';previewPrefix=''}
+      const activeLk=lks.find(k=>k.id===activeLid)||lks[0];
+      const prefixDesc=ldr.prefixDesc||(ldr.prefixDesc={});
+      const allEntries=leaderEntries14('all');
+      const ldrKeysHtml=lks.map(lk=>{
+        const kCf=ldr.enabled!==false?conflictEntry14(lk.hotkey,`__leader_${lk.id}__`):null;
+        return `<div style="display:flex;flex-direction:column;gap:3px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <input class="input" data-ldr-name="${esc(lk.id)}" value="${esc(lk.name)}" placeholder="이름" style="width:104px;flex-shrink:0;padding:6px 8px;font-size:12px;font-weight:700" ${ldr.enabled===false?'disabled':''}>
+            <button type="button" class="runtime-hotkey" data-ldr-hk="${esc(lk.id)}" style="flex:1;margin:0" ${ldr.enabled===false?'disabled':''}>${ICONS.keyboard}<span>${esc(formatHotkey(lk.hotkey))}</span><small>변경</small></button>
+            ${lks.length>1?`<button type="button" class="btn" data-ldr-del="${esc(lk.id)}" title="리더 키 삭제" style="padding:0 8px;min-width:30px;height:36px">${ICONS.trash}</button>`:''}
+          </div>
+          ${kCf?`<div class="runtime-note bad" style="margin-top:0">충돌 · ${esc(kCf.section)} / ${esc(kCf.name)}</div>`:''}
+        </div>`;
+      }).join('');
+      const tabsHtml=lks.map(lk=>{
+        const cnt=allEntries.filter(x=>x.leaderId===lk.id).length;
+        const on=lk.id===activeLk?.id;
+        return `<button type="button" class="btn" data-ldr-tab="${esc(lk.id)}" style="padding:5px 11px;font-size:12px;font-weight:${on?'700':'500'};border-color:${on?'var(--accent)':'var(--line)'};background:${on?'var(--accent-soft, rgba(59,130,246,.1))':'var(--surface)'};color:${on?'var(--accent)':'var(--ink)'}"><span>${esc(lk.name)}</span><span style="margin-left:5px;font-size:10.5px;color:var(--muted)">${cnt}</span></button>`;
+      }).join('');
+      const activeEntries=allEntries.filter(x=>x.leaderId===activeLk?.id);
+      const trie=buildLeaderTrie154(activeEntries);
+      const branches=[];
+      const collectBranches=(node)=>{
+        if(!node.children.size)return;
+        branches.push(node);
+        const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
+        for(const ch of kids){
+          const c=node.children.get(ch);
+          if(c.children.size)collectBranches(c);
+        }
+      };
+      collectBranches(trie);
+      if(previewPrefix){
+        let pn=trie;
+        for(const ch of previewPrefix){pn=pn?.children.get(ch)}
+        if(!pn||!pn.children.size)previewPrefix='';
+      }
+      let pvNode=trie;
+      for(const ch of previewPrefix)pvNode=pvNode?.children.get(ch)||trie;
+      const mapHtml=activeEntries.length
+        ?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${branches.map(node=>{
+          const isRoot=node.prefix==='';
+          const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
+          const title=isRoot?`${esc(activeLk?.name||'리더키')} → (${kids.join(' / ')})`:`${esc(formatLeaderSeq(node.prefix))} → (${kids.join(' / ')})`;
+          const rows=kids.map(ch=>{
+            const c=node.children.get(ch);
+            const isBranch=c.children.size>0;
+            const subKeys=isBranch?[...c.children.keys()].sort((a,b)=>a.localeCompare(b)).join(', '):'';
+            const descKey=`${activeLk.id}|${c.prefix}`;
+            const descVal=String(prefixDesc[descKey]||'');
+            return `<div style="display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface)">
+              <code style="min-width:24px;text-align:center;font-size:12px;font-weight:800;color:var(--accent);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:2px 6px">${esc(ch)}</code>
+              ${isBranch
+                ?`<input class="input" data-ldr-desc="${esc(descKey)}" value="${esc(descVal)}" placeholder="설명 입력 (예: ${esc(subKeys)} 그룹)" style="flex:1;padding:4px 8px;font-size:12px">
+                  <button type="button" class="btn" data-ldr-pv="${esc(c.prefix)}" title="이 단계 툴팁 미리보기" style="padding:3px 7px;font-size:10.5px;white-space:nowrap;color:var(--muted)">하위 ${subKeys} (${c.leafCount})</button>`
+                :`<span style="flex:1;font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.leaf?.name||formatLeaderSeq(c.prefix))}</span>
+                  <span style="font-size:10px;color:var(--muted);white-space:nowrap">${esc(c.leaf?.section||'')}</span>`}
+            </div>`;
+          }).join('');
+          const isPv=previewPrefix===node.prefix;
+          return `<div style="border:1px solid ${isPv?'var(--accent)':'var(--line)'};border-radius:9px;padding:8px 10px;background:var(--surface-2)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <strong style="font-size:12px;color:var(--ink)">${title}</strong>
+              <button type="button" class="btn" data-ldr-pv="${esc(node.prefix)}" style="padding:2px 7px;font-size:10.5px;border-color:${isPv?'var(--accent)':'var(--line)'};color:${isPv?'var(--accent)':'var(--muted)'}">${isPv?'미리보기 중':'툴팁 보기'}</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px">${rows}</div>
+          </div>`;
+        }).join('')}</div>
+        <div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#111827;color:#f3f4f6;font-family:'Malgun Gothic',monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;border:1px solid #374151"><div style="font-weight:700;color:#93c5fd;margin-bottom:2px">[${esc(activeLk?.name||'리더키')}${previewPrefix?` ${esc(formatLeaderSeq(previewPrefix))} → ...  (BS 지우기 · Esc 취소)`:' 대기  (Esc 취소)'}]</div><div id="leaderPvText154">${esc(leaderTipPreview154(activeLk.id,pvNode,prefixDesc))}</div></div>`
+        :`<div class="runtime-note" style="margin-top:8px">이 리더키에 등록된 시퀀스가 아직 없습니다. 아무 기능의 단축키 편집창에서 <b>리더키 시퀀스</b>를 선택해 시퀀스(예: a → b)를 지정해 보세요.</div>`;
+      o.querySelector('#leaderBody154').innerHTML=`
+        <section class="runtime-card">
+          <div class="runtime-card-head"><div><strong>리더 키 설정</strong><p>리더 키를 여러 개 등록해 용도별로 나눌 수 있습니다. 대기 중 입력은 활성 창에 써지지 않습니다.</p></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap"><input type="checkbox" id="leaderEnabled14" ${ldr.enabled!==false?'checked':''}> 사용</label><button type="button" class="btn" id="leaderAddKey14" style="padding:4px 9px;font-size:11.5px;font-weight:700" ${ldr.enabled===false?'disabled':''}>+ 추가</button></div></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${ldrKeysHtml}</div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px">
+            <div class="runtime-delay145" style="margin-top:0"><span style="font-size:11.5px;color:var(--muted)">제한 시간</span><input id="leaderTimeout14" type="number" min="0.5" max="10" step="0.1" value="${ldr.timeoutSec}" ${ldr.enabled===false?'disabled':''}><span>초</span></div>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="leaderTooltip14" ${ldr.showTooltip!==false?'checked':''} ${ldr.enabled===false?'disabled':''}> 마우스 옆 단계별 안내 툴팁 표시</label>
+          </div>
+          <div class="runtime-note" style="margin-top:6px">서로 다른 리더 키는 같은 시퀀스를 써도 충돌하지 않습니다. (Esc 취소 · Backspace 지우기)</div>
+        </section>
+        <section class="runtime-card">
+          <div class="runtime-card-head"><div><strong>리더키 맵 (단계별 설명)</strong><p>리더키를 누르면 바로 다음 키와 입력한 설명만 표시되고, 키를 누를 때마다 다음 단계가 이어서 표시됩니다.</p></div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${tabsHtml}</div>
+          ${mapHtml}
+        </section>`;
       o.querySelector('#leaderEnabled14').onchange=e=>{commit(()=>state.runtimeSettings.leader.enabled=e.target.checked,{render:false});draw()};
       o.querySelector('#leaderAddKey14').onclick=()=>{
         const nextNum=lks.length+1;
         const newId='ldr_'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
         commit(()=>{state.runtimeSettings.leader.keys.push({id:newId,name:`리더 ${nextNum}`,hotkey:{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''}})},{render:false});
-        draw();
+        activeLid=newId;previewPrefix='';draw();
       };
       o.querySelectorAll('[data-ldr-name]').forEach(inp=>{
         const id=inp.dataset.ldrName;
@@ -6475,8 +6600,7 @@ W_CleanTitle(title) {
           if(!item)return;
           item.name=inp.value.trim()||item.name;
           inp.value=item.name;
-          markSaving();
-          renderAll();
+          markSaving();renderAll();draw();
         };
       });
       o.querySelectorAll('[data-ldr-hk]').forEach(btn=>{
@@ -6508,18 +6632,30 @@ W_CleanTitle(title) {
       ldrTimeInput.oninput=()=>{const v=Math.max(0.5,Math.min(10,Math.round((Number(ldrTimeInput.value)||1.5)*10)/10));state.runtimeSettings.leader.timeoutSec=v;markSaving()};
       ldrTimeInput.onblur=()=>{ldrTimeInput.value=state.runtimeSettings.leader.timeoutSec};
       o.querySelector('#leaderTooltip14').onchange=e=>{commit(()=>state.runtimeSettings.leader.showTooltip=e.target.checked,{render:false})};
-      o.querySelector('#addActionHotkey147').onclick=()=>openHotkeyEditor({title:'동작 추가 단축키',value:state.runtimeSettings.addActionHotkey,exceptAutoId:'__addAction__',allowLeader:false,onApply:v=>{commit(()=>state.runtimeSettings.addActionHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});draw()}});
-      const delayInput=o.querySelector('#defaultActionDelay14');
-      delayInput.oninput=()=>{const v=Math.max(0,Math.min(60000,Math.round(Number(delayInput.value)||0)));state.runtimeSettings.defaultActionDelayMs=v;markSaving()};
-      delayInput.onblur=()=>{delayInput.value=state.runtimeSettings.defaultActionDelayMs};
-      o.querySelectorAll('[data-preset-row]').forEach(row=>{
-        const id=row.dataset.presetRow,p=state.windowPresets.find(x=>x.id===id);if(!p)return;
-        const save=()=>{p.name=row.querySelector('[data-pname]').value.trim()||p.name;p.targetMode=row.querySelector('[data-ptype]').value;p.target=row.querySelector('[data-ptarget]').value.trim();markSaving()};
-        row.querySelectorAll('input,select').forEach(x=>x.onchange=save);row.querySelector('[data-pdel]').onclick=()=>{if(state.windowPresets.length<=1){toast('프리셋은 하나 이상 남겨두세요.','warn');return}commit(()=>state.windowPresets=state.windowPresets.filter(x=>x.id!==id),{render:false});draw()};
+      o.querySelectorAll('[data-ldr-tab]').forEach(btn=>{
+        btn.onclick=()=>{activeLid=btn.dataset.ldrTab;previewPrefix='';draw()};
       });
-      o.querySelector('#addPreset14').onclick=()=>{const name=o.querySelector('#newPresetName14').value.trim(),target=o.querySelector('#newPresetTarget14').value.trim();if(!name||!target){toast('프리셋 이름과 대상을 입력하세요.','warn');return}commit(()=>state.windowPresets.push({id:uid('wp'),name,targetMode:o.querySelector('#newPresetType14').value,target}),{render:false});draw()};
+      o.querySelectorAll('[data-ldr-pv]').forEach(btn=>{
+        btn.onclick=()=>{previewPrefix=btn.dataset.ldrPv||'';draw()};
+      });
+      o.querySelectorAll('[data-ldr-desc]').forEach(inp=>{
+        const key=inp.dataset.ldrDesc;
+        const updatePv=()=>{
+          const val=inp.value.trim();
+          if(val)prefixDesc[key]=val;else delete prefixDesc[key];
+          markSaving();
+          const pvEl=o.querySelector('#leaderPvText154');
+          if(pvEl){
+            let pn=trie;
+            for(const ch of previewPrefix)pn=pn?.children.get(ch)||trie;
+            pvEl.textContent=leaderTipPreview154(activeLk.id,pn,prefixDesc);
+          }
+        };
+        inp.oninput=updatePv;
+        inp.onchange=()=>{updatePv();inp.value=inp.value.trim()};
+      });
     };
-    const close=()=>o.remove();o.querySelector('.dialog-close').onclick=close;o.querySelector('#runtimeDone14').onclick=close;o.querySelector('#runtimeStopTest14').onclick=downloadStopTest14;o.onclick=e=>{if(e.target===o)close()};draw();
+    const close=()=>o.remove();o.querySelector('.dialog-close').onclick=close;o.querySelector('#leaderDone154').onclick=close;o.onclick=e=>{if(e.target===o)close()};draw();
   }
 
   /* Measurement + window preset hooks in Inspector */
@@ -7879,6 +8015,7 @@ W_CleanTitle(title) {
     const mapInits=[];
     const triggers=[];
     let gIdx=0;
+    const prefixDescObj=(ldr.prefixDesc&&typeof ldr.prefixDesc==='object')?ldr.prefixDesc:{};
     for(const lk of lks){
       const sub=items.filter(it=>it.leaderId===lk.id);
       if(!sub.length)continue;
@@ -7887,7 +8024,19 @@ W_CleanTitle(title) {
       gIdx+=1;
       const ldrCond=api.hotIfExpr?.(lk.hotkey)||'';
       const mapLines=sub.map(it=>`  "${escAhk14(it.seq)}", {fn: ${it.fnName}, label: "${escAhk14(it.label)}"}`).join(',\r\n');
-      mapInits.push(`E1_LeaderMaps[${gIdx}] := {name: "${escAhk14(lk.name||'리더키')}", map: Map(\r\n${mapLines}\r\n)}`);
+      const seenPf=new Set();
+      const descEntries=[];
+      for(const it of sub){
+        for(let len=1;len<it.seq.length;len++){
+          const pf=it.seq.slice(0,len);
+          if(seenPf.has(pf))continue;
+          seenPf.add(pf);
+          const d=String(prefixDescObj[`${lk.id}|${pf}`]||'').trim();
+          if(d)descEntries.push(`  "${escAhk14(pf)}", "${escAhk14(d)}"`);
+        }
+      }
+      const descInit=descEntries.length?`Map(\r\n${descEntries.join(',\r\n')}\r\n)`:'Map()';
+      mapInits.push(`E1_LeaderMaps[${gIdx}] := {name: "${escAhk14(lk.name||'리더키')}", map: Map(\r\n${mapLines}\r\n), desc: ${descInit}}`);
       triggers.push(`${ldrCond?'#HotIf '+ldrCond+'\r\n':''}${ldrHk}::E1_LeaderStart(${gIdx})${ldrCond?'\r\n#HotIf':''}`);
     }
     if(!gIdx)return code;
@@ -7920,15 +8069,49 @@ W_CleanTitle(title) {
       'E1_LeaderTipText(cfg, prefix) {',
       '  pLen := StrLen(prefix)',
       '  hdr := pLen ? ("[" cfg.name "] " E1_LeaderFmtSeq(prefix) " → ...  (BS 지우기 · Esc 취소)") : ("[" cfg.name " 대기]  (Esc 취소)")',
-      '  lines := []',
+      '  branches := Map()',
+      '  leaves := Map()',
+      '  childKeys := Map()',
       '  for k, v in cfg.map {',
-      '    if (pLen = 0 || SubStr(k, 1, pLen) = prefix)',
-      '      lines.Push(E1_LeaderFmtSeq(k) "  ·  " v.label)',
+      '    if (StrLen(k) <= pLen)',
+      '      continue',
+      '    if (pLen > 0 && SubStr(k, 1, pLen) != prefix)',
+      '      continue',
+      '    nextCh := SubStr(k, pLen + 1, 1)',
+      '    if (StrLen(k) = pLen + 1) {',
+      '      leaves[nextCh] := v.label',
+      '    } else {',
+      '      branches[nextCh] := (branches.Has(nextCh) ? branches[nextCh] : 0) + 1',
+      '      next2 := SubStr(k, pLen + 2, 1)',
+      '      if !childKeys.Has(nextCh)',
+      '        childKeys[nextCh] := next2',
+      '      else if !InStr(childKeys[nextCh], next2)',
+      '        childKeys[nextCh] .= ", " next2',
+      '    }',
       '  }',
-      '  if !lines.Length',
+      '  keys := Map()',
+      '  for ch, _ in branches',
+      '    keys[ch] := 1',
+      '  for ch, _ in leaves',
+      '    keys[ch] := 1',
+      '  if !keys.Count',
       '    return hdr "`n(일치하는 시퀀스 없음)"',
+      '  lines := []',
+      '  for ch, _ in keys {',
+      '    if branches.Has(ch) {',
+      '      fullPf := prefix ch',
+      '      cnt := branches[ch]',
+      '      if (cfg.HasOwnProp("desc") && cfg.desc.Has(fullPf) && cfg.desc[fullPf] != "")',
+      '        txt := "+ " cfg.desc[fullPf] " (" cnt ")"',
+      '      else',
+      '        txt := "+ " (childKeys.Has(ch) ? childKeys[ch] : "") " (" cnt ")"',
+      '      lines.Push(ch "  ·  " txt)',
+      '    } else {',
+      '      lines.Push(ch "  ·  " leaves[ch])',
+      '    }',
+      '  }',
       '  out := hdr',
-      '  maxShow := 16',
+      '  maxShow := 18',
       '  Loop Min(lines.Length, maxShow)',
       '    out .= "`n" lines[A_Index]',
       '  if (lines.Length > maxShow)',
