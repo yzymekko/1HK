@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v152</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v153</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -6850,7 +6850,7 @@ W_CleanTitle(title) {
       {id:'vscode',label:'VS Code (Code.exe)',exe:'Code.exe',run:'code'},
       {id:'hwp',label:'한글 (Hwp.exe)',exe:'Hwp.exe',run:'Hwp.exe'}
     ];
-    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.slotKind==='folderBind'?'폴더바인딩 바인더':''} ${x.peekMode?'창깜빡 peek':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
+    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.slotKind==='folderBind'?'폴더바인딩 바인더':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
     $('#wu14List').innerHTML=list.length?list.map(x=>{
       const xIsFb=x.slotKind==='folderBind';
       const xHasRem=Boolean(x.remember?.key||modifierOnlyInfo156(x.remember));
@@ -6858,8 +6858,7 @@ W_CleanTitle(title) {
       const r2=(x.recall?.key||modifierOnlyInfo156(x.recall))?formatHotkey(x.recall):'미지정';
       const xMode=!xIsFb&&!xHasRem&&(x.recallMode==='appCycle'||(!x.recallMode&&String(x.appExe||'').trim()))?'appCycle':'';
       const xCycleView=x.appCycleView||(x.appCycleGrid?'grid':'');
-      const pkTag=x.peekMode?'창깜빡 · ':'';
-      const subTxt=xIsFb?`폴더바인딩 · ${r1} → ${r2}`:(xMode==='appCycle'&&String(x.appExe||'').trim()?`${pkTag}앱 순환${!x.peekMode&&xCycleView==='list'?'·리스트':!x.peekMode&&xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${pkTag}${r1} → ${r2}`);
+      const subTxt=xIsFb?`폴더바인딩 · ${r1} → ${r2}`:(xMode==='appCycle'&&String(x.appExe||'').trim()?`앱 순환${xCycleView==='list'?'·리스트':xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${r1} → ${r2}`);
       const badgeTxt=x.enabled===false?'OFF':(xIsFb?'바인딩':'ON');
       return `<button type="button" class="clip13-item ${x.id===s?.id?'active':''} ${x.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-wu14="${x.id}"><span class="clip13-item-icon">${xIsFb?ICONS.folder:WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(x.name)}</strong><small>${esc(subTxt)}</small></span><span class="clip13-badge">${badgeTxt}</span></button>`;
     }).join(''):`<div class="clip13-empty"><strong>슬롯이 없습니다.</strong>새 슬롯을 만들어 시작하세요.</div>`;
@@ -6872,7 +6871,6 @@ W_CleanTitle(title) {
     if(!s){ed.innerHTML=`${groupOffNotice}<div class="clip13-empty"><strong>창 슬롯이 없습니다.</strong>왼쪽에서 새 슬롯을 만들거나 상단 「일괄 생성·수정」을 눌러보세요.</div>`;return}
     const isFb=s.slotKind==='folderBind';
     const chromeTabAuto=s.chromeTabAuto!==false;
-    const peekMode=Boolean(s.peekMode);
     const hasRem=Boolean(s.remember?.key||modifierOnlyInfo156(s.remember));
     const hasRec=Boolean(s.recall?.key||modifierOnlyInfo156(s.recall));
     const appExe=String(s.appExe||'').trim(),appRun=String(s.appRun||'').trim();
@@ -6884,7 +6882,7 @@ W_CleanTitle(title) {
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isFb?`폴더바인딩 · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`${peekMode?'창깜빡 · ':''}앱 실행·순환${!peekMode&&appCycleView==='list'?' + 창 리스트':!peekMode&&appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`${peekMode?'창깜빡 · ':''}창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
+    const heroSub=isFb?`폴더바인딩 · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`앱 실행·순환${appCycleView==='list'?' + 창 리스트':appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
       <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${isFb?ICONS.folder:WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
@@ -6923,16 +6921,9 @@ W_CleanTitle(title) {
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
         ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>${s.peekBehavior==='restore'?'바인더 창을 원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전의 활성화된 다른 창으로 단순 전환'}</b>합니다.</div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <div class="clip13-grid" style="${hasRem&&!peekMode?'grid-template-columns:repeat(3,minmax(0,1fr))':''}">
-            <div class="clip13-field">
-              <div class="e1-field-head"><label>창호출 방식</label>${peekMode||(!hasRem&&recallMode==='appCycle')?`<label class="e1-inline-chk" title="체크 시 재입력할 때 깜빡한 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
-              <select id="wu14PeekMode">
-                <option value="0" ${!peekMode?'selected':''}>일반 호출 (전환 유지)</option>
-                <option value="1" ${peekMode?'selected':''}>창깜빡 (토글: 위로 / 재입력 시 복귀)</option>
-              </select>
-            </div>
+          <div class="clip13-grid">
             ${!hasRem?`<div class="clip13-field">
-              <label>단독 창호출 모드</label>
+              <div class="e1-field-head"><label>단독 창호출 모드</label>${recallMode==='appCycle'?`<label class="e1-inline-chk" title="체크 시 창이 1개만 열려 있어 자동 창깜빡으로 작동할 때 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
               <select id="wu14RecallMode">
                 <option value="" ${recallMode===''?'selected':''}>선택 안 함 (일반 창기억·창호출)</option>
                 <option value="appCycle" ${recallMode==='appCycle'?'selected':''}>프로그램 실행·순환 (없으면 실행 / 여러 개면 순환)</option>
@@ -6943,14 +6934,14 @@ W_CleanTitle(title) {
                 <option value="1" ${chromeTabAuto?'selected':''}>사용 (탭기억)</option>
                 <option value="0" ${!chromeTabAuto?'selected':''}>사용 안 함 (일반 창)</option>
               </select>
-            </div>`}
-            ${hasRem&&!peekMode?`<div class="clip13-field">
-              <label>스택 표시 (2개+)</label>
+            </div>
+            <div class="clip13-field">
+              <div class="e1-field-head"><label>스택 표시 (2개+)</label><label class="e1-inline-chk" title="1개 기억 시 자동 창깜빡으로 작동합니다. 체크하면 재입력할 때 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14PeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label></div>
               <select id="wu14StackView">
                 <option value="list" ${(s.stackView||'list')==='list'?'selected':''}>리스트 (세로 목록)</option>
                 <option value="grid" ${s.stackView==='grid'?'selected':''}>그리드 (타일)</option>
               </select>
-            </div>`:''}
+            </div>`}
           </div>
           ${!hasRem&&recallMode==='appCycle'?`<div class="clip13-grid" style="margin-top:8px">
             <div class="clip13-field"><label>프로그램 프리셋</label><select id="wu14AppPreset">${APP_CYCLE_PRESETS19.map(p=>`<option value="${p.id}" ${(matchedPreset?.id||'')===p.id?'selected':''}>${esc(p.label)}</option>`).join('')}${appExe&&!matchedPreset?'<option value="__custom__" selected>직접 입력</option>':''}</select></div>
@@ -6961,7 +6952,7 @@ W_CleanTitle(title) {
             <div class="clip13-field"><label>순환 시 창 목록 표시</label><select id="wu14AppCycleView"><option value="" ${appCycleView===''?'selected':''}>표시 안 함 (순환만)</option><option value="grid" ${appCycleView==='grid'?'selected':''}>그리드 (타일)</option><option value="list" ${appCycleView==='list'?'selected':''}>리스트 (세로 목록)</option></select></div>
           </div>`:''}
         </div>
-        <div class="clip13-note" style="margin-top:10px">${peekMode?`<b>창깜빡 모드 (${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>: <b>창호출</b> 단축키를 한 번 누르면 대상 창${chromeTabAuto&&hasRem?'(또는 크롬 탭)':''}이 맨 앞으로 올라오고, 같은 단축키를 한 번 더 누르면 ${s.peekBehavior==='restore'?'원래 보던 창(및 원래 Z순서/최소화 상태)으로 자동 복귀':'원래 보던 창만 다시 활성화'}합니다.`:(isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>${esc(appExe)}</b> 창이 없으면 새로 실행, <b>1개만 열려 있으면 창깜빡(${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>으로 작동하고, 2개 이상 열려 있으면 창을 순환합니다.${appCycleView?` 2개 이상 순환 시 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>창기억</b> 단축키로 현재 활성 창을 저장하며, <b>크롬(chrome.exe)</b>에서는 현재 활성 탭을 자동으로 기억합니다. ② 다른 창이나 다른 크롬 탭에서 같은 단축키를 누르면 <b>창·탭 혼합 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>창기억</b> 단축키로 현재 활성 창을 저장합니다. 1개만 저장하면 기존처럼 바로 호출되고, 다른 창에서 같은 <b>창기억</b> 단축키를 누르면 <b>창기억 스택</b>(2개 이상)으로 묶여 호출 시 리스트/그리드로 순환·선택할 수 있습니다. ② 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 해당 창이 기억에서 해제됩니다.`))}</div>
+        <div class="clip13-note" style="margin-top:10px">${isAppCycle?`<b>프로그램 실행·순환 모드</b>: <b>${esc(appExe)}</b> 창이 없으면 새로 실행, <b>1개만 열려 있으면 창깜빡(${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>으로 작동하고, 2개 이상 열려 있으면 창을 순환합니다.${appCycleView?` 2개 이상 순환 시 <b>창 목록 ${appCycleView==='list'?'리스트':'그리드'}</b>가 잠시 표시되며, 상단 바를 드래그해 위치를 옮기거나 클릭해 바로 이동할 수 있습니다.`:''}`:(chromeTabAuto?`① <b>1개만 기억</b>하면 <b>자동으로 창깜빡(${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>으로 작동합니다. ② <b>2개 이상 기억</b>하면 창·크롬 탭 혼합 스택으로 묶여 호출 시 <b>${(s.stackView||'list')==='list'?'리스트':'그리드'}</b> 모드로 순환·선택할 수 있습니다. ③ 이미 기억된 창·탭에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`:`① <b>1개만 기억</b>하면 <b>자동으로 창깜빡(${s.peekBehavior==='restore'?'원위치':'단순전환'})</b>으로 작동합니다. ② <b>2개 이상 기억</b>하면 창기억 스택으로 묶여 호출 시 <b>${(s.stackView||'list')==='list'?'리스트':'그리드'}</b> 모드로 순환·선택할 수 있습니다. ③ 이미 기억된 창에서 <b>창기억</b>을 한 번 더 누르면 기억에서 해제됩니다.`)}</div>
         ${hasRem&&chromeTabAuto?`<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 확장프로그램 연동 시 탭 내 페이지 이동·새 창 분리 후에도 그대로 호출됩니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:''}`}
       </section>
       <section class="clip13-card"><div class="clip13-card-title">그룹</div><div class="group-move-row" style="border:0;padding:0;margin:0"><label>슬롯 그룹</label><select id="wu14Move">${sortByKo18(state.windowSlotGroups).map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></div></section>
@@ -6988,8 +6979,6 @@ W_CleanTitle(title) {
     $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?'바인딩 단축키':'창호출 단축키'}`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14RememberClear').onclick=()=>{commit(()=>{s.remember=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
-    const peekModeEl=$('#wu14PeekMode');
-    if(peekModeEl)peekModeEl.onchange=()=>{commit(()=>{s.peekMode=peekModeEl.value==='1';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const peekBehEl=$('#wu14PeekBehavior');
     if(peekBehEl)peekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=peekBehEl.checked?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const fbPeekBehEl=$('#wu14FbPeekBehavior');
@@ -7679,7 +7668,6 @@ W_CleanTitle(title) {
           continue;
         }
         const chromeTabAuto=ws.chromeTabAuto!==false;
-        const peekMode=Boolean(ws.peekMode);
         const peekRestore=ws.peekBehavior==='restore'?1:0;
         const appExe=String(ws.appExe||'').trim();
         const appRun=String(ws.appRun||'').trim()||appExe;
@@ -7688,7 +7676,7 @@ W_CleanTitle(title) {
           const lbl=api.hotkeyLabel(ws.remember);
           if(lbl){
             const cond=api.hotIfExpr?.(ws.remember)||'';
-            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRemember("${sKey}", "${sName}", ${chromeTabAuto?1:0}, ${peekMode?1:0})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+            bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRemember("${sKey}", "${sName}", ${chromeTabAuto?1:0}, 0)\r\n}\r\n${cond?'#HotIf\r\n':''}`);
             needSlotFns=true;
             if(chromeTabAuto)needChromeTabFns=true;
           }
@@ -7700,24 +7688,15 @@ W_CleanTitle(title) {
             if(rMode==='appCycle'&&appExe){
               const exeOnly=appExe.replace(/\//g,'\\').split('\\').pop()||appExe;
               const targetSpec=/^explorer\.exe$/i.test(exeOnly)?`ahk_class CabinetWClass ahk_exe ${exeOnly}`:`ahk_exe ${exeOnly}`;
-              if(peekMode){
-                bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppPeek("${escAhk14(targetSpec)}", "${escAhk14(appRun)}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
-                needAppPeekFn=true;
-              }else{
-                const cView=ws.appCycleView||(ws.appCycleGrid?'grid':'');
-                bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppCycle("${escAhk14(targetSpec)}", "${escAhk14(appRun)}", "${cView}", "${cView?escAhk14(exeOnly):''}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
-                needAppCycleFn=true;
-                if(cView)needAppCycleHudFn=true;
-              }
-            }else if(peekMode){
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotPeek("${sKey}", "${sName}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
-              needSlotFns=true;
-              needSlotPeekFn=true;
-              if(chromeTabAuto)needChromeTabFns=true;
+              const cView=ws.appCycleView||(ws.appCycleGrid?'grid':'');
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinAppCycle("${escAhk14(targetSpec)}", "${escAhk14(appRun)}", "${cView}", "${cView?escAhk14(exeOnly):''}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              needAppCycleFn=true;
+              if(cView)needAppCycleHudFn=true;
             }else{
               const sView=ws.stackView==='grid'?'grid':'list';
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRecall("${sKey}", "${sName}", "${sView}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_WinSlotRecall("${sKey}", "${sName}", "${sView}", ${peekRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
               needSlotFns=true;
+              needSlotPeekFn=true;
               needAppCycleHudFn=true;
               if(chromeTabAuto)needChromeTabFns=true;
             }
@@ -7761,7 +7740,7 @@ W_CleanTitle(title) {
         fns.push(`E1_SlotHudPick(slotKey, entry, *) {\r\n  global E1_WinSlotMap\r\n  E1_WinCycleHudClose()\r\n  if E1_WinSlotActivateEntry(entry) {\r\n    if E1_WinSlotMap.Has(slotKey) {\r\n      arr := E1_WinSlotMap[slotKey]\r\n      for i, it in arr {\r\n        if E1_WinSlotSameEntry(it, entry) {\r\n          arr.RemoveAt(i)\r\n          arr.InsertAt(1, entry)\r\n          break\r\n        }\r\n      }\r\n    }\r\n  } else {\r\n    if E1_WinSlotMap.Has(slotKey) {\r\n      arr := E1_WinSlotMap[slotKey]\r\n      for i, it in arr {\r\n        if E1_WinSlotSameEntry(it, entry) {\r\n          arr.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n    }\r\n    E1_WinNotice("기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(entry), 1, 32))\r\n  }\r\n}`);
         const hth=hudTheme151();
         fns.push(`E1_SlotHudShow(slotKey, target, activeEntry, slotName := "", viewMode := "list", orderedList := 0) {\r\n  global E1_CycleHudGui, E1_CycleHudBtns, E1_CycleHudItems, E1_CycleHudTarget, E1_CycleHudLayout, E1_CycleHudHdrHwnd, E1_CycleHudX, E1_CycleHudY\r\n  isList := (viewMode = "list")\r\n  src := IsObject(orderedList) ? orderedList : []\r\n  items := []\r\n  for en in src {\r\n    rawT := E1_WinSlotEntryTitle(en)\r\n    if (rawT = "")\r\n      continue\r\n    t := E1_HudCleanTitle(rawT)\r\n    mm := 0\r\n    if (en.kind = "win")\r\n      try mm := WinGetMinMax("ahk_id " en.hwnd)\r\n    if isList {\r\n      fit := E1_HudFitText(t, 386)\r\n      shortT := fit.text\r\n    } else {\r\n      shortT := StrLen(t) > 28 ? SubStr(t, 1, 28) "..." : t\r\n    }\r\n    items.Push({entry: en, title: t, short: shortT, min: (mm = -1)})\r\n  }\r\n  if !items.Length {\r\n    E1_WinCycleHudClose()\r\n    return\r\n  }\r\n  same := (E1_CycleHudGui && E1_CycleHudTarget = target && E1_CycleHudLayout = viewMode && E1_CycleHudItems.Length = items.Length)\r\n  if same {\r\n    for i, it in items {\r\n      if (!E1_CycleHudItems[i].HasOwnProp("entry") || !E1_WinSlotSameEntry(E1_CycleHudItems[i].entry, it.entry)) {\r\n        same := false\r\n        break\r\n      }\r\n    }\r\n  }\r\n  if same {\r\n    E1_CycleHudItems := items\r\n    for i, slot in E1_CycleHudBtns {\r\n      it := items[i]\r\n      isAct := E1_WinSlotSameEntry(it.entry, activeEntry)\r\n      E1_HudUpdateItem(slot, it.short, isAct, it.min, isList)\r\n    }\r\n    SetTimer(E1_WinCycleHudClose, -1000)\r\n    return\r\n  }\r\n  E1_WinCycleHudClose(false)\r\n  cols := isList ? 1 : (items.Length <= 2 ? items.Length : (items.Length <= 6 ? 3 : 4))\r\n  tileW := isList ? 460 : 210, tileH := isList ? 34 : 58, gap := isList ? 4 : 6, pad := 8\r\n  hdrH := 26, sepY := pad + hdrH + 2, listY := sepY + 6\r\n  hdrW := cols * tileW + (cols - 1) * gap\r\n  g := Gui("+AlwaysOnTop -Caption +ToolWindow", "E1_WinCycleHud")\r\n  g.BackColor := "${hth.bg}"\r\n  g.MarginX := pad, g.MarginY := pad\r\n  g.SetFont("s9 Bold c${hth.hdrTxt}", "Malgun Gothic")\r\n  hdrTitle := "  ⠿  " (slotName != "" ? slotName : "창·탭 스택") "  [" items.Length "]  ·  드래그 이동"\r\n  hdr := g.Add("Text", "x" pad " y" pad " w" hdrW " h" hdrH " +0x200 +0x8000 -Wrap Background${hth.hdrBg}", hdrTitle)\r\n  g.Add("Text", "x" pad " y" sepY " w" hdrW " h1 Background${hth.sep}", "")\r\n  btns := []\r\n  for i, it in items {\r\n    col := Mod(i - 1, cols)\r\n    row := (i - 1) // cols\r\n    x := pad + col * (tileW + gap)\r\n    y := listY + row * (tileH + gap)\r\n    isAct := E1_WinSlotSameEntry(it.entry, activeEntry)\r\n    slot := E1_HudAddItem(g, x, y, tileW, tileH, it.short, isAct, it.min, isList, E1_SlotHudPick.Bind(slotKey, it.entry))\r\n    btns.Push(slot)\r\n  }\r\n  g.OnEvent("Close", E1_WinCycleHudClose)\r\n  E1_CycleHudGui := g, E1_CycleHudBtns := btns, E1_CycleHudItems := items, E1_CycleHudTarget := target, E1_CycleHudLayout := viewMode, E1_CycleHudHdrHwnd := hdr.Hwnd\r\n  OnMessage(0x0201, E1_WinCycleHudDrag)\r\n  E1_HudDecorate(g.Hwnd)\r\n  posOpt := (E1_CycleHudX != "" && E1_CycleHudY != "") ? ("x" E1_CycleHudX " y" E1_CycleHudY) : "Center"\r\n  g.Show("NA AutoSize " posOpt)\r\n  SetTimer(E1_WinCycleHudClose, -1000)\r\n}`);
-        fns.push(`E1_WinSlotRecall(slotKey, slotName, viewMode := "list") {\r\n  global E1_WinSlotMap, E1_CycleSeq, E1_CycleSeqTarget, E1_CycleSeqTick\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  if (arr.Length = 1) {\r\n    if !E1_WinSlotActivateEntry(arr[1]) {\r\n      dead := arr[1]\r\n      arr.RemoveAt(1)\r\n      E1_WinSlotMap[slotKey] := arr\r\n      E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(dead), 1, 32))\r\n    }\r\n    return\r\n  }\r\n  tKey := "slot:" slotKey\r\n  list := []\r\n  if (E1_CycleSeq.Length && E1_CycleSeqTarget = tKey && (A_TickCount - E1_CycleSeqTick) <= 1100) {\r\n    for en in E1_CycleSeq {\r\n      for liveEn in arr {\r\n        if E1_WinSlotSameEntry(en, liveEn) {\r\n          list.Push(liveEn)\r\n          break\r\n        }\r\n      }\r\n    }\r\n  }\r\n  if !list.Length\r\n    list := arr.Clone()\r\n  curHwnd := WinExist("A")\r\n  curIdx := 0\r\n  hasTabs := false\r\n  for en in list {\r\n    if (en.kind = "tab") {\r\n      hasTabs := true\r\n      break\r\n    }\r\n  }\r\n${needChromeTabFns?'  if (hasTabs && curHwnd) {\r\n    proc := ""\r\n    try proc := StrLower(WinGetProcessName("ahk_id " curHwnd))\r\n    if (proc = "chrome.exe") {\r\n      curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n      if curTab {\r\n        for i, en in list {\r\n          if E1_WinSlotSameEntry(en, curTab) {\r\n            curIdx := i\r\n            break\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n':''}  if !curIdx {\r\n    for i, en in list {\r\n      if (en.kind = "win" && en.hwnd = curHwnd) {\r\n        curIdx := i\r\n        break\r\n      }\r\n    }\r\n  }\r\n  startIdx := (curIdx > 0) ? Mod(curIdx, list.Length) + 1 : 1\r\n  act := 0, deadList := []\r\n  Loop list.Length {\r\n    tryIdx := Mod(startIdx + A_Index - 2, list.Length) + 1\r\n    cand := list[tryIdx]\r\n    if E1_WinSlotActivateEntry(cand) {\r\n      act := cand\r\n      break\r\n    }\r\n    deadList.Push(cand)\r\n  }\r\n  if deadList.Length {\r\n    for d in deadList {\r\n      for i, en in arr {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          arr.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n      for i, en in list {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          list.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n    }\r\n    E1_WinSlotMap[slotKey] := arr\r\n  }\r\n  if !act {\r\n    E1_WinCycleHudClose()\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다.")\r\n    return\r\n  }\r\n  for i, en in arr {\r\n    if E1_WinSlotSameEntry(en, act) {\r\n      arr.RemoveAt(i)\r\n      arr.InsertAt(1, act)\r\n      break\r\n    }\r\n  }\r\n  E1_WinSlotMap[slotKey] := arr\r\n  E1_CycleSeq := list, E1_CycleSeqTarget := tKey, E1_CycleSeqTick := A_TickCount\r\n  if (list.Length >= 2)\r\n    E1_SlotHudShow(slotKey, tKey, act, slotName, viewMode, list)\r\n  else\r\n    E1_WinCycleHudClose()\r\n}`);
+        fns.push(`E1_WinSlotRecall(slotKey, slotName, viewMode := "list", restoreZ := 1) {\r\n  global E1_WinSlotMap, E1_CycleSeq, E1_CycleSeqTarget, E1_CycleSeqTick, E1_PeekState\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  if (arr.Length = 1) {\r\n    E1_WinSlotPeek(slotKey, slotName, restoreZ)\r\n    return\r\n  }\r\n  pKey := "slot:" slotKey\r\n  if E1_PeekState.Has(pKey)\r\n    E1_PeekState.Delete(pKey)\r\n  tKey := "slot:" slotKey\r\n  list := []\r\n  if (E1_CycleSeq.Length && E1_CycleSeqTarget = tKey && (A_TickCount - E1_CycleSeqTick) <= 1100) {\r\n    for en in E1_CycleSeq {\r\n      for liveEn in arr {\r\n        if E1_WinSlotSameEntry(en, liveEn) {\r\n          list.Push(liveEn)\r\n          break\r\n        }\r\n      }\r\n    }\r\n  }\r\n  if !list.Length\r\n    list := arr.Clone()\r\n  curHwnd := WinExist("A")\r\n  curIdx := 0\r\n  hasTabs := false\r\n  for en in list {\r\n    if (en.kind = "tab") {\r\n      hasTabs := true\r\n      break\r\n    }\r\n  }\r\n${needChromeTabFns?'  if (hasTabs && curHwnd) {\r\n    proc := ""\r\n    try proc := StrLower(WinGetProcessName("ahk_id " curHwnd))\r\n    if (proc = "chrome.exe") {\r\n      curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n      if curTab {\r\n        for i, en in list {\r\n          if E1_WinSlotSameEntry(en, curTab) {\r\n            curIdx := i\r\n            break\r\n          }\r\n        }\r\n      }\r\n    }\r\n  }\r\n':''}  if !curIdx {\r\n    for i, en in list {\r\n      if (en.kind = "win" && en.hwnd = curHwnd) {\r\n        curIdx := i\r\n        break\r\n      }\r\n    }\r\n  }\r\n  startIdx := (curIdx > 0) ? Mod(curIdx, list.Length) + 1 : 1\r\n  act := 0, deadList := []\r\n  Loop list.Length {\r\n    tryIdx := Mod(startIdx + A_Index - 2, list.Length) + 1\r\n    cand := list[tryIdx]\r\n    if E1_WinSlotActivateEntry(cand) {\r\n      act := cand\r\n      break\r\n    }\r\n    deadList.Push(cand)\r\n  }\r\n  if deadList.Length {\r\n    for d in deadList {\r\n      for i, en in arr {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          arr.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n      for i, en in list {\r\n        if E1_WinSlotSameEntry(en, d) {\r\n          list.RemoveAt(i)\r\n          break\r\n        }\r\n      }\r\n    }\r\n    E1_WinSlotMap[slotKey] := arr\r\n  }\r\n  if !act {\r\n    E1_WinCycleHudClose()\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다.")\r\n    return\r\n  }\r\n  for i, en in arr {\r\n    if E1_WinSlotSameEntry(en, act) {\r\n      arr.RemoveAt(i)\r\n      arr.InsertAt(1, act)\r\n      break\r\n    }\r\n  }\r\n  E1_WinSlotMap[slotKey] := arr\r\n  E1_CycleSeq := list, E1_CycleSeqTarget := tKey, E1_CycleSeqTick := A_TickCount\r\n  if (list.Length >= 2)\r\n    E1_SlotHudShow(slotKey, tKey, act, slotName, viewMode, list)\r\n  else\r\n    E1_WinCycleHudClose()\r\n}`);
       }
       if(needSlotPeekFn){
         fns.push(`E1_WinSlotPeek(slotKey, slotName, restoreZ := 1) {\r\n  global E1_WinSlotMap, E1_PeekState\r\n  pKey := "slot:" slotKey\r\n  curHwnd := WinExist("A")\r\n  if E1_PeekState.Has(pKey) {\r\n    st := E1_PeekState[pKey]\r\n    if (st.targetHwnd && curHwnd = st.targetHwnd) {\r\n      samePeek := true\r\n${needChromeTabFns?'      if (st.isTab && st.prevHwnd = st.targetHwnd && IsObject(st.entry)) {\r\n        curTab := E1_ChromeTabActiveForWin(curHwnd)\r\n        if (curTab && !E1_WinSlotSameEntry(curTab, st.entry))\r\n          samePeek := false\r\n      }\r\n':''}      if samePeek {\r\n        E1_PeekState.Delete(pKey)\r\n        E1_WinPeekRestore(st, restoreZ)\r\n        return\r\n      }\r\n    }\r\n    E1_PeekState.Delete(pKey)\r\n  }\r\n  arr := E1_WinSlotPrune(slotKey)\r\n  if !arr.Length {\r\n    E1_WinNotice("[" slotName "] 기억된 창/탭이 없습니다.")\r\n    return\r\n  }\r\n  prevHwnd := curHwnd\r\n  prevTab := 0\r\n  entry := arr[1]\r\n${needChromeTabFns?'  if (entry.kind = "tab" && prevHwnd && prevHwnd = entry.hwnd)\r\n    prevTab := E1_ChromeTabActiveForWin(prevHwnd)\r\n':''}  wasMin := false\r\n  prevAbove := 0\r\n  if (entry.hwnd && WinExist("ahk_id " entry.hwnd)) {\r\n    try wasMin := (WinGetMinMax("ahk_id " entry.hwnd) = -1)\r\n    if !wasMin\r\n      prevAbove := E1_WinZAnchorAbove(entry.hwnd)\r\n  }\r\n  if !E1_WinSlotActivateEntry(entry) {\r\n    arr.RemoveAt(1)\r\n    E1_WinSlotMap[slotKey] := arr\r\n    E1_WinNotice("[" slotName "] 기억된 항목을 찾지 못했습니다: " SubStr(E1_WinSlotEntryTitle(entry), 1, 32))\r\n    return\r\n  }\r\n  E1_PeekState[pKey] := {targetHwnd: entry.hwnd, prevHwnd: prevHwnd, prevAbove: prevAbove, wasMin: wasMin, isTab: (entry.kind = "tab"), prevTab: prevTab, entry: entry}\r\n}`);
@@ -12300,7 +12279,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인더 설정)`,ws.remember,on);
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인딩)`,ws.recall,on);
         }else{
-          const tag=ws.peekMode?'창깜빡':(ws.recallMode==='appCycle'?'실행·순환':'창호출');
+          const tag=ws.recallMode==='appCycle'?'실행·순환':'창호출';
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (기억)`,ws.remember,on);
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (${tag})`,ws.recall,on);
         }
