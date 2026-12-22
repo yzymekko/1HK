@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.6</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.7</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -714,7 +714,7 @@ let undoStack=[],redoStack=[],saveTimer;
 function currentGroup(){return state.groups.find(g=>g.id===ui.groupId)||state.groups[0]||null}
 function currentAuto(){const g=currentGroup();return g?.automations?.find(a=>a.id===ui.autoId)||g?.automations?.[0]||null}
 function nodeById(id){return currentAuto()?.nodes?.find(n=>n.id===id)||null}
-function markSaving(){const s=$('#saveState');if(!s)return;s.classList.add('saving');s.classList.remove('error');s.querySelector('span:last-child').textContent='저장 중…';clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(localStorageOk){try{localStorage.setItem(STORAGE,JSON.stringify(state));s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='자동저장됨';$('#libraryDataState')&&($('#libraryDataState').textContent='local');return}catch(e){localStorageOk=false}}try{await idbSave(clone(state));s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='자동저장됨';$('#libraryDataState')&&($('#libraryDataState').textContent='indexedDB')}catch(e){s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='이번 실행';$('#libraryDataState')&&($('#libraryDataState').textContent='session')}},80)}
+function markSaving(){const s=$('#saveState');if(!s)return;s.classList.add('saving');s.classList.remove('error');s.querySelector('span:last-child').textContent='저장 중…';clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(localStorageOk){try{localStorage.setItem(STORAGE,JSON.stringify(state));s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='자동저장됨';$('#libraryDataState')&&($('#libraryDataState').textContent='local');return}catch(e){localStorageOk=false;if((e?.name==='QuotaExceededError'||e?.code===22)&&!window._quotaWarned1HK){window._quotaWarned1HK=true;toast('저장 공간이 부족해 IndexedDB로 전환합니다. 주기적으로 JSON/AHK 백업을 권장합니다.','warn')}}}try{await idbSave(clone(state));s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='자동저장됨';$('#libraryDataState')&&($('#libraryDataState').textContent='indexedDB')}catch(e){s.classList.remove('saving','error');s.querySelector('span:last-child').textContent='이번 실행';$('#libraryDataState')&&($('#libraryDataState').textContent='session');if(!window._quotaWarned1HK){window._quotaWarned1HK=true;toast('브라우저 저장 한도를 초과했습니다. JSON/AHK로 백업해 주세요.','warn')}}},80)}
 function commit(mutator,{render=true}={}){undoStack.push(clone(state));if(undoStack.length>60)undoStack.shift();redoStack=[];mutator(state);normalizeSelection();markSaving();if(render)renderAll();updateUndoRedo()}
 function normalizeSelection(){if(!state.groups.length){state.groups.push({id:uid('grp'),name:'새 그룹',automations:[]})}if(!state.groups.some(g=>g.id===ui.groupId))ui.groupId=state.groups[0].id;saveLastGroup18('auto',ui.groupId);const g=currentGroup();if(!g.automations.some(a=>a.id===ui.autoId))ui.autoId=g.automations[0]?.id||'';if(ui.selectedNodeId&&!nodeById(ui.selectedNodeId))ui.selectedNodeId=''}
 function undo(){if(!undoStack.length)return;redoStack.push(clone(state));state=undoStack.pop();normalizeSelection();markSaving();renderAll();updateUndoRedo();toast('되돌렸습니다.')}
@@ -1005,7 +1005,7 @@ function nodeMenu(id,anchor){closeFloating();const a=currentAuto(),n=nodeById(id
 function moveNode(id,delta){const a=currentAuto(),idx=a.nodes.findIndex(x=>x.id===id),to=idx+delta;if(idx<0||to<0||to>=a.nodes.length)return;commit(()=>{const [n]=a.nodes.splice(idx,1);a.nodes.splice(to,0,n)})}
 function bindNodeDrag(){let dragId='';$$('.node-row').forEach(row=>{row.ondragstart=e=>{dragId=row.dataset.node;e.dataTransfer.effectAllowed='move';row.style.opacity='.45'};row.ondragend=()=>{row.style.opacity='';dragId=''};row.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move'};row.ondrop=e=>{e.preventDefault();const target=row.dataset.node;if(!dragId||dragId===target)return;const a=currentAuto(),from=a.nodes.findIndex(x=>x.id===dragId),to=a.nodes.findIndex(x=>x.id===target);if(from<0||to<0)return;commit(()=>{const [n]=a.nodes.splice(from,1);a.nodes.splice(to,0,n)})}})}
 function downloadJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yzy-1HK_2.2_project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('프로젝트를 백업했습니다.','good')}
-function restoreJSON(file){const rd=new FileReader();rd.onload=()=>{try{const next=JSON.parse(rd.result);if(!next||!Array.isArray(next.groups))throw new Error('invalid');undoStack.push(clone(state));state=next;redoStack=[];ui.groupId=state.groups[0]?.id||'';ui.autoId=state.groups[0]?.automations?.[0]?.id||'';ui.selectedNodeId='';markSaving();renderAll();updateUndoRedo();toast('프로젝트를 불러왔습니다.','good')}catch{toast('올바른 1.3 프로젝트 파일이 아닙니다.','warn')}};rd.readAsText(file)}
+function restoreJSON(file){const rd=new FileReader();rd.onload=()=>{try{const next=JSON.parse(rd.result);if(!next||!Array.isArray(next.groups))throw new Error('invalid');undoStack.push(clone(state));state=next;window.ensureImageAssets1HK?.();redoStack=[];ui.groupId=state.groups[0]?.id||'';ui.autoId=state.groups[0]?.automations?.[0]?.id||'';ui.selectedNodeId='';markSaving();renderAll();updateUndoRedo();toast('프로젝트를 불러왔습니다.','good')}catch{toast('올바른 1.3 프로젝트 파일이 아닙니다.','warn')}};rd.readAsText(file)}
 function setupEvents(){
  $('#topBrand').onclick=$('#railHome').onclick=()=>{ui.focus=false;$('#automationLayout').classList.remove('focus');renderAll()};
  $('#groupSwitch').onclick=openGroupMenu;
@@ -1500,7 +1500,8 @@ body.collection-view #addActionTop{display:none}.nav-btn[data-collection-active=
 .advanced-target-card .grid2{margin-top:8px}
 .inspector-note{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #dce7f7;border-radius:9px;background:#f7faff;color:#667085;font-size:10.5px;line-height:1.5;margin:8px 0 10px;min-width:0}.inspector-note svg{flex:none;margin-top:1px;color:#3975f6}.inspector-note span{min-width:0;overflow-wrap:anywhere}
 .action-choice[data-action="window"],.action-choice[data-action="folderOpen"],.action-choice[data-action="link"]{background:linear-gradient(180deg,#fff,#fbfcff)}
-.action-choice[data-action="pageWait"],.action-choice[data-action="imageWait"]{background:linear-gradient(180deg,#fff,#fcfbff)}
+.action-choice[data-action="pageWait"],.action-choice[data-action="imageWait"],.action-choice[data-action="imageClick"]{background:linear-gradient(180deg,#fff,#fcfbff)}
+.ic-paste-wait{border-color:#2563eb!important;background:#eff6ff!important;color:#1d4ed8!important;box-shadow:0 0 0 3px rgba(37,99,235,.2)!important}
 .advanced-chip{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:#f2f4f7;color:#667085;font-size:8.5px;font-weight:750;letter-spacing:.02em;margin-left:5px;vertical-align:1px}
 @media(max-width:620px){.advanced-target-card{padding:9px}.inspector-note{font-size:10px}.advanced-target-card .grid2{grid-template-columns:1fr}}
 
@@ -1530,16 +1531,153 @@ body.module-view #addActionTop{display:none}
   ACTIONS.window={name:'창 제어',icon:'window',desc:'창 활성화·최소화·이동·닫기',defaults:{action:'activate',targetMode:'active',target:'',x:0,y:0,w:1000,h:700,delay:150}};
   ACTIONS.pageWait={name:'페이지 준비 대기',icon:'page',desc:'대상 창이 준비될 때까지 기다림',defaults:{targetMode:'active',target:'',condition:'exist',timeout:10,interval:250,delay:0}};
   ACTIONS.imageWait={name:'화면 인식 대기',icon:'image',desc:'기준 이미지가 나타나거나 사라질 때까지 대기',defaults:{image:'',condition:'appear',timeout:15,variation:35,delay:0}};
+  ACTIONS.imageClick={name:'이미지 클릭',icon:'target',desc:'화면에서 이미지를 찾아 정중앙 또는 지정 좌표를 클릭',defaults:{name:'이미지 클릭',assetId:'',filename:'',clickType:'left',clickMode:'center',offsetX:0,offsetY:0,variation:25,scope:'screen',region:{x1:0,y1:0,x2:1920,y2:1080},restoreMouse:true,retries:3,retryDelay:150,onNotFound:'stop',delay:100}};
   ACTIONS.folderOpen={name:'파일·폴더 열기',icon:'folder',desc:'특정 파일이나 폴더를 열거나 기존 창 활성화',defaults:{targetKind:'folder',path:'',behavior:'reuse',delay:200}};
   ACTIONS.link={name:'링크 열기',icon:'link',desc:'URL을 지정 브라우저로 열기',defaults:{url:'',browser:'default',delay:300}};
 
-  const ADV=new Set(['window','pageWait','imageWait','folderOpen','link']);
+  function ensureImageAssets1HK(){
+    state.runtimeSettings=state.runtimeSettings||{};
+    if(typeof state.runtimeSettings.imageDir!=='string'||!state.runtimeSettings.imageDir.trim())state.runtimeSettings.imageDir='1hk_images';
+    if(typeof state.runtimeSettings.embedImages!=='boolean')state.runtimeSettings.embedImages=true;
+    if(!Array.isArray(state.imageAssets))state.imageAssets=[];
+  }
+  window.ensureImageAssets1HK=ensureImageAssets1HK;
+  ensureImageAssets1HK();
+  function findImageAsset1HK(assetId,filename){
+    ensureImageAssets1HK();
+    if(assetId){const hit=state.imageAssets.find(a=>a.id===assetId);if(hit)return hit;}
+    if(filename){const hit=state.imageAssets.find(a=>a.filename===filename);if(hit)return hit;}
+    return null;
+  }
+  window.findImageAsset1HK=findImageAsset1HK;
+  function sanitizeImgFilename1HK(raw){
+    const s=String(raw||'').trim().replace(/[\\/:*?"<>|]+/g,'_');
+    if(!s)return '';
+    return /\.(png|jpg|jpeg|bmp|gif)$/i.test(s)?s:s+'.png';
+  }
+  function nextCaptureFilename1HK(){
+    ensureImageAssets1HK();
+    let idx=1;
+    const used=new Set(state.imageAssets.map(a=>String(a.filename||'').toLowerCase()));
+    while(used.has(`capture_${idx}.png`))idx++;
+    return `capture_${idx}.png`;
+  }
+  function loadImageDims1HK(dataUrl){
+    return new Promise(res=>{
+      const img=new Image();
+      img.onload=()=>res({width:img.naturalWidth||0,height:img.naturalHeight||0});
+      img.onerror=()=>res({width:0,height:0});
+      img.src=dataUrl;
+    });
+  }
+  function fileToDataUrl1HK(file){
+    return new Promise((res,rej)=>{
+      const rd=new FileReader();
+      rd.onload=()=>res(String(rd.result||''));
+      rd.onerror=()=>rej(new Error('read_failed'));
+      rd.readAsDataURL(file);
+    });
+  }
+  function dataUrlToPng1HK(dataUrl){
+    return new Promise((res,rej)=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement('canvas');
+        c.width=img.naturalWidth||img.width||1;
+        c.height=img.naturalHeight||img.height||1;
+        const ctx=c.getContext('2d');
+        ctx.drawImage(img,0,0);
+        res({dataUrl:c.toDataURL('image/png'),width:c.width,height:c.height});
+      };
+      img.onerror=()=>rej(new Error('img_decode_failed'));
+      img.src=dataUrl;
+    });
+  }
+  let _imgPasteWait1HK=null;
+  function setImgPasteWait1HK(handler){
+    _imgPasteWait1HK=handler;
+  }
+  if(!window._imgPasteBound1HK){
+    window._imgPasteBound1HK=true;
+    window.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&_imgPasteWait1HK){_imgPasteWait1HK=null;toast('이미지 붙여넣기 대기를 취소했습니다.');document.querySelectorAll('.ic-paste-wait').forEach(el=>el.classList.remove('ic-paste-wait'))}
+    });
+    window.addEventListener('paste',async e=>{
+      const items=Array.from(e.clipboardData?.items||[]);
+      const imgItem=items.find(it=>String(it.type||'').startsWith('image/'));
+      if(!imgItem)return;
+      const active=document.activeElement;
+      const inTextInput=active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'||active.isContentEditable);
+      if(!_imgPasteWait1HK&&inTextInput)return;
+      if(!_imgPasteWait1HK&&ui.inspectorDraft?.type!=='imageClick')return;
+      const file=imgItem.getAsFile();
+      if(!file)return;
+      e.preventDefault();
+      if(_imgPasteWait1HK){const fn=_imgPasteWait1HK;_imgPasteWait1HK=null;await fn(file);}
+      else if(window._imgApplyCurrent1HK){await window._imgApplyCurrent1HK(file);}
+    });
+  }
+  function openImageCoordModal1HK(asset,draft,onDone){
+    if(!asset?.dataUrl){toast('먼저 이미지를 등록해 주세요.','warn');return}
+    const o=document.createElement('div');
+    o.className='overlay';
+    let mode=draft.clickMode==='custom'?'custom':'center';
+    let ox=Number(draft.offsetX)||Math.round((asset.width||0)/2);
+    let oy=Number(draft.offsetY)||Math.round((asset.height||0)/2);
+    o.innerHTML=`<section class="dialog" style="max-width:640px;width:calc(100% - 28px)">
+      <div class="dialog-head"><strong>클릭 위치 지정 · ${esc(asset.filename||asset.name||'이미지')}</strong><button class="dialog-close">${ICONS.close}</button></div>
+      <div class="dialog-body" style="padding:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">이미지 위를 클릭하면 원본 픽셀 기준 좌표가 지정됩니다. (원본 ${asset.width||0}×${asset.height||0}px)</div>
+        <div id="icCoordStage" style="position:relative;display:inline-block;max-width:100%;max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#ffffff 0% 50%) 50%/14px 14px;cursor:crosshair">
+          <img id="icCoordImg" src="${asset.dataUrl}" style="display:block;max-width:100%;max-height:52vh;user-select:none;-webkit-user-drag:none">
+          <div id="icCoordPin" style="position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;border:2px solid #ef4444;border-radius:999px;box-shadow:0 0 0 1px #fff">
+            <span style="position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#ef4444"></span>
+            <span style="position:absolute;top:50%;left:-4px;right:-4px;height:2px;margin-top:-1px;background:#ef4444"></span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <span id="icCoordLabel" style="font-size:12px;font-weight:700;color:var(--text)"></span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn" id="icCoordCenter">정중앙 (자동)</button>
+            <button type="button" class="btn primary" id="icCoordApply">적용</button>
+          </div>
+        </div>
+      </div>
+    </section>`;
+    document.body.append(o);
+    const img=o.querySelector('#icCoordImg'),pin=o.querySelector('#icCoordPin'),lbl=o.querySelector('#icCoordLabel');
+    const syncPin=()=>{
+      const w=img.naturalWidth||asset.width||1,h=img.naturalHeight||asset.height||1;
+      const rw=img.clientWidth||w,rh=img.clientHeight||h;
+      const px=mode==='center'?w/2:ox,py=mode==='center'?h/2:oy;
+      pin.style.left=(px/w*rw)+'px';
+      pin.style.top=(py/h*rh)+'px';
+      lbl.textContent=mode==='center'?`모드: 정중앙 자동 (${Math.round(w/2)}, ${Math.round(h/2)})`:`모드: 지정 좌표 (X: ${Math.round(ox)}, Y: ${Math.round(oy)})`;
+    };
+    img.onload=syncPin;
+    setTimeout(syncPin,30);
+    img.onclick=e=>{
+      const r=img.getBoundingClientRect();
+      const nw=img.naturalWidth||asset.width||1,nh=img.naturalHeight||asset.height||1;
+      ox=Math.max(0,Math.min(nw,Math.round((e.clientX-r.left)*(nw/r.width))));
+      oy=Math.max(0,Math.min(nh,Math.round((e.clientY-r.top)*(nh/r.height))));
+      mode='custom';
+      syncPin();
+    };
+    o.querySelector('#icCoordCenter').onclick=()=>{mode='center';syncPin()};
+    o.querySelector('#icCoordApply').onclick=()=>{onDone({clickMode:mode,offsetX:mode==='center'?Math.round((img.naturalWidth||asset.width||0)/2):ox,offsetY:mode==='center'?Math.round((img.naturalHeight||asset.height||0)/2):oy});o.remove()};
+    o.querySelector('.dialog-close').onclick=()=>o.remove();
+    o.onclick=e=>{if(e.target===o)o.remove()};
+  }
+
+  const ADV=new Set(['window','pageWait','imageWait','imageClick','folderOpen','link']);
   const oldDescribeV06=describeNode;
   describeNode=function(n){
     switch(n.type){
       case'window':{const a={activate:'활성화',minimize:'최소화',maximize:'최대화',restore:'복원',close:'닫기',move:'이동·크기'}[n.action]||n.action;const t=n.targetMode==='active'?'현재 창':n.targetMode==='exe'?`APP ${n.target||'미지정'}`:`창 ${n.target||'미지정'}`;return`${a} · ${t}`}
       case'pageWait':{const t=n.targetMode==='active'?'현재 창':n.targetMode==='exe'?`APP ${n.target||'미지정'}`:`창 ${n.target||'미지정'}`;return`${t} · 최대 ${n.timeout||0}초`}
       case'imageWait':return`${n.image||'이미지 미지정'} · ${n.condition==='disappear'?'사라질 때':'나타날 때'}`;
+      case'imageClick':{const a=findImageAsset1HK(n.assetId,n.filename);const fn=n.filename||a?.filename||'이미지 미지정';const ct={left:'좌클릭',double:'더블클릭',right:'우클릭',move:'이동'}[n.clickType]||'좌클릭';const cm=n.clickMode==='custom'?`(${n.offsetX||0},${n.offsetY||0})`:'정중앙';return`${fn} · ${ct} · ${cm}`}
       case'folderOpen':{const k=n.targetKind==='file'?'파일':'폴더',m=n.behavior==='new'?'새 창':'창 활성화';return`${k} · ${n.path||'경로 미지정'} · ${m}`}
       case'link':return`${n.browser==='default'?'기본':n.browser} · ${n.url||'URL 미지정'}`;
       default:return oldDescribeV06(n);
@@ -1556,7 +1694,52 @@ body.module-view #addActionTop{display:none}
     switch(d.type){
       case'window':return `${selectField('창 동작','action',[['activate','활성화'],['minimize','최소화'],['maximize','최대화'],['restore','복원'],['close','닫기'],['move','이동 · 크기']],d.action||'activate')}${advTargetFields(d)}${d.action==='move'?`<div class="grid2">${field('X','x',d.x,'number')}${field('Y','y',d.y,'number')}${field('너비','w',d.w,'number')}${field('높이','h',d.h,'number')}</div>`:''}`;
       case'pageWait':return `${advTargetFields(d)}${selectField('준비 조건','condition',[['exist','창이 존재할 때'],['active','창이 활성화될 때']],d.condition||'exist')}<div class="grid2">${field('최대 대기(초)','timeout',d.timeout,'number')}${field('확인 간격(ms)','interval',d.interval,'number')}</div><div class="inspector-note">${ICONS.wait}<span>대상 창이 조건을 만족하면 즉시 다음 동작으로 넘어갑니다.</span></div>`;
-      case'imageWait':return `${field('기준 이미지','image',d.image||'')}${selectField('대기 조건','condition',[['appear','이미지가 나타날 때'],['disappear','이미지가 사라질 때']],d.condition||'appear')}<div class="grid2">${field('최대 대기(초)','timeout',d.timeout,'number')}${field('허용 오차','variation',d.variation,'number')}</div><div class="inspector-note">${ICONS.image}<span>지금은 이미지 파일/식별값을 저장합니다. 실제 ImageSearch 실행은 1.3 AHK 생성기 단계에서 연결합니다.</span></div>`;
+      case'imageWait':return `${field('기준 이미지','image',d.image||'')}${selectField('대기 조건','condition',[['appear','이미지가 나타날 때'],['disappear','이미지가 사라질 때']],d.condition||'appear')}<div class="grid2">${field('최대 대기(초)','timeout',d.timeout,'number')}${field('허용 오차','variation',d.variation,'number')}</div><div class="inspector-note">${ICONS.image}<span>이미지 파일 경로 또는 파일명을 지정하세요. (듀얼 모니터 가상 화면 지원)</span></div>`;
+      case'imageClick':{
+        ensureImageAssets1HK();
+        const asset=findImageAsset1HK(d.assetId,d.filename);
+        const fn=d.filename||asset?.filename||'';
+        const isBig=asset?.dataUrl&&asset.dataUrl.length>135000;
+        const reg=d.region||{x1:0,y1:0,x2:1920,y2:1080};
+        const assetOpts=[['','+ 새 이미지 등록 / 미연결'],...state.imageAssets.map(a=>[a.id,`${a.filename||a.name||'이미지'} (${a.width||0}×${a.height||0})`])];
+        return `${field('동작 이름','name',d.name||'이미지 클릭')}
+        ${selectField('등록된 이미지 선택','assetId',assetOpts,asset?.id||'')}
+        <div class="field"><label>이미지 미리보기 · 등록 (드래그&amp;드롭 / Ctrl+V 지원)</label>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div id="icThumbBox" title="클릭해서 클릭 좌표 지정 / 이미지 드래그&드롭 가능" style="width:112px;height:78px;flex:none;border:1px solid var(--line);border-radius:9px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#ffffff 0% 50%) 50%/12px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;position:relative">
+              ${asset?.dataUrl?`<img src="${asset.dataUrl}" style="max-width:100%;max-height:100%;object-fit:contain">`:`<span style="font-size:10px;color:var(--muted);text-align:center;padding:4px">이미지 없음<br>붙여넣기</span>`}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button type="button" class="btn" id="icFileBtn" style="height:28px;padding:0 9px;font-size:11px">파일</button>
+                <button type="button" class="btn" id="icPasteBtn" style="height:28px;padding:0 9px;font-size:11px">붙여넣기</button>
+                <button type="button" class="btn" id="icSavePngBtn" style="height:28px;padding:0 9px;font-size:11px" ${asset?.dataUrl?'':'disabled'}>PNG 저장</button>
+                <button type="button" class="btn" id="icPickCoordBtn" style="height:28px;padding:0 9px;font-size:11px" ${asset?.dataUrl?'':'disabled'}>좌표 지정</button>
+              </div>
+              <input id="icFileInput" type="file" accept="image/*" hidden>
+              <div style="font-size:11px;color:var(--muted)">${asset?.dataUrl?`${asset.width||0}×${asset.height||0}px · 약 ${Math.round(asset.dataUrl.length*0.75/1024)}KB`:'클립보드 캡처 후 붙여넣기(Ctrl+V)하세요.'}</div>
+              ${isBig?`<div style="font-size:10.5px;color:#b45309;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:3px 7px">권장: 버튼 영역만 작게 캡처하는 것을 권장합니다. (100KB 초과)</div>`:''}
+            </div>
+          </div>
+        </div>
+        ${field('이미지 파일명 (imageDir 기준)','filename',fn)}
+        <div class="grid2">
+          ${selectField('클릭 방식','clickType',[['left','좌클릭'],['double','더블클릭'],['right','우클릭'],['move','마우스 이동만']],d.clickType||'left')}
+          ${selectField('클릭 위치','clickMode',[['center','정중앙 (자동)'],['custom','지정 좌표 (오프셋)']],d.clickMode||'center')}
+        </div>
+        ${d.clickMode==='custom'?`<div class="grid2">${field('오프셋 X (px)','offsetX',d.offsetX??0,'number')}${field('오프셋 Y (px)','offsetY',d.offsetY??0,'number')}</div>`:''}
+        <div class="grid2">
+          ${selectField('검색 범위','scope',[['screen','전체 화면 (듀얼 포함)'],['window','활성 창'],['region','지정 영역']],d.scope||'screen')}
+          ${field('허용 오차 (0~100)','variation',d.variation??25,'number')}
+        </div>
+        ${d.scope==='region'?`<div class="grid2">${field('영역 X1','_reg_x1',reg.x1??0,'number')}${field('영역 Y1','_reg_y1',reg.y1??0,'number')}${field('영역 X2','_reg_x2',reg.x2??1920,'number')}${field('영역 Y2','_reg_y2',reg.y2??1080,'number')}</div>`:''}
+        <div class="grid2">
+          ${field('재시도 횟수 (1~50)','retries',d.retries??3,'number')}
+          ${field('재시도 간격 (ms)','retryDelay',d.retryDelay??150,'number')}
+        </div>
+        ${selectField('못 찾았을 때','onNotFound',[['stop','자동화 중단'],['continue','계속 진행']],d.onNotFound||'stop')}
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:4px 0 8px"><input type="checkbox" id="icRestoreMouse" ${d.restoreMouse!==false?'checked':''}>클릭 후 원래 마우스 위치로 복귀</label>`;
+      }
       case'folderOpen':{
         const kind=d.targetKind==='file'?'file':'folder';
         const beh=d.behavior==='new'?'new':'reuse';
@@ -1579,8 +1762,93 @@ body.module-view #addActionTop{display:none}
     if(d.type!=='pageWait'&&d.type!=='imageWait')body+=`<div class="section-label">다음 단계</div>${field('동작 후 대기(ms)','delay',d.delay,'number')}`;
     body+=`<div class="inspector-actions"><button class="btn danger" id="inspectorDelete">삭제</button><button class="btn" id="inspectorDuplicate">복제</button><button class="btn primary" id="inspectorSave">저장</button></div>`;
     $('#inspectorBody').innerHTML=body;
-    $$('[data-field]',$('#inspectorBody')).forEach(el=>{const evt=el.tagName==='SELECT'?'change':'input';el.addEventListener(evt,()=>{let v=el.value;if(el.type==='number')v=Number(v)||0;ui.inspectorDraft[el.dataset.field]=v;if(['targetMode','action'].includes(el.dataset.field))openInspector(id,false)})});
+    $$('[data-field]',$('#inspectorBody')).forEach(el=>{
+      const evt=el.tagName==='SELECT'?'change':'input';
+      el.addEventListener(evt,()=>{
+        const k=el.dataset.field;
+        let v=el.value;
+        if(el.type==='number')v=Number(v)||0;
+        if(k.startsWith('_reg_')){
+          d.region=d.region||{x1:0,y1:0,x2:1920,y2:1080};
+          d.region[k.slice(5)]=v;
+          return;
+        }
+        d[k]=v;
+        if(d.type==='imageClick'&&k==='assetId'){
+          const a=findImageAsset1HK(v,'');
+          if(a){d.filename=a.filename||d.filename;}
+          openInspector(id,false);return;
+        }
+        if(['targetMode','action','clickMode','scope'].includes(k))openInspector(id,false);
+      });
+    });
     $$('[data-seg-field]',$('#inspectorBody')).forEach(btn=>btn.addEventListener('click',()=>{ui.inspectorDraft[btn.dataset.segField]=btn.dataset.segVal;openInspector(id,false)}));
+    if(d.type==='imageClick'){
+      const applyFile=async file=>{
+        if(!file||!String(file.type||'').startsWith('image/')){toast('이미지 파일만 등록할 수 있습니다.','warn');return}
+        try{
+          ensureImageAssets1HK();
+          const rawUrl=await fileToDataUrl1HK(file);
+          const png=await dataUrlToPng1HK(rawUrl);
+          let fn=sanitizeImgFilename1HK(d.filename)||sanitizeImgFilename1HK(file.name)||nextCaptureFilename1HK();
+          if(fn==='image.png')fn=d.filename?sanitizeImgFilename1HK(d.filename):nextCaptureFilename1HK();
+          let asset=findImageAsset1HK(d.assetId,'');
+          if(asset){
+            asset.dataUrl=png.dataUrl;asset.width=png.width;asset.height=png.height;asset.filename=fn;asset.updatedAt=Date.now();
+          }else{
+            asset={id:uid('img'),name:d.name||fn.replace(/\.[^.]+$/,''),filename:fn,dataUrl:png.dataUrl,width:png.width,height:png.height,updatedAt:Date.now()};
+            state.imageAssets.push(asset);
+          }
+          d.assetId=asset.id;d.filename=asset.filename;
+          if(d.clickMode!=='custom'){d.offsetX=Math.round(png.width/2);d.offsetY=Math.round(png.height/2);}
+          markSaving();
+          openInspector(id,false);
+          toast(`이미지 등록 완료 (${png.width}×${png.height})`,'good');
+        }catch{toast('이미지를 불러오지 못했습니다.','warn')}
+      };
+      window._imgApplyCurrent1HK=applyFile;
+      const fInp=$('#icFileInput'),fBtn=$('#icFileBtn'),pBtn=$('#icPasteBtn'),sBtn=$('#icSavePngBtn'),cBtn=$('#icPickCoordBtn'),thumb=$('#icThumbBox'),rmChk=$('#icRestoreMouse');
+      if(fBtn&&fInp){fBtn.onclick=()=>fInp.click();fInp.onchange=e=>{const f=e.target.files?.[0];if(f)applyFile(f);e.target.value=''}}
+      if(thumb){
+        thumb.ondragover=e=>{e.preventDefault();thumb.style.borderColor='#2563eb'};
+        thumb.ondragleave=()=>{thumb.style.borderColor='var(--line)'};
+        thumb.ondrop=e=>{e.preventDefault();thumb.style.borderColor='var(--line)';const f=e.dataTransfer?.files?.[0];if(f)applyFile(f)};
+        thumb.onclick=()=>{const a=findImageAsset1HK(d.assetId,d.filename);if(a?.dataUrl)openImageCoordModal1HK(a,d,r=>{Object.assign(d,r);openInspector(id,false)});else fInp?.click()};
+      }
+      if(pBtn)pBtn.onclick=async()=>{
+        if(navigator.clipboard?.read){
+          try{
+            const clips=await navigator.clipboard.read();
+            for(const item of clips){
+              const t=item.types.find(x=>x.startsWith('image/'));
+              if(t){const blob=await item.getType(t);await applyFile(new File([blob],'image.png',{type:t}));return}
+            }
+            toast('클립보드에 이미지가 없습니다. 캡처 후 다시 시도하세요.','warn');
+            return;
+          }catch{}
+        }
+        pBtn.classList.add('ic-paste-wait');
+        setImgPasteWait1HK(async file=>{pBtn.classList.remove('ic-paste-wait');await applyFile(file)});
+        toast('Ctrl+V를 눌러 클립보드 이미지를 붙여넣으세요. (ESC 취소)');
+      };
+      if(sBtn)sBtn.onclick=async()=>{
+        const a=findImageAsset1HK(d.assetId,d.filename);
+        if(!a?.dataUrl)return;
+        try{
+          const png=await dataUrlToPng1HK(a.dataUrl);
+          const link=document.createElement('a');
+          link.href=png.dataUrl;
+          link.download=sanitizeImgFilename1HK(d.filename||a.filename||'capture.png')||'capture.png';
+          document.body.append(link);link.click();link.remove();
+          toast('PNG 파일로 저장했습니다.','good');
+        }catch{toast('PNG 저장에 실패했습니다.','warn')}
+      };
+      if(cBtn)cBtn.onclick=()=>{
+        const a=findImageAsset1HK(d.assetId,d.filename);
+        if(a?.dataUrl)openImageCoordModal1HK(a,d,r=>{Object.assign(d,r);openInspector(id,false)});
+      };
+      if(rmChk)rmChk.onchange=()=>{d.restoreMouse=rmChk.checked};
+    }
     $('#inspectorSave').onclick=()=>{const draft=clone(ui.inspectorDraft);commit(()=>{const x=locate6(id);if(x)x.array[x.index]=draft});closeInspector();toast(`${ACTIONS[d.type].name} 설정을 저장했습니다.`,'good')};
     $('#inspectorDelete').onclick=()=>{if(confirm(`이 「${ACTIONS[d.type].name}」 동작을 삭제할까요?`)){commit(()=>{const x=locate6(id);if(x)x.array.splice(x.index,1);ui.selectedNodeIds?.delete(id)});closeInspector();toast('삭제했습니다.')}};
     $('#inspectorDuplicate').onclick=()=>{const src=ui.inspectorDraft&&ui.inspectorDraft.id===id?ui.inspectorDraft:null;commit(()=>{const x=locate6(id);if(!x)return;const cp=clone(src||x.node);cp.id=uid('node');x.array.splice(x.index+1,0,cp)});toast('동작을 복제했습니다.','good')};
@@ -2692,6 +2960,7 @@ body.module-view #addActionTop{display:none}
         if(n.type==='folderOpen'&&!String(n.path||'').trim())add('error',p,`${n.targetKind==='file'?'파일':'폴더'} 경로가 비어 있습니다.`);
         if(n.type==='link'&&!String(n.url||'').trim())add('error',p,'URL이 비어 있습니다.');
         if(n.type==='imageWait'&&!String(n.image||'').trim())add('error',p,'기준 이미지가 비어 있습니다.');
+        if(n.type==='imageClick'){const a=window.findImageAsset1HK?.(n.assetId,n.filename);if(!String(n.filename||a?.filename||'').trim())add('error',p,'이미지 파일이 지정되지 않았습니다.');}
         if(['clipSave','clipRestore'].includes(n.type)&&!String(n.varName||'').trim())add('error',p,'클립보드 보관 이름이 비어 있습니다.');
       });
     }
@@ -2840,6 +3109,29 @@ body.module-view #addActionTop{display:none}
         out.push(I+`if !E1_WaitImage(${q(n.image||'')}, ${q(n.condition||'appear')}, ${Math.max(0,Number(n.timeout)||15)*1000}, ${Math.max(0,Math.min(255,Number(n.variation)||35))}) {`);
         out.push(I+'    '+`E1_Notice(${q('화면 인식 대기 시간이 초과되었습니다.')})`);out.push(I+'    return');out.push(I+'}');break;
       }
+      case'imageClick':{
+        const a=window.findImageAsset1HK?.(n.assetId,n.filename);
+        const fn=String(n.filename||a?.filename||'').trim();
+        const nm=String(n.name||'이미지 클릭').trim()||'이미지 클릭';
+        const ct=['left','double','right','move'].includes(n.clickType)?n.clickType:'left';
+        const cm=n.clickMode==='custom'?'custom':'center';
+        const sc=['screen','window','region'].includes(n.scope)?n.scope:'screen';
+        const ox=Math.round(Number(n.offsetX)||0),oy=Math.round(Number(n.offsetY)||0);
+        const vari=Math.max(0,Math.min(100,Math.round(Number(n.variation??25))));
+        const ret=Math.max(1,Math.min(50,Math.round(Number(n.retries??3))));
+        const rd=Math.max(10,Math.min(5000,Math.round(Number(n.retryDelay??150))));
+        const rm=n.restoreMouse!==false?'true':'false';
+        const props=[`name: ${q(nm)}`,`file: ${q(fn)}`,`clickType: ${q(ct)}`,`variation: ${vari}`,`scope: ${q(sc)}`,`clickMode: ${q(cm)}`,`offsetX: ${ox}`,`offsetY: ${oy}`,`restoreMouse: ${rm}`,`retries: ${ret}`,`retryDelay: ${rd}`];
+        if(sc==='region'){
+          const rg=n.region||{x1:0,y1:0,x2:1920,y2:1080};
+          props.push(`x1: ${Math.round(Number(rg.x1)||0)}`,`y1: ${Math.round(Number(rg.y1)||0)}`,`x2: ${Math.round(Number(rg.x2)||1920)}`,`y2: ${Math.round(Number(rg.y2)||1080)}`);
+        }
+        const call=`E1_ImageClick({ ${props.join(', ')} })`;
+        if(n.onNotFound==='continue')out.push(I+call);
+        else{out.push(I+`if !${call}`);out.push(I+'    return');}
+        emitDelay12(n,depth,out);
+        break;
+      }
       case'folderOpen':out.push(I+`E1_OpenPath(${q(n.path||'')}, ${q(n.targetKind==='file'?'file':'folder')}, ${n.behavior==='new'?'false':'true'})`);emitDelay12(n,depth,out);break;
       case'link':out.push(I+`E1_OpenLink(${q(n.url||'')}, ${q(n.browser||'default')})`);emitDelay12(n,depth,out);break;
       case'clipCopy':
@@ -2948,16 +3240,132 @@ body.module-view #addActionTop{display:none}
       'E1_WaitImage(imagePath, condition := "appear", timeout := 15000, variation := 35) {',
       '    if (imagePath = "")',
       '        return false',
+      '    CoordMode "Pixel", "Screen"',
+      '    vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)',
+      '    sx2 := vx + vw, sy2 := vy + vh',
       '    endAt := A_TickCount + timeout',
       '    option := "*" variation " " imagePath',
       '    while (A_TickCount <= endAt) {',
       '        found := false',
-      '        try found := ImageSearch(&ix, &iy, 0, 0, A_ScreenWidth, A_ScreenHeight, option)',
+      '        try found := ImageSearch(&ix, &iy, vx, vy, sx2, sy2, option)',
       '        if ((condition = "appear" && found) || (condition = "disappear" && !found))',
       '            return true',
       '        Sleep 160',
       '    }',
       '    return false',
+      '}',
+      '',
+      'E1_EnsureImages() {',
+      '    global E1_ImageDir',
+      '    if !DirExist(E1_ImageDir)',
+      '        DirCreate(E1_ImageDir)',
+      '    for fileName, b64 in E1_GetEmbeddedImages() {',
+      '        outPath := E1_ImageDir fileName',
+      '        if !FileExist(outPath)',
+      '            E1_WriteBase64File(outPath, b64)',
+      '    }',
+      '}',
+      '',
+      'E1_WriteBase64File(outPath, b64) {',
+      '    size := 0',
+      '    if !DllCall("crypt32\\CryptStringToBinaryW", "Str", b64, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size, "Ptr", 0, "Ptr", 0)',
+      '        return false',
+      '    buf := Buffer(size)',
+      '    if !DllCall("crypt32\\CryptStringToBinaryW", "Str", b64, "UInt", 0, "UInt", 1, "Ptr", buf, "UInt*", &size, "Ptr", 0, "Ptr", 0)',
+      '        return false',
+      '    f := FileOpen(outPath, "w")',
+      '    if !f',
+      '        return false',
+      '    f.RawWrite(buf, size)',
+      '    f.Close()',
+      '    return true',
+      '}',
+      '',
+      'E1_GetImageSize(imgPath, &w, &h) {',
+      '    static cache := Map()',
+      '    if cache.Has(imgPath) {',
+      '        w := cache[imgPath].w, h := cache[imgPath].h',
+      '        return true',
+      '    }',
+      '    try {',
+      '        g := Gui("-DPIScale")',
+      '        pic := g.AddPicture(, imgPath)',
+      '        pic.GetPos(, , &w, &h)',
+      '        g.Destroy()',
+      '        cache[imgPath] := { w: w, h: h }',
+      '        return true',
+      '    } catch {',
+      '        w := 0, h := 0',
+      '        return false',
+      '    }',
+      '}',
+      '',
+      'E1_ImageClick(cfg) {',
+      '    global E1_ImageDir',
+      '    imgPath := InStr(cfg.file, ":") ? cfg.file : E1_ImageDir cfg.file',
+      '    if !FileExist(imgPath) {',
+      '        E1_Notice("파일 없음: " cfg.file)',
+      '        return false',
+      '    }',
+      '    if (cfg.scope = "window") {',
+      '        CoordMode "Pixel", "Window"',
+      '        CoordMode "Mouse", "Window"',
+      '        try {',
+      '            WinGetPos(, , &w, &h, "A")',
+      '            sx1 := 0, sy1 := 0, sx2 := w, sy2 := h',
+      '        } catch {',
+      '            E1_Notice("활성 창을 찾지 못함")',
+      '            return false',
+      '        }',
+      '    } else if (cfg.scope = "region") {',
+      '        CoordMode "Pixel", "Screen"',
+      '        CoordMode "Mouse", "Screen"',
+      '        sx1 := cfg.x1, sy1 := cfg.y1, sx2 := cfg.x2, sy2 := cfg.y2',
+      '    } else {',
+      '        CoordMode "Pixel", "Screen"',
+      '        CoordMode "Mouse", "Screen"',
+      '        vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)',
+      '        sx1 := vx, sy1 := vy, sx2 := vx + vw, sy2 := vy + vh',
+      '    }',
+      '    searchSpec := "*" cfg.variation " " imgPath',
+      '    found := false',
+      '    foundX := 0, foundY := 0',
+      '    Loop cfg.retries {',
+      '        if ImageSearch(&foundX, &foundY, sx1, sy1, sx2, sy2, searchSpec) {',
+      '            found := true',
+      '            break',
+      '        }',
+      '        if (A_Index < cfg.retries)',
+      '            Sleep cfg.retryDelay',
+      '    }',
+      '    if !found {',
+      '        E1_Notice("못 찾음: " cfg.name)',
+      '        return false',
+      '    }',
+      '    if (cfg.clickMode = "center") {',
+      '        if E1_GetImageSize(imgPath, &imgW, &imgH) {',
+      '            targetX := foundX + (imgW // 2)',
+      '            targetY := foundY + (imgH // 2)',
+      '        } else {',
+      '            targetX := foundX + cfg.offsetX',
+      '            targetY := foundY + cfg.offsetY',
+      '        }',
+      '    } else {',
+      '        targetX := foundX + cfg.offsetX',
+      '        targetY := foundY + cfg.offsetY',
+      '    }',
+      '    if cfg.restoreMouse',
+      '        MouseGetPos(&origX, &origY)',
+      '    switch cfg.clickType {',
+      '        case "double": Click(targetX, targetY, 2)',
+      '        case "right":  Click(targetX, targetY, "Right")',
+      '        case "move":   MouseMove(targetX, targetY, 0)',
+      '        default:       Click(targetX, targetY)',
+      '    }',
+      '    if cfg.restoreMouse',
+      '        MouseMove(origX, origY, 0)',
+      '    E1_Notice("클릭 완료: " cfg.name)',
+      '    return true',
       '}',
       '',
       'E1_ExpandPath(path) {',
@@ -5034,7 +5442,29 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.6').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.7').trim();
+    window.ensureImageAssets1HK?.();
+    const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
+    const embedImgs=state.runtimeSettings?.embedImages!==false;
+    const usedImgAssets=new Map();
+    let hasImageClick=false;
+    const collectImgNodes=(nodes)=>{
+      for(const n of nodes||[]){
+        if(!n)continue;
+        if(n.type==='imageClick'){
+          hasImageClick=true;
+          const a=window.findImageAsset1HK?.(n.assetId,n.filename);
+          const fn=String(n.filename||a?.filename||'').trim();
+          if(fn&&a?.dataUrl&&!usedImgAssets.has(fn)){
+            const b64=String(a.dataUrl).replace(/^data:image\/[^;]+;base64,/i,'').replace(/\s+/g,'');
+            if(b64)usedImgAssets.set(fn,b64);
+          }
+        }
+        if(Array.isArray(n.children))collectImgNodes(n.children);
+      }
+    };
+    if(scope==='current'){const a=currentAuto();if(a)collectImgNodes(a.nodes);}
+    else{for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])collectImgNodes(a.nodes);}
     out.push('; yzy-1HK 2.2 ('+buildVer+') · generated by yzy-1HK');
     out.push('; AutoHotkey v2');
     out.push('#Requires AutoHotkey v2.0');
@@ -5045,6 +5475,8 @@ body.module-view #addActionTop{display:none}
     out.push('A_MenuMaskKey := "vkE8"');
     out.push('SetWorkingDir A_ScriptDir');
     out.push('Hotstring("EndChars", " ")');
+    if(hasImageClick)out.push(`global E1_ImageDir := A_ScriptDir "\\${imgDirRaw}\\"`);
+    if(embedImgs&&usedImgAssets.size>0)out.push('E1_EnsureImages()');
     out.push('');
     out.push(helperCode12());
 
@@ -5064,6 +5496,21 @@ body.module-view #addActionTop{display:none}
       emitClipboardTools12(out);
       out.push('; ===== file portals =====');out.push('');
       emitFiles12(out);
+    }
+    if(embedImgs&&usedImgAssets.size>0){
+      out.push('');
+      out.push('; ===== embedded images =====');
+      out.push('E1_GetEmbeddedImages() {');
+      out.push('    imgs := Map()');
+      for(const [fn,b64] of usedImgAssets.entries()){
+        const chunks=b64.match(/.{1,120}/g)||[];
+        out.push(`    imgs[${q(fn)}] := "`);
+        out.push('    (Join LTrim');
+        for(const ch of chunks)out.push('    '+ch);
+        out.push('    )"');
+      }
+      out.push('    return imgs');
+      out.push('}');
     }
     return out.join('\r\n').replace(/\r\n{4,}/g,'\r\n\r\n\r\n')+'\r\n';
   }
@@ -6540,6 +6987,7 @@ W_CleanTitle(title) {
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>긴급 종료 키</strong><p>생성되는 모든 easy-1HK AHK에 공통으로 들어갑니다.</p></div></div><button class="runtime-hotkey" id="stopHotkey14">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</span><small>변경</small></button><div class="runtime-note ${cf?'bad':''}">${cf?`충돌 · ${esc(cf.section)} / ${esc(cf.name)}`:'추가 보조 종료 키로 Pause가 항상 예약됩니다. 일반 자동화·키매핑·클립보드·파일작업과 전역 충돌검사를 합니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 추가 단축키</strong><p>자동화 편집 화면에서 「동작 추가」 창을 바로 엽니다.</p></div></div><button class="runtime-hotkey" id="addActionHotkey147">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.addActionHotkey))}</span><small>변경</small></button><div class="runtime-note ${addCf?'bad':''}">${addCf?`충돌 · ${esc(addCf.section)} / ${esc(addCf.name)}`:'미지정으로 둘 수도 있습니다. 편집기에서만 작동하며 생성 AHK에는 포함되지 않습니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 후 기본 대기</strong><p>새로 추가하는 동작의 「동작 후 대기」 기본값입니다. 기존 동작의 값은 바뀌지 않습니다.</p></div></div><div class="runtime-delay145"><input id="defaultActionDelay14" type="number" min="0" max="60000" step="10" value="${state.runtimeSettings.defaultActionDelayMs}"><span>ms</span></div><div class="runtime-note">0이면 바로 다음 동작으로 넘어갑니다. 일반적인 자동화는 50~300ms 정도가 안정적입니다.</div></section>
+        <section class="runtime-card"><div class="runtime-card-head"><div><strong>이미지 클릭 설정</strong><p>자동화 「이미지 클릭」 노드의 이미지 폴더명과 .ahk Base64 자동 내장 여부를 설정합니다.</p></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><label style="display:flex;align-items:center;gap:6px;font-size:12px"><span>폴더명</span><input id="imageDir1HK" type="text" value="${esc(state.runtimeSettings.imageDir||'1hk_images')}" placeholder="1hk_images" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;width:160px"></label><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input id="embedImages1HK" type="checkbox" ${state.runtimeSettings.embedImages!==false?'checked':''}>이미지 .ahk 자동 내장 (Base64)</label></div><div class="runtime-note">내장 ON 시 .ahk 파일만 실행해도 스크립트 폴더의 지정 폴더에 없는 PNG 파일이 자동 생성됩니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 프리셋</strong><p>APP 단계·창 제어·창 대기에서 한 번에 대상 정보를 채웁니다.</p></div></div><div class="preset-list">${state.windowPresets.map(p=>`<div class="preset-row" data-preset-row="${p.id}"><input value="${esc(p.name)}" data-pname><select data-ptype><option value="exe" ${p.targetMode==='exe'?'selected':''}>APP / EXE</option><option value="title" ${p.targetMode==='title'?'selected':''}>창 제목</option></select><input value="${esc(p.target)}" data-ptarget><button data-pdel title="삭제">${ICONS.trash}</button></div>`).join('')}</div><div class="preset-add"><input id="newPresetName14" placeholder="이름"><select id="newPresetType14"><option value="exe">APP / EXE</option><option value="title">창 제목</option></select><input id="newPresetTarget14" placeholder="EXCEL.EXE / 창 제목"><button id="addPreset14">추가</button></div></section>`;
       o.querySelector('#cfgFn2Btn151').onclick=()=>{if(typeof window.openFn2Manager19==='function')window.openFn2Manager19();else toast('FN2 설정창을 찾을 수 없습니다.','warn')};
       o.querySelector('#cfgMeasureBtn151').onclick=downloadHelper14;
@@ -6558,6 +7006,10 @@ W_CleanTitle(title) {
       const delayInput=o.querySelector('#defaultActionDelay14');
       delayInput.oninput=()=>{const v=Math.max(0,Math.min(60000,Math.round(Number(delayInput.value)||0)));state.runtimeSettings.defaultActionDelayMs=v;markSaving()};
       delayInput.onblur=()=>{delayInput.value=state.runtimeSettings.defaultActionDelayMs};
+      const imgDirInp=o.querySelector('#imageDir1HK'),embedChk=o.querySelector('#embedImages1HK');
+      if(imgDirInp)imgDirInp.oninput=()=>{const v=imgDirInp.value.trim().replace(/[\\/:*?"<>|]+/g,'_');state.runtimeSettings.imageDir=v||'1hk_images';markSaving()};
+      if(imgDirInp)imgDirInp.onblur=()=>{imgDirInp.value=state.runtimeSettings.imageDir||'1hk_images'};
+      if(embedChk)embedChk.onchange=()=>{state.runtimeSettings.embedImages=embedChk.checked;markSaving()};
       o.querySelectorAll('[data-preset-row]').forEach(row=>{
         const id=row.dataset.presetRow,p=state.windowPresets.find(x=>x.id===id);if(!p)return;
         const save=()=>{p.name=row.querySelector('[data-pname]').value.trim()||p.name;p.targetMode=row.querySelector('[data-ptype]').value;p.target=row.querySelector('[data-ptarget]').value.trim();markSaving()};
@@ -9492,7 +9944,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.6').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.7').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
