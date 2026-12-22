@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.9</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.10</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -509,8 +509,7 @@ function E1_applyDefaultDelay145(node){
           <div class="clipboard-section-head"><div><strong>자동화에 바로 추가</strong><span>누르면 현재 선택된 자동화에 동작이 추가됩니다.</span></div></div>
           <div class="clipboard-action-grid">
             <button type="button" class="clipboard-action" data-clip-action="clipCopy"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6"/></svg></span><span><strong>복사</strong><small>선택한 내용을 복사 (Ctrl+C)</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipPaste"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span><strong>붙여넣기</strong><small>복사한 내용을 그대로 붙여넣기</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipPastePlain"><span class="clip-action-icon">T</span><span><strong>글자만 붙여넣기</strong><small>서식 빼고 텍스트만 붙여넣기</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipPaste"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span><strong>붙여넣기</strong><small>그대로 또는 글자만 붙여넣기 (옵션)</small></span><span class="clip-action-add">+</span></button>
             <button type="button" class="clipboard-action" data-clip-action="clipSave"><span class="clip-action-icon">S</span><span><strong>임시 저장</strong><small>지금 복사된 값을 변수에 보관</small></span><span class="clip-action-add">+</span></button>
             <button type="button" class="clipboard-action" data-clip-action="clipRestore"><span class="clip-action-icon">R</span><span><strong>저장값 꺼내기</strong><small>보관해 둔 값을 다시 불러오기</small></span><span class="clip-action-add">+</span></button>
           </div>
@@ -1122,7 +1121,7 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
       {title:'화면 · 이미지',tone:'blue',keys:['imageClick','imageWait']},
       {title:'마우스 · 키보드',tone:'slate',keys:['click','dblclick','move','scroll','text','key']},
       {title:'창 · 실행',tone:'indigo',keys:['run','stage','window','folderOpen','link']},
-      {title:'클립보드',tone:'emerald',keys:['clipCopy','clipPaste','clipPastePlain','clipSave','clipRestore']},
+      {title:'클립보드',tone:'emerald',keys:['clipCopy','clipPaste','clipSave','clipRestore']},
       {title:'대기 · 메모',tone:'amber',keys:['wait','pageWait','comment']}
     ];
     const SHORT_DESC={
@@ -1140,8 +1139,7 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
       folderOpen:'파일·폴더 열기 또는 활성화',
       link:'URL을 지정 브라우저로 열기',
       clipCopy:'선택한 내용을 복사 (Ctrl+C)',
-      clipPaste:'복사한 내용을 그대로 붙여넣기',
-      clipPastePlain:'서식 빼고 텍스트만 붙여넣기',
+      clipPaste:'그대로 또는 글자만 붙여넣기',
       clipSave:'지금 복사된 값을 변수에 보관',
       clipRestore:'보관해 둔 값을 다시 불러오기',
       wait:'지정 시간만큼 대기',
@@ -1150,7 +1148,7 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
     };
     function draw(){
       const q=inp.value.toLowerCase().trim();
-      const allowed=new Set(Object.entries(ACTIONS).filter(([k,x])=>(!x.structural||k==='stage')&&!(target?.type==='stage'&&k==='stage')&&(x.name+' '+(SHORT_DESC[k]||x.desc)).toLowerCase().includes(q)).map(([k])=>k));
+      const allowed=new Set(Object.entries(ACTIONS).filter(([k,x])=>!x.hidden&&(!x.structural||k==='stage')&&!(target?.type==='stage'&&k==='stage')&&(x.name+' '+(SHORT_DESC[k]||x.desc)).toLowerCase().includes(q)).map(([k])=>k));
       const placed=new Set();
       const sections=ACTION_GROUPS.map(g=>{
         const items=g.keys.filter(k=>allowed.has(k));
@@ -1955,8 +1953,8 @@ body.module-view #addActionTop{display:none}
 (()=>{
   // v0.7: clipboard actions are native 1.3 nodes. No 1.2 engine dependency.
   ACTIONS.clipCopy={name:'복사',icon:'clip',desc:'선택한 내용을 복사 (Ctrl+C)',defaults:{timeout:800,retries:2,delay:80}};
-  ACTIONS.clipPaste={name:'붙여넣기',icon:'clip',desc:'복사한 내용을 그대로 붙여넣기',defaults:{source:'recentFirst',delay:80}};
-  ACTIONS.clipPastePlain={name:'글자만 붙여넣기',icon:'text',desc:'서식 빼고 텍스트만 붙여넣기',defaults:{restoreDelay:600,delay:80}};
+  ACTIONS.clipPaste={name:'붙여넣기',icon:'clip',desc:'그대로 또는 글자만 붙여넣기',defaults:{source:'recentFirst',plainText:false,restoreDelay:600,delay:80}};
+  ACTIONS.clipPastePlain={name:'글자만 붙여넣기',icon:'text',desc:'서식 빼고 텍스트만 붙여넣기',hidden:true,defaults:{restoreDelay:600,delay:80}};
   ACTIONS.clipSave={name:'임시 저장',icon:'clip',desc:'지금 복사된 값을 변수에 보관',defaults:{varName:'보관1',delay:0}};
   ACTIONS.clipRestore={name:'저장값 꺼내기',icon:'clip',desc:'보관해 둔 값을 다시 불러오기',defaults:{varName:'보관1',delay:0}};
 
@@ -1965,8 +1963,8 @@ body.module-view #addActionTop{display:none}
   describeNode=function(n){
     switch(n.type){
       case'clipCopy':return `최대 ${Number(n.timeout)||0}ms · 재시도 ${Number(n.retries)||0}회`;
-      case'clipPaste':return n.source==='windowsOnly'?'현재 클립보드':'방금 복사한 값 우선';
-      case'clipPastePlain':return `원본 복원 ${Number(n.restoreDelay)||0}ms`;
+      case'clipPaste':{const src=n.source==='windowsOnly'?'현재 클립보드':'방금 복사한 값 우선';return n.plainText?`${src} · 글자만`:src}
+      case'clipPastePlain':return `글자만 · 원본 복원 ${Number(n.restoreDelay)||0}ms`;
       case'clipSave':return n.varName||'보관 이름 미지정';
       case'clipRestore':return n.varName||'보관 이름 미지정';
       default:return oldDescribe7(n);
@@ -1977,7 +1975,7 @@ body.module-view #addActionTop{display:none}
   function clipboardSpecific7(d){
     switch(d.type){
       case'clipCopy':return `${field('복사 대기(ms)','timeout',d.timeout,'number')}${field('실패 시 재시도','retries',d.retries,'number')}<div class="clip-inspector-note">${ICONS.clip}<span>복사가 실제로 될 때까지 잠깐 기다리며, 실패하면 다시 시도합니다.</span></div>`;
-      case'clipPaste':return `${selectField('붙여넣기 대상','source',[['recentFirst','방금 복사한 값 우선'],['windowsOnly','현재 클립보드만']],d.source||'recentFirst')}<div class="clip-source-chip"><b>기본값</b><span>같은 자동화 안의 「복사」가 성공하면 그 값을 우선 붙여넣습니다.</span></div>`;
+      case'clipPaste':return `${selectField('붙여넣기 대상','source',[['recentFirst','방금 복사한 값 우선'],['windowsOnly','현재 클립보드만']],d.source||'recentFirst')}<label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:8px 0 6px;cursor:pointer"><input type="checkbox" id="clipPastePlainChk" ${d.plainText?'checked':''}><span>글자만 붙여넣기 (서식 제거)</span></label>${d.plainText?`${field('원본 복원 대기(ms)','restoreDelay',d.restoreDelay??600,'number')}<div class="clip-inspector-note">${ICONS.text}<span>글꼴·색상 같은 서식을 빼고 글자만 붙여넣은 뒤 기존 클립보드를 복원합니다.</span></div>`:`<div class="clip-source-chip"><b>기본값</b><span>같은 자동화 안의 「복사」가 성공하면 그 값을 우선 붙여넣습니다.</span></div>`}`;
       case'clipPastePlain':return `${field('원본 복원 대기(ms)','restoreDelay',d.restoreDelay,'number')}<div class="clip-inspector-note">${ICONS.text}<span>글꼴·색상 같은 서식을 빼고 글자만 붙여넣은 뒤 기존 클립보드를 복원합니다.</span></div>`;
       case'clipSave':return `${field('저장 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>같은 자동화 안의 「저장값 꺼내기」에서 이 이름으로 다시 불러옵니다.</span></div>`;
       case'clipRestore':return `${field('불러올 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>앞선 「임시 저장」에서 같은 이름으로 보관해 둔 값을 꺼내옵니다.</span></div>`;
@@ -1991,6 +1989,8 @@ body.module-view #addActionTop{display:none}
     const d=ui.inspectorDraft;setWorkspaceInspector(true);$('#inspectorTitle').textContent=`${ACTIONS[d.type].name} 설정`;
     $('#inspectorBody').innerHTML=`<div class="inspector-summary"><span class="node-icon">${ICONS[ACTIONS[d.type].icon]||ICONS.clip}</span><div><strong>${esc(ACTIONS[d.type].name)}</strong><small>${esc(ACTIONS[d.type].desc)}</small></div></div><div class="section-label">핵심 설정</div>${clipboardSpecific7(d)}<div class="section-label">다음 단계</div>${field('동작 후 대기(ms)','delay',d.delay,'number')}<div class="inspector-actions"><button class="btn danger" id="inspectorDelete">삭제</button><button class="btn" id="inspectorDuplicate">복제</button><button class="btn primary" id="inspectorSave">저장</button></div>`;
     $$('[data-field]',$('#inspectorBody')).forEach(el=>{const evt=el.tagName==='SELECT'?'change':'input';el.addEventListener(evt,()=>{let v=el.value;if(el.type==='number')v=Math.max(0,Number(v)||0);ui.inspectorDraft[el.dataset.field]=v})});
+    const pChk=$('#clipPastePlainChk');
+    if(pChk)pChk.onchange=()=>{ui.inspectorDraft.plainText=pChk.checked;if(ui.inspectorDraft.restoreDelay===undefined)ui.inspectorDraft.restoreDelay=600;openInspector(id,false)};
     $('#inspectorSave').onclick=()=>{if(['clipSave','clipRestore'].includes(d.type)&&!String(ui.inspectorDraft.varName||'').trim()){toast('보관 이름을 입력하세요.');return}const draft=clone(ui.inspectorDraft);commit(()=>{const x=locate7(id);if(x)x.array[x.index]=draft});closeInspector();toast(`${ACTIONS[d.type].name} 설정을 저장했습니다.`,'good')};
     $('#inspectorDelete').onclick=()=>{if(confirm(`이 「${ACTIONS[d.type].name}」 동작을 삭제할까요?`)){commit(()=>{const x=locate7(id);if(x)x.array.splice(x.index,1);ui.selectedNodeIds?.delete(id)});closeInspector();toast('삭제했습니다.')}};
     $('#inspectorDuplicate').onclick=()=>{const src=ui.inspectorDraft&&ui.inspectorDraft.id===id?ui.inspectorDraft:null;commit(()=>{const x=locate7(id);if(!x)return;const cp=clone(src||x.node);cp.id=uid('node');x.array.splice(x.index+1,0,cp)});toast('동작을 복제했습니다.','good')};
@@ -3201,7 +3201,9 @@ body.module-view #addActionTop{display:none}
         out.push(I+`if IsObject(E1_CopyCandidate)`);
         out.push(I+`    E1_LastCopy := E1_CopyCandidate`);emitDelay12(n,depth,out);break;
       case'clipPaste':
-        out.push(I+`E1_Paste(${n.source==='windowsOnly'?'""':'E1_LastCopy'})`);emitDelay12(n,depth,out);break;
+        if(n.plainText)out.push(I+`E1_PastePlain(${Math.max(0,Number(n.restoreDelay??600))}, ${n.source==='windowsOnly'?'""':'E1_LastCopy'})`);
+        else out.push(I+`E1_Paste(${n.source==='windowsOnly'?'""':'E1_LastCopy'})`);
+        emitDelay12(n,depth,out);break;
       case'clipPastePlain':
         out.push(I+`E1_PastePlain(${Math.max(0,Number(n.restoreDelay)||600)})`);emitDelay12(n,depth,out);break;
       case'clipSave':
@@ -4222,8 +4224,10 @@ body.module-view #addActionTop{display:none}
       '    Send "^v"',
       '}',
       '',
-      'E1_PastePlain(restoreDelay := 600) {',
+      'E1_PastePlain(restoreDelay := 600, data := "") {',
       '    saved := ClipboardAll()',
+      '    if IsObject(data)',
+      '        A_Clipboard := data',
       '    txt := A_Clipboard',
       '    A_Clipboard := txt',
       '    Send "^v"',
@@ -5504,7 +5508,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.9').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.10').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10006,7 +10010,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.9').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.10').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
