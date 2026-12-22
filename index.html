@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.7</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.8</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -1124,8 +1124,57 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
 
   openActionDialog=function(targetContainerId=''){
     const a=currentAuto();if(!a)return;const target=targetContainerId?locationOf(targetContainerId)?.node:null;if(targetContainerId&&!isContainer(target))return;
-    const o=document.createElement('div');o.className='overlay';o.innerHTML=`<section class="dialog action-dialog"><div class="dialog-head"><strong>${target?`「${esc(target.name||ACTIONS[target.type].name)}」 안에 동작 추가`:'동작 추가'}</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body"><label class="action-search">${ICONS.search}<input autofocus placeholder="동작 검색…" id="actionSearch"></label><div class="action-grid" id="actionGrid"></div></div></section>`;document.body.append(o);const grid=o.querySelector('#actionGrid'),inp=o.querySelector('#actionSearch');
-    function draw(){const q=inp.value.toLowerCase().trim();const entries=Object.entries(ACTIONS).filter(([k,x])=>(!x.structural||k==='stage')&&!(target?.type==='stage'&&k==='stage')&&(x.name+' '+x.desc).toLowerCase().includes(q));grid.innerHTML=entries.length?entries.map(([k,x])=>`<button class="action-choice" data-action="${k}"><span class="node-icon">${ICONS[x.icon]}</span><span><strong>${x.name}</strong><small>${x.desc}</small></span></button>`).join(''):`<div class="action-empty">검색 결과가 없습니다.</div>`;$$('[data-action]',grid).forEach(b=>b.onclick=()=>{const type=b.dataset.action;let newId;commit(()=>{const n={id:uid('node'),type,...clone(ACTIONS[type].defaults)};E1_applyDefaultDelay145(n);if(target){const live=locationOf(targetContainerId)?.node;if(live){live.children=live.children||[];live.children.push(n);live.collapsed=false}}else currentAuto().nodes.push(n);newId=n.id});o.remove();openInspector(newId);toast('동작을 추가했습니다.','good')})}
+    const o=document.createElement('div');o.className='overlay';
+    o.innerHTML=`<section class="dialog action-dialog action-dialog-v2"><div class="dialog-head"><strong>${target?`「${esc(target.name||ACTIONS[target.type].name)}」 안에 동작 추가`:'동작 추가'}</strong><button class="dialog-close">${ICONS.close}</button></div><div class="dialog-body"><label class="action-search">${ICONS.search}<input autofocus placeholder="동작 검색…" id="actionSearch"></label><div class="action-sections" id="actionGrid"></div></div></section>`;
+    document.body.append(o);
+    const grid=o.querySelector('#actionGrid'),inp=o.querySelector('#actionSearch');
+    const ACTION_GROUPS=[
+      {title:'화면 · 이미지',tone:'blue',keys:['imageClick','imageWait']},
+      {title:'마우스 · 키보드',tone:'slate',keys:['click','dblclick','move','scroll','text','key']},
+      {title:'창 · 실행',tone:'indigo',keys:['run','stage','window','folderOpen','link']},
+      {title:'클립보드',tone:'emerald',keys:['clipCopy','clipPaste','clipPastePlain','clipSave','clipRestore']},
+      {title:'대기 · 메모',tone:'amber',keys:['wait','pageWait','comment']}
+    ];
+    const SHORT_DESC={
+      imageClick:'이미지 찾아 정중앙·지정 좌표 클릭',
+      imageWait:'이미지 표시·사라짐 대기',
+      click:'좌표를 한 번 클릭',
+      dblclick:'좌표를 두 번 클릭',
+      move:'포인터를 좌표로 이동',
+      scroll:'휠을 지정 방향으로 이동',
+      text:'문자열을 그대로 입력',
+      key:'키 또는 조합키 입력',
+      run:'프로그램 또는 파일 실행',
+      stage:'APP·창 작업 묶음 단계',
+      window:'창 활성화·최소화·이동·닫기',
+      folderOpen:'파일·폴더 열기 또는 활성화',
+      link:'URL을 지정 브라우저로 열기',
+      clipCopy:'클립보드 갱신 확인하며 복사',
+      clipPaste:'최근 복사값 우선 붙여넣기',
+      clipPastePlain:'텍스트만 입력 후 원본 복원',
+      clipSave:'이름으로 임시 보관',
+      clipRestore:'보관한 클립보드 복원',
+      wait:'지정 시간만큼 대기',
+      pageWait:'대상 창이 준비될 때까지 대기',
+      comment:'작업 흐름 메모'
+    };
+    function draw(){
+      const q=inp.value.toLowerCase().trim();
+      const allowed=new Set(Object.entries(ACTIONS).filter(([k,x])=>(!x.structural||k==='stage')&&!(target?.type==='stage'&&k==='stage')&&(x.name+' '+(SHORT_DESC[k]||x.desc)).toLowerCase().includes(q)).map(([k])=>k));
+      const placed=new Set();
+      const sections=ACTION_GROUPS.map(g=>{
+        const items=g.keys.filter(k=>allowed.has(k));
+        items.forEach(k=>placed.add(k));
+        if(!items.length)return '';
+        return `<div class="action-sec"><div class="action-sec-title"><span class="action-sec-dot ${g.tone}"></span>${g.title}</div><div class="action-grid action-grid-v2">${items.map(k=>{const x=ACTIONS[k];return `<button type="button" class="action-choice action-choice-v2 tone-${g.tone}" data-action="${k}"><span class="node-icon">${ICONS[x.icon]}</span><span class="action-choice-txt"><strong>${esc(x.name)}</strong><small>${esc(SHORT_DESC[k]||x.desc)}</small></span></button>`}).join('')}</div></div>`;
+      }).filter(Boolean);
+      const rest=[...allowed].filter(k=>!placed.has(k));
+      if(rest.length){
+        sections.push(`<div class="action-sec"><div class="action-sec-title"><span class="action-sec-dot slate"></span>기타</div><div class="action-grid action-grid-v2">${rest.map(k=>{const x=ACTIONS[k];return `<button type="button" class="action-choice action-choice-v2 tone-slate" data-action="${k}"><span class="node-icon">${ICONS[x.icon]}</span><span class="action-choice-txt"><strong>${esc(x.name)}</strong><small>${esc(SHORT_DESC[k]||x.desc)}</small></span></button>`}).join('')}</div></div>`);
+      }
+      grid.innerHTML=sections.length?sections.join(''):`<div class="action-empty">검색 결과가 없습니다.</div>`;
+      $$('[data-action]',grid).forEach(b=>b.onclick=()=>{const type=b.dataset.action;let newId;commit(()=>{const n={id:uid('node'),type,...clone(ACTIONS[type].defaults)};E1_applyDefaultDelay145(n);if(target){const live=locationOf(targetContainerId)?.node;if(live){live.children=live.children||[];live.children.push(n);live.collapsed=false}}else currentAuto().nodes.push(n);newId=n.id});o.remove();openInspector(newId);toast('동작을 추가했습니다.','good')});
+    }
     inp.oninput=draw;o.querySelector('.dialog-close').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};draw();setTimeout(()=>inp.focus(),20)
   };
 
@@ -1502,6 +1551,29 @@ body.collection-view #addActionTop{display:none}.nav-btn[data-collection-active=
 .action-choice[data-action="window"],.action-choice[data-action="folderOpen"],.action-choice[data-action="link"]{background:linear-gradient(180deg,#fff,#fbfcff)}
 .action-choice[data-action="pageWait"],.action-choice[data-action="imageWait"],.action-choice[data-action="imageClick"]{background:linear-gradient(180deg,#fff,#fcfbff)}
 .ic-paste-wait{border-color:#2563eb!important;background:#eff6ff!important;color:#1d4ed8!important;box-shadow:0 0 0 3px rgba(37,99,235,.2)!important}
+.action-dialog-v2{width:min(680px,calc(100vw - 28px))!important;max-width:680px!important}
+.action-dialog-v2 .dialog-body{max-height:74vh;overflow:auto;padding:12px 16px 16px}
+.action-sections{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.action-sec-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.02em;color:#475467;margin:0 0 7px 2px}
+.action-sec-dot{width:7px;height:7px;border-radius:999px;flex:none}
+.action-sec-dot.blue{background:#2563eb}
+.action-sec-dot.slate{background:#64748b}
+.action-sec-dot.indigo{background:#6366f1}
+.action-sec-dot.emerald{background:#059669}
+.action-sec-dot.amber{background:#d97706}
+.action-grid-v2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:0!important}
+.action-choice-v2{min-height:58px!important;height:58px!important;padding:0 12px!important;display:flex!important;align-items:center!important;gap:10px!important;border-radius:11px!important;border:1px solid #e4e7ec!important;background:#fff!important;text-align:left!important;overflow:hidden!important;transition:border-color .14s,background .14s,box-shadow .14s!important}
+.action-choice-v2:hover{border-color:#93b4f8!important;background:#f8fbff!important;box-shadow:0 2px 8px rgba(37,99,235,.07)!important}
+.action-choice-v2 .node-icon{width:34px!important;height:34px!important;border-radius:9px!important;flex:none!important}
+.action-choice-v2.tone-blue .node-icon{background:#eff6ff!important;color:#2563eb!important;border-color:#dbeafe!important}
+.action-choice-v2.tone-slate .node-icon{background:#f1f5f9!important;color:#334155!important;border-color:#e2e8f0!important}
+.action-choice-v2.tone-indigo .node-icon{background:#eef2ff!important;color:#4f46e5!important;border-color:#e0e7ff!important}
+.action-choice-v2.tone-emerald .node-icon{background:#ecfdf5!important;color:#059669!important;border-color:#d1fae5!important}
+.action-choice-v2.tone-amber .node-icon{background:#fffbeb!important;color:#d97706!important;border-color:#fef3c7!important}
+.action-choice-txt{min-width:0!important;flex:1!important;display:flex!important;flex-direction:column!important;gap:2px!important}
+.action-choice-txt strong{font-size:12.5px!important;font-weight:750!important;color:#1d2939!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.25!important}
+.action-choice-txt small{font-size:11px!important;color:#667085!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.25!important}
+@media(max-width:560px){.action-grid-v2{grid-template-columns:1fr!important}}
 .advanced-chip{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;background:#f2f4f7;color:#667085;font-size:8.5px;font-weight:750;letter-spacing:.02em;margin-left:5px;vertical-align:1px}
 @media(max-width:620px){.advanced-target-card{padding:9px}.inspector-note{font-size:10px}.advanced-target-card .grid2{grid-template-columns:1fr}}
 
@@ -5442,7 +5514,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.7').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.8').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -9944,7 +10016,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.7').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.8').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
