@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.16</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.17</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5508,7 +5508,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.16').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.17').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -8531,10 +8531,21 @@ W_CleanTitle(title) {
   h := DllCall("GetTopWindow", "Ptr", 0, "Ptr")
   while h {
     try {
-      if (DllCall("IsWindowVisible", "Ptr", h) && !(WinGetExStyle("ahk_id " h) & 0x80) && WinGetTitle("ahk_id " h) != "") {
-        cls := WinGetClass("ahk_id " h)
-        if (cls != "Shell_TrayWnd" && cls != "Progman" && cls != "WorkerW" && cls != "Shell_SecondaryTrayWnd")
-          list.Push({hwnd: h, min: DllCall("IsIconic", "Ptr", h) ? 1 : 0})
+      if DllCall("IsWindowVisible", "Ptr", h) {
+        owner := DllCall("GetWindow", "Ptr", h, "UInt", 4, "Ptr")
+        ex := WinGetExStyle("ahk_id " h)
+        if ((!owner || !WinExist("ahk_id " owner)) && !((ex & 0x80) && !(ex & 0x40000))) {
+          ttl := Trim(WinGetTitle("ahk_id " h))
+          if (ttl != "" && ttl != "E1_WinCycleHud") {
+            cls := WinGetClass("ahk_id " h)
+            if (cls != "Shell_TrayWnd" && cls != "Shell_SecondaryTrayWnd" && cls != "Progman" && cls != "WorkerW" && cls != "NotifyIconOverflowWindow" && cls != "Windows.UI.Core.CoreWindow") {
+              cloaked := 0
+              DllCall("dwmapi\\DwmGetWindowAttribute", "Ptr", h, "UInt", 14, "Int*", &cloaked, "UInt", 4)
+              if !cloaked
+                list.Push({hwnd: h, min: DllCall("IsIconic", "Ptr", h) ? 1 : 0, top: (ex & 0x8) ? 1 : 0})
+            }
+          }
+        }
       }
     }
     h := DllCall("GetWindow", "Ptr", h, "UInt", 2, "Ptr")
@@ -8550,25 +8561,26 @@ W_CleanTitle(title) {
         continue
       isMin := DllCall("IsIconic", "Ptr", it.hwnd) ? 1 : 0
       if (it.min && !isMin) {
-        try WinMinimize("ahk_id " it.hwnd)
+        try DllCall("ShowWindow", "Ptr", it.hwnd, "Int", 7)
       } else if (!it.min && isMin) {
         try DllCall("ShowWindow", "Ptr", it.hwnd, "Int", 4)
       }
     }
-  }
-  Loop snap.Length {
-    it := snap[snap.Length - A_Index + 1]
-    if (it.min || !WinExist("ahk_id " it.hwnd))
-      continue
-    try DllCall("SetWindowPos", "Ptr", it.hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213)
-  }
-  if (prevHwnd && WinExist("ahk_id " prevHwnd)) {
-    try {
-      DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)
-      if (DllCall("IsIconic", "Ptr", prevHwnd))
-        WinRestore("ahk_id " prevHwnd)
-      WinActivate("ahk_id " prevHwnd)
+    if (prevHwnd && WinExist("ahk_id " prevHwnd)) {
+      try {
+        DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)
+        if DllCall("IsIconic", "Ptr", prevHwnd)
+          WinRestore("ahk_id " prevHwnd)
+        WinActivate("ahk_id " prevHwnd)
+      }
     }
+  }
+  afterHwnd := 0
+  for it in snap {
+    if (it.min || it.top || !WinExist("ahk_id " it.hwnd) || DllCall("IsIconic", "Ptr", it.hwnd))
+      continue
+    try DllCall("SetWindowPos", "Ptr", it.hwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0013)
+    afterHwnd := it.hwnd
   }
   if (pass = 1)
     SetTimer(E1_WinZRestore.Bind(snap, prevHwnd, 2), -120)
@@ -10066,7 +10078,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.16').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.17').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
