@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.8</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.9</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -493,37 +493,27 @@ function E1_applyDefaultDelay145(node){
       <div class="clipboard-inner">
         <div class="clipboard-head">
           <div class="clipboard-title">
-            <span class="clipboard-kicker">AUTOMATION CLIPBOARD</span>
-            <h1>클립보드 자동화</h1>
-            <p>복사와 붙여넣기를 단순 키 입력이 아니라 안정적인 자동화 동작으로 구성합니다.</p>
+            <span class="clipboard-kicker">CLIPBOARD</span>
+            <h1>클립보드</h1>
+            <p>복사·붙여넣기 동작, 여러 칸 클립보드(슬롯), 텍스트 가공을 관리합니다.</p>
           </div>
           <div class="clipboard-current" id="clipboardCurrentAuto"></div>
         </div>
         <div class="clip-tool-tabs" role="tablist" aria-label="클립보드 도구">
-          <button type="button" class="clip-tool-tab active" data-clip10-tab="workflow">자동화 동작 <span id="clip10WorkflowCount">0</span></button>
+          <button type="button" class="clip-tool-tab active" data-clip10-tab="workflow">자동화용 <span id="clip10WorkflowCount">0</span></button>
           <button type="button" class="clip-tool-tab" data-clip10-tab="slots">슬롯 <span id="clip10SlotCount">0</span></button>
-          <button type="button" class="clip-tool-tab" data-clip10-tab="smart"><span class="clip-tab-long">스마트 </span>가공 <span id="clip10SmartCount">0</span></button>
+          <button type="button" class="clip-tool-tab" data-clip10-tab="smart">텍스트 가공 <span id="clip10SmartCount">0</span></button>
         </div>
         <div class="clip-pane" id="clip10WorkflowPane">
-        <div class="clipboard-runtime">
-          <article><span class="clip-runtime-icon">C</span><div><strong>안정화 복사</strong><p>클립보드가 실제로 갱신됐는지 확인하고 필요하면 재시도합니다.</p></div></article>
-          <article><span class="clip-runtime-icon">↥</span><div><strong>최근 복사값 우선</strong><p>같은 자동화 안에서는 가장 최근에 성공한 복사값을 붙여넣기에 우선 사용합니다.</p></div></article>
-          <article><span class="clip-runtime-icon">S</span><div><strong>임시 보관</strong><p>현재 클립보드를 이름으로 저장했다가 흐름 중간에 다시 복원할 수 있습니다.</p></div></article>
-        </div>
         <section class="clipboard-actions-card">
-          <div class="clipboard-section-head"><div><strong>워크플로 동작</strong><span>현재 자동화에 바로 추가</span></div><span class="clipboard-stage-badge">v0.7</span></div>
+          <div class="clipboard-section-head"><div><strong>자동화에 바로 추가</strong><span>누르면 현재 선택된 자동화에 동작이 추가됩니다.</span></div></div>
           <div class="clipboard-action-grid">
-            <button type="button" class="clipboard-action" data-clip-action="clipCopy"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6"/></svg></span><span><strong>안정화 복사</strong><small>Ctrl+C 후 갱신 확인 · 재시도</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipPaste"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span><strong>붙여넣기</strong><small>최근 성공한 복사값을 우선 사용</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipPastePlain"><span class="clip-action-icon">T</span><span><strong>서식 없이 붙여넣기</strong><small>텍스트만 붙여넣고 원본 클립보드 복원</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipSave"><span class="clip-action-icon">S</span><span><strong>클립보드 저장</strong><small>현재 값을 이름으로 임시 보관</small></span><span class="clip-action-add">+</span></button>
-            <button type="button" class="clipboard-action" data-clip-action="clipRestore"><span class="clip-action-icon">R</span><span><strong>클립보드 복원</strong><small>앞서 저장한 값을 다시 가져오기</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipCopy"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6"/></svg></span><span><strong>복사</strong><small>선택한 내용을 복사 (Ctrl+C)</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipPaste"><span class="clip-action-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span><strong>붙여넣기</strong><small>복사한 내용을 그대로 붙여넣기</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipPastePlain"><span class="clip-action-icon">T</span><span><strong>글자만 붙여넣기</strong><small>서식 빼고 텍스트만 붙여넣기</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipSave"><span class="clip-action-icon">S</span><span><strong>임시 저장</strong><small>지금 복사된 값을 변수에 보관</small></span><span class="clip-action-add">+</span></button>
+            <button type="button" class="clipboard-action" data-clip-action="clipRestore"><span class="clip-action-icon">R</span><span><strong>저장값 꺼내기</strong><small>보관해 둔 값을 다시 불러오기</small></span><span class="clip-action-add">+</span></button>
           </div>
-        </section>
-        <section class="clipboard-flow-card">
-          <div class="clipboard-section-head"><div><strong>권장 흐름</strong><span>복사 → 작업 → 붙여넣기</span></div></div>
-          <div class="clipboard-flow-example"><span>안정화 복사</span><i>→</i><span>APP 전환 · 클릭 · 대기</span><i>→</i><span>붙여넣기</span></div>
-          <p>이 단계에서는 1.3 프로젝트 안에 동작과 설정을 완전히 저장합니다. 실제 Windows 클립보드 제어 코드는 이후 1.3 AHK 생성기가 이 데이터를 그대로 읽어 생성합니다.</p>
         </section>
         </div>
         <div class="clip-pane" id="clip10SlotsPane" hidden>
@@ -1149,11 +1139,11 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
       window:'창 활성화·최소화·이동·닫기',
       folderOpen:'파일·폴더 열기 또는 활성화',
       link:'URL을 지정 브라우저로 열기',
-      clipCopy:'클립보드 갱신 확인하며 복사',
-      clipPaste:'최근 복사값 우선 붙여넣기',
-      clipPastePlain:'텍스트만 입력 후 원본 복원',
-      clipSave:'이름으로 임시 보관',
-      clipRestore:'보관한 클립보드 복원',
+      clipCopy:'선택한 내용을 복사 (Ctrl+C)',
+      clipPaste:'복사한 내용을 그대로 붙여넣기',
+      clipPastePlain:'서식 빼고 텍스트만 붙여넣기',
+      clipSave:'지금 복사된 값을 변수에 보관',
+      clipRestore:'보관해 둔 값을 다시 불러오기',
       wait:'지정 시간만큼 대기',
       pageWait:'대상 창이 준비될 때까지 대기',
       comment:'작업 흐름 메모'
@@ -1964,18 +1954,18 @@ body.module-view #addActionTop{display:none}
 <script id="v07-clipboard-script">
 (()=>{
   // v0.7: clipboard actions are native 1.3 nodes. No 1.2 engine dependency.
-  ACTIONS.clipCopy={name:'안정화 복사',icon:'clip',desc:'클립보드 갱신을 확인하며 복사',defaults:{timeout:800,retries:2,delay:80}};
-  ACTIONS.clipPaste={name:'붙여넣기',icon:'clip',desc:'최근 성공한 복사값을 우선 붙여넣기',defaults:{source:'recentFirst',delay:80}};
-  ACTIONS.clipPastePlain={name:'서식 없이 붙여넣기',icon:'text',desc:'텍스트만 붙여넣고 원본 클립보드 복원',defaults:{restoreDelay:600,delay:80}};
-  ACTIONS.clipSave={name:'클립보드 저장',icon:'clip',desc:'현재 클립보드를 이름으로 임시 보관',defaults:{varName:'보관1',delay:0}};
-  ACTIONS.clipRestore={name:'클립보드 복원',icon:'clip',desc:'이름으로 보관한 클립보드를 복원',defaults:{varName:'보관1',delay:0}};
+  ACTIONS.clipCopy={name:'복사',icon:'clip',desc:'선택한 내용을 복사 (Ctrl+C)',defaults:{timeout:800,retries:2,delay:80}};
+  ACTIONS.clipPaste={name:'붙여넣기',icon:'clip',desc:'복사한 내용을 그대로 붙여넣기',defaults:{source:'recentFirst',delay:80}};
+  ACTIONS.clipPastePlain={name:'글자만 붙여넣기',icon:'text',desc:'서식 빼고 텍스트만 붙여넣기',defaults:{restoreDelay:600,delay:80}};
+  ACTIONS.clipSave={name:'임시 저장',icon:'clip',desc:'지금 복사된 값을 변수에 보관',defaults:{varName:'보관1',delay:0}};
+  ACTIONS.clipRestore={name:'저장값 꺼내기',icon:'clip',desc:'보관해 둔 값을 다시 불러오기',defaults:{varName:'보관1',delay:0}};
 
   const CLIP_TYPES=new Set(['clipCopy','clipPaste','clipPastePlain','clipSave','clipRestore']);
   const oldDescribe7=describeNode;
   describeNode=function(n){
     switch(n.type){
       case'clipCopy':return `최대 ${Number(n.timeout)||0}ms · 재시도 ${Number(n.retries)||0}회`;
-      case'clipPaste':return n.source==='windowsOnly'?'현재 Windows 클립보드':'최근 복사값 우선';
+      case'clipPaste':return n.source==='windowsOnly'?'현재 클립보드':'방금 복사한 값 우선';
       case'clipPastePlain':return `원본 복원 ${Number(n.restoreDelay)||0}ms`;
       case'clipSave':return n.varName||'보관 이름 미지정';
       case'clipRestore':return n.varName||'보관 이름 미지정';
@@ -1986,11 +1976,11 @@ body.module-view #addActionTop{display:none}
   function locate7(id,nodes=currentAuto()?.nodes||[]){for(let i=0;i<nodes.length;i++){const n=nodes[i];if(n.id===id)return{node:n,array:nodes,index:i};if(isContainer7(n)){const hit=locate7(id,n.children||[]);if(hit)return hit}}return null}
   function clipboardSpecific7(d){
     switch(d.type){
-      case'clipCopy':return `${field('클립보드 갱신 대기(ms)','timeout',d.timeout,'number')}${field('실패 시 재시도','retries',d.retries,'number')}<div class="clip-inspector-note">${ICONS.clip}<span>기존 값과 달라진 클립보드가 확인되면 성공으로 처리하고, 성공한 값은 이 자동화의 최근 복사값으로 기억합니다.</span></div>`;
-      case'clipPaste':return `${selectField('붙여넣기 원본','source',[['recentFirst','최근 성공한 복사값 우선'],['windowsOnly','현재 Windows 클립보드만']],d.source||'recentFirst')}<div class="clip-source-chip"><b>최근 복사값</b><span>같은 자동화의 「안정화 복사」가 성공하면 자동으로 갱신됩니다.</span></div>`;
-      case'clipPastePlain':return `${field('원본 클립보드 복원 전 대기(ms)','restoreDelay',d.restoreDelay,'number')}<div class="clip-inspector-note">${ICONS.text}<span>붙여넣을 텍스트만 임시로 사용한 뒤 원래 Windows 클립보드를 복원하도록 설계됩니다.</span></div>`;
-      case'clipSave':return `${field('보관 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>이름은 같은 자동화 안의 「클립보드 복원」에서 사용합니다.</span></div>`;
-      case'clipRestore':return `${field('복원할 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>앞선 「클립보드 저장」에서 같은 이름으로 보관된 값을 복원합니다.</span></div>`;
+      case'clipCopy':return `${field('복사 대기(ms)','timeout',d.timeout,'number')}${field('실패 시 재시도','retries',d.retries,'number')}<div class="clip-inspector-note">${ICONS.clip}<span>복사가 실제로 될 때까지 잠깐 기다리며, 실패하면 다시 시도합니다.</span></div>`;
+      case'clipPaste':return `${selectField('붙여넣기 대상','source',[['recentFirst','방금 복사한 값 우선'],['windowsOnly','현재 클립보드만']],d.source||'recentFirst')}<div class="clip-source-chip"><b>기본값</b><span>같은 자동화 안의 「복사」가 성공하면 그 값을 우선 붙여넣습니다.</span></div>`;
+      case'clipPastePlain':return `${field('원본 복원 대기(ms)','restoreDelay',d.restoreDelay,'number')}<div class="clip-inspector-note">${ICONS.text}<span>글꼴·색상 같은 서식을 빼고 글자만 붙여넣은 뒤 기존 클립보드를 복원합니다.</span></div>`;
+      case'clipSave':return `${field('저장 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>같은 자동화 안의 「저장값 꺼내기」에서 이 이름으로 다시 불러옵니다.</span></div>`;
+      case'clipRestore':return `${field('불러올 이름','varName',d.varName)}<div class="clip-inspector-note">${ICONS.clip}<span>앞선 「임시 저장」에서 같은 이름으로 보관해 둔 값을 꺼내옵니다.</span></div>`;
       default:return'';
     }
   }
@@ -5514,7 +5504,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.8').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.9').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10016,7 +10006,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.8').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.9').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
