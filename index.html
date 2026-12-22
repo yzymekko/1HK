@@ -409,7 +409,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.3</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.2.4</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -1999,7 +1999,13 @@ body.module-view #addActionTop{display:none}
     {id:'winCaptureClip',badge:'캡처',badgeClass:'blue',label:'드래그캡처',sub:'화면 영역을 드래그로 캡처해 클립보드에 바로 복사',desc:'화면 영역 캡처 후 클립보드 복사',descHtml:`<div class="wf23-guide-list">
       <div><b>영역 캡처</b> : 단축키 실행 → 화면이 어두워지면 <code>좌클릭 드래그</code>로 영역 지정 (<code>ESC</code> / <code>우클릭</code> 취소)</div>
       <div><b>실행 결과</b> : 별도의 고정 창을 띄우지 않고 지정한 영역 이미지를 <code>클립보드</code>에 즉시 복사합니다. (카톡·엑셀·문서 등에 바로 <code>Ctrl + V</code> 붙여넣기)</div>
-    </div>`}
+    </div>`},
+    {id:'hwpWidget',badge:'한글',badgeClass:'blue',label:'한글 서식 위젯',sub:'한글(HWP) Alt+Shift 서식 단축키를 클릭으로 입력하는 플로팅 위젯',desc:'한글 서식 도우미 위젯 토글',descHtml:`<div class="wf23-guide-list">
+      <div><b>위젯 토글</b> : 설정한 단축키(기본 <code>Alt + Shift + H</code>)로 언제든 띄우거나 숨깁니다.</div>
+      <div><b>서식 버튼 4종</b> : <b>자간</b>(<code>N/W</code>) · <b>줄간</b>(<code>A/Z</code>) · <b>장평</b>(<code>J/K</code>) · <b>첨자</b>(<code>P/S</code>) 클릭 시 <code>Alt + Shift</code> 단축키가 즉시 입력되며 빠른 연타도 인식합니다.</div>
+      <div><b>포커스 유지 · 이동</b> : 클릭·이동해도 한글 창 포커스와 블록 선택이 풀리지 않으며, 헤더나 빈 영역을 드래그해 옮기고 마지막 위치를 기억합니다.</div>
+    </div>`},
+    {id:'inlineCalc',badge:'계산',badgeClass:'blue',kind:'inlineCalc',label:'인라인 계산기',sub:'어떤 입력창에서든 트리거+수식+= 입력 시 커서 앞 텍스트를 읽어 바로 계산',desc:'사칙연산·시간·날짜 인라인 계산기'}
   ];
   window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
   const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사',downJump:'다운점프',folderBind:'폴더바인딩'};
@@ -2020,9 +2026,25 @@ body.module-view #addActionTop{display:none}
     if(!state.runtimeSettings.etcSolo.hotkeys2||typeof state.runtimeSettings.etcSolo.hotkeys2!=='object')state.runtimeSettings.etcSolo.hotkeys2={};
     if(!state.runtimeSettings.etcSolo.options||typeof state.runtimeSettings.etcSolo.options!=='object')state.runtimeSettings.etcSolo.options={};
     for(const d of ETC_SOLO_DEFS24){
-      if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
+      if(!(d.id in state.runtimeSettings.etcSolo.hotkeys)){
+        state.runtimeSettings.etcSolo.hotkeys[d.id]=d.id==='hwpWidget'?{ctrl:'',alt:'A',shift:'A',win:'',key:'H'}:EMPTY11();
+      }else if(!state.runtimeSettings.etcSolo.hotkeys[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys[d.id]!=='object'){
+        state.runtimeSettings.etcSolo.hotkeys[d.id]=EMPTY11();
+      }
       if(!state.runtimeSettings.etcSolo.hotkeys2[d.id]||typeof state.runtimeSettings.etcSolo.hotkeys2[d.id]!=='object')state.runtimeSettings.etcSolo.hotkeys2[d.id]=EMPTY11();
     }
+    if(!state.runtimeSettings.etcSolo.options.inlineCalc||typeof state.runtimeSettings.etcSolo.options.inlineCalc!=='object'){
+      state.runtimeSettings.etcSolo.options.inlineCalc={enabled:true,mathSingle:'ㄱ',mathResult:'ㄱㄱ,ㄲ',timeSingle:'ㅅ',timeResult:'ㅅㅅ,ㅆ',dateSingle:'ㄷ',dateResult:'ㄷㄷ,ㄸ',dateWrapNextYear:true};
+    }
+    const ic11=state.runtimeSettings.etcSolo.options.inlineCalc;
+    if(typeof ic11.enabled!=='boolean')ic11.enabled=true;
+    if(typeof ic11.mathSingle!=='string'||!ic11.mathSingle.trim())ic11.mathSingle='ㄱ';
+    if(typeof ic11.mathResult!=='string')ic11.mathResult='ㄱㄱ,ㄲ';
+    if(typeof ic11.timeSingle!=='string'||!ic11.timeSingle.trim())ic11.timeSingle='ㅅ';
+    if(typeof ic11.timeResult!=='string')ic11.timeResult='ㅅㅅ,ㅆ';
+    if(typeof ic11.dateSingle!=='string'||!ic11.dateSingle.trim())ic11.dateSingle='ㄷ';
+    if(typeof ic11.dateResult!=='string')ic11.dateResult='ㄷㄷ,ㄸ';
+    if(typeof ic11.dateWrapNextYear!=='boolean')ic11.dateWrapNextYear=true;
     const legCap=state.runtimeSettings.winHotkeys?.winCapture;
     if(legCap&&(legCap.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(legCap)))){
       const curCap=state.runtimeSettings.etcSolo.hotkeys.winCapture;
@@ -2156,7 +2178,9 @@ body.module-view #addActionTop{display:none}
     const solo=state.runtimeSettings.etcSolo;
     const isOn=solo.enabled!==false;
     const hasKey=hk=>Boolean(hk?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(hk)));
-    const activeCount=ETC_SOLO_DEFS24.filter(d=>hasKey(solo.hotkeys[d.id])||hasKey(solo.hotkeys2[d.id])).length;
+    const ic=solo.options.inlineCalc;
+    const isDefActive=d=>d.kind==='inlineCalc'?(ic.enabled!==false):(hasKey(solo.hotkeys[d.id])||hasKey(solo.hotkeys2[d.id]));
+    const activeCount=ETC_SOLO_DEFS24.filter(isDefActive).length;
     $('#filesTotalCount').textContent=`${activeCount}/${ETC_SOLO_DEFS24.length}`;
     const gt=$('#filesGroupToggle');
     if(gt){gt.textContent=isOn?'ON':'OFF';gt.classList.toggle('off',!isOn);gt.setAttribute('aria-pressed',isOn?'true':'false')}
@@ -2166,11 +2190,16 @@ body.module-view #addActionTop{display:none}
     $('#filesFootLabel').textContent='Fixed AHK';
     $('#filesKicker').textContent='ETC AHK · FIXED';
     $('#filesPageTitle').textContent='고정기능';
-    $('#filesPageDesc').textContent='별도 세부 설정 없이 고정된 기능에 단축키만 지정해 바로 사용합니다. (+ 버튼으로 보조 단축키 1개 추가 가능)';
+    $('#filesPageDesc').textContent='고정된 기능에 단축키를 지정하거나 옵션을 조절해 바로 사용합니다. (+ 버튼으로 보조 단축키 1개 추가 가능)';
     $('#filesDuplicateBtn').style.display='none';
     $('#filesDeleteBtn').style.display='none';
-    if(!layout.hidden){$('#crumbGroup').textContent='기타핫키';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='기타핫키';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`단축키 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
+    if(!layout.hidden){$('#crumbGroup').textContent='기타핫키';$('#crumbAuto').textContent='고정기능';$('#statusGroup').textContent='기타핫키';$('#statusAuto').textContent='고정기능';$('#statusNodes').textContent=`활성 ${activeCount}/${ETC_SOLO_DEFS24.length}`}
     $('#filesList').innerHTML=ETC_SOLO_DEFS24.map(d=>{
+      if(d.kind==='inlineCalc'){
+        const on=ic.enabled!==false;
+        const txt=`${ic.mathSingle} · ${ic.timeSingle} · ${ic.dateSingle}`;
+        return `<button type="button" class="files-item ${on?'active':''} ${!isOn?'off':''}" data-etcsolo-jump="${d.id}"><span class="files-item-icon">${ICONS.folder}</span><span class="files-item-main"><strong>${esc(d.label)}</strong><small>${esc(txt)}</small></span><span class="files-item-badge">${on?'ON':'OFF'}</span></button>`;
+      }
       const hk=solo.hotkeys[d.id]||EMPTY11(),hk2=solo.hotkeys2[d.id]||EMPTY11();
       const set1=hasKey(hk),set2=hasKey(hk2),set=set1||set2;
       const txt=set?[set1?formatHotkey(hk):'',set2?formatHotkey(hk2):''].filter(Boolean).join(' / '):'미지정';
@@ -2181,11 +2210,51 @@ body.module-view #addActionTop{display:none}
       if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
       layout.classList.remove('list-open');
     });
+    const calcGuideHtml=()=>{
+      const ms=ic.mathSingle||'ㄱ',mr=(ic.mathResult||'').split(',').map(x=>x.trim()).filter(Boolean);
+      const ts=ic.timeSingle||'ㅅ',tr=(ic.timeResult||'').split(',').map(x=>x.trim()).filter(Boolean);
+      const ds=ic.dateSingle||'ㄷ',dr=(ic.dateResult||'').split(',').map(x=>x.trim()).filter(Boolean);
+      const mRes=mr[0]||ms+ms,tRes=tr[0]||ts+ts,dRes=dr[0]||ds+ds;
+      return `<div class="wf23-guide-list">
+        <div><b>출력 방식</b> : 1회 트리거는 <code>수식=결과</code> 유지, 결과만 트리거(쉼표로 복수 지정)는 <code>결과</code>만 남깁니다.</div>
+        <div><b>사칙연산</b> : <code>${esc(ms)}1+2=</code> → <code>1+2=3</code> · <code>${esc(mRes)}1+2=</code> → <code>3</code> (<code>+ - * / () ^</code> 소수 지원)</div>
+        <div><b>시간 계산</b> : <code>${esc(ts)}1:25+0:460=</code> → <code>1:25+0:460=9:05</code> · <code>${esc(tRes)}1:25+0:460=</code> → <code>9:05</code></div>
+        <div><b>날짜 계산</b> : <code>${esc(ds)}12/4-2/3=</code> → <code>12/4-2/3=61</code> · <code>${esc(dRes)}12/4+5=</code> → <code>12/9</code> (2자리 연도 <code>26/12/4</code> → <code>2026/12/4</code>)</div>
+      </div>`;
+    };
     const ed=$('#filesEditor');
     ed.innerHTML=`<div class="files-editor wf23-wrap">
-      ${!isOn?`<div class="files-warning">현재 <b>기타핫키 · 고정기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 고정기능 단축키가 AHK 스크립트에 포함됩니다.</div>`:''}
-      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 고정기능</strong><small class="wf23-hero-sub">설정된 단축키 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능에 단축키만 바로 지정 (기능당 최대 2개)</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>고정기능 활성</label></section>
+      ${!isOn?`<div class="files-warning">현재 <b>기타핫키 · 고정기능</b>이 <b>OFF</b> 상태입니다. ON으로 켜야 고정기능이 AHK 스크립트에 포함됩니다.</div>`:''}
+      <section class="files-hero-card wf23-hero"><span class="files-hero-icon wf23-hero-ico">${ICONS.folder}</span><div class="files-hero-copy"><strong class="wf23-hero-title">기타핫키 · 고정기능</strong><small class="wf23-hero-sub">활성 기능 <b>${activeCount} / ${ETC_SOLO_DEFS24.length}개</b> · 고정 기능 단축키 &amp; 옵션 설정</small></div><label class="files-switch"><input type="checkbox" id="etcSoloEnabled" ${isOn?'checked':''}>고정기능 활성</label></section>
       ${ETC_SOLO_DEFS24.map(d=>{
+        if(d.kind==='inlineCalc'){
+          const on=ic.enabled!==false;
+          return `<section class="files-card wf23-card" id="etcSoloCard_${d.id}">
+            <div class="wf23-head" style="justify-content:space-between;gap:12px">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <span class="wf23-badge ${esc(d.badgeClass||'blue')}">${esc(d.badge||'기능')}</span>
+                <div class="wf23-head-txt">
+                  <h3>${esc(d.label)}</h3>
+                  <span>${esc(d.sub)}</span>
+                </div>
+              </div>
+              <label class="files-switch"><input type="checkbox" id="etcSoloCalcEnabled" ${on?'checked':''}>${on?'사용':'꺼짐'}</label>
+            </div>
+            <div class="files-grid" style="margin-top:4px">
+              <div class="files-field"><span>사칙연산 · 수식=결과 트리거</span><input type="text" data-calc-opt="mathSingle" value="${esc(ic.mathSingle)}" placeholder="기본: ㄱ"></div>
+              <div class="files-field"><span>사칙연산 · 결과만 트리거 (쉼표 구분)</span><input type="text" data-calc-opt="mathResult" value="${esc(ic.mathResult)}" placeholder="기본: ㄱㄱ,ㄲ"></div>
+              <div class="files-field"><span>시간 계산 · 수식=결과 트리거</span><input type="text" data-calc-opt="timeSingle" value="${esc(ic.timeSingle)}" placeholder="기본: ㅅ"></div>
+              <div class="files-field"><span>시간 계산 · 결과만 트리거 (쉼표 구분)</span><input type="text" data-calc-opt="timeResult" value="${esc(ic.timeResult)}" placeholder="기본: ㅅㅅ,ㅆ"></div>
+              <div class="files-field"><span>날짜 계산 · 수식=결과 트리거</span><input type="text" data-calc-opt="dateSingle" value="${esc(ic.dateSingle)}" placeholder="기본: ㄷ"></div>
+              <div class="files-field"><span>날짜 계산 · 결과만 트리거 (쉼표 구분)</span><input type="text" data-calc-opt="dateResult" value="${esc(ic.dateResult)}" placeholder="기본: ㄷㄷ,ㄸ"></div>
+            </div>
+            <div class="files-options" style="justify-content:space-between">
+              <label><input type="checkbox" id="etcSoloCalcWrap" ${ic.dateWrapNextYear!==false?'checked':''}>연도 미지정 시 해 넘김 자동 보정 (12/4-2/3 → 61)</label>
+              <button type="button" class="btn" id="etcSoloCalcReset">기본값 복원</button>
+            </div>
+            <div class="wf23-solo-guide" id="etcSoloCalcGuide">${calcGuideHtml()}</div>
+          </section>`;
+        }
         const hk=solo.hotkeys[d.id]||EMPTY11(),hk2=solo.hotkeys2[d.id]||EMPTY11();
         const set=hasKey(hk),set2=hasKey(hk2);
         const txt=set?formatHotkey(hk):'미지정';
@@ -2227,6 +2296,36 @@ body.module-view #addActionTop{display:none}
       commit(()=>{state.runtimeSettings.etcSolo.enabled=$('#etcSoloEnabled').checked},{render:false});
       markSaving();renderFiles11();
     };
+    const calcEn=$('#etcSoloCalcEnabled');
+    if(calcEn)calcEn.onchange=()=>{
+      commit(()=>{state.runtimeSettings.etcSolo.options.inlineCalc.enabled=calcEn.checked},{render:false});
+      markSaving();renderFiles11();
+    };
+    const calcWrap=$('#etcSoloCalcWrap');
+    if(calcWrap)calcWrap.onchange=()=>{
+      commit(()=>{state.runtimeSettings.etcSolo.options.inlineCalc.dateWrapNextYear=calcWrap.checked},{render:false});
+      markSaving();
+    };
+    const calcReset=$('#etcSoloCalcReset');
+    if(calcReset)calcReset.onclick=()=>{
+      commit(()=>{
+        Object.assign(state.runtimeSettings.etcSolo.options.inlineCalc,{
+          mathSingle:'ㄱ',mathResult:'ㄱㄱ,ㄲ',timeSingle:'ㅅ',timeResult:'ㅅㅅ,ㅆ',dateSingle:'ㄷ',dateResult:'ㄷㄷ,ㄸ',dateWrapNextYear:true
+        });
+      },{render:false});
+      markSaving();renderFiles11();toast('인라인 계산기 트리거를 기본값으로 복원했습니다.','good');
+    };
+    $$('[data-calc-opt]',ed).forEach(inp=>{
+      const key=inp.dataset.calcOpt;
+      inp.onchange=()=>{
+        const v=inp.value.trim();
+        commit(()=>{state.runtimeSettings.etcSolo.options.inlineCalc[key]=v},{render:false});
+        markSaving();
+        const g=$('#etcSoloCalcGuide');if(g)g.innerHTML=calcGuideHtml();
+        const sideSub=$(`[data-etcsolo-jump="inlineCalc"] small`,layout);
+        if(sideSub)sideSub.textContent=`${ic.mathSingle} · ${ic.timeSingle} · ${ic.dateSingle}`;
+      };
+    });
     $$('[data-etcsolo-pick]',ed).forEach(btn=>{
       const id=btn.dataset.etcsoloPick,def=ETC_SOLO_DEFS24.find(x=>x.id===id);
       btn.onclick=()=>openHotkeyEditor({mode:'shortcut',title:`기타핫키 · ${def?.label||id}`,value:solo.hotkeys[id]||EMPTY11(),exceptAutoId:`__etcsolo_${id}__`,onApply:v=>{
@@ -4905,7 +5004,7 @@ body.module-view #addActionTop{display:none}
       }
     }
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
-      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',winCaptureActive:'E1_WinCaptureActive()'};
+      const soloCalls={copyExplorerPath:'E1_CopyExplorerPath()',winCapture:'E1_WinCapture(true)',winCaptureClip:'E1_WinCapture(false)',winCaptureActive:'E1_WinCaptureActive()',hwpWidget:'E1_HwpToggle()'};
       for(const d of window.ETC_SOLO_DEFS24||[]){
         if(!soloCalls[d.id])continue;
         for(const [hk,suf] of [[state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],''],[state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id],' (보조)']]){
@@ -4926,7 +5025,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.3').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.2.4').trim();
     out.push('; yzy-1HK 2.2 ('+buildVer+') · generated by yzy-1HK');
     out.push('; AutoHotkey v2');
     out.push('#Requires AutoHotkey v2.0');
@@ -7732,7 +7831,7 @@ W_CleanTitle(title) {
   function escAhk14(s){return String(s||'').replace(/[\x00-\x1f\x7f\u2028\u2029]+/g,' ').replace(/`/g,'``').replace(/"/g,'`"').replace(/;/g,'`;').trim()}
   function winToolsAHK14(scope='all'){
     const bindings=[];
-    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false;
+    let needSlotFns=false,needSlotPeekFn=false,needChromeTabFns=false,needAppCycleFn=false,needAppPeekFn=false,needAppCycleHudFn=false,needWinLayoutFn=false,needMonitorHopFn=false,needPinFn=false,needHopFn=false,needWinHistFn=false,needTabHistFn=false,needWinClearFn=false,needWinCapFn=false,needCalcFn=false,needHwpWidgetFn=false;
     for(const d of [{id:'pinTop',call:'E1_WinPinTop()'},{id:'monitorHop',call:'E1_MonitorHop()'},{id:'desktopHop',call:'E1_DesktopHop()'},{id:'winClear',call:'E1_WinSweepToggle()'},{id:'winRewind',call:'E1_WinHistStep(-1)'},{id:'winForward',call:'E1_WinHistStep(1)'},{id:'winBlink',call:'E1_WinBlink()'},{id:'tabRewind',call:'E1_TabHistStep(-1)'},{id:'tabForward',call:'E1_TabHistStep(1)'},{id:'tabBlink',call:'E1_TabBlink()'}]){
       for(const hk of [state.runtimeSettings.winHotkeys?.[d.id],state.runtimeSettings.winHotkeys2?.[d.id]]){
         if(!hk?.key&&!modifierOnlyInfo156(hk))continue;
@@ -7758,6 +7857,9 @@ W_CleanTitle(title) {
         state.runtimeSettings?.etcSolo?.hotkeys2?.winCaptureActive
       ];
       if(capHks.some(h=>h?.key||modifierOnlyInfo156(h)))needWinCapFn=true;
+      const hwpHks=[state.runtimeSettings?.etcSolo?.hotkeys?.hwpWidget,state.runtimeSettings?.etcSolo?.hotkeys2?.hwpWidget];
+      if(hwpHks.some(h=>h?.key||modifierOnlyInfo156(h)))needHwpWidgetFn=true;
+      if(state.runtimeSettings?.etcSolo?.options?.inlineCalc?.enabled!==false)needCalcFn=true;
     }
     if(scope==='all'&&state.runtimeSettings?.winLayout?.enabled!==false){
       const lay=state.runtimeSettings.winLayout;
@@ -7843,7 +7945,7 @@ W_CleanTitle(title) {
         }
       }
     }
-    if(!bindings.length&&!needWinCapFn)return '';
+    if(!bindings.length&&!needWinCapFn&&!needCalcFn&&!needHwpWidgetFn)return '';
     const fns=[`E1_WinNotice(msg) {\r\n  ToolTip(msg)\r\n  SetTimer(() => ToolTip(), -1300)\r\n}`];
     if(needChromeTabFns){
       fns.push(`E1_UiaGet() {\r\n  global E1_UiaObj\r\n  if !IsObject(E1_UiaObj)\r\n    E1_UiaObj := ComObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}")\r\n  return E1_UiaObj\r\n}`);
@@ -7986,7 +8088,35 @@ W_CleanTitle(title) {
       fns.push(`E1_WinCapture(pin := true) {\r\n  global E1_CapActive\r\n  if E1_CapActive\r\n    return\r\n  E1_CapActive := true\r\n  CoordMode("Mouse", "Screen")\r\n  vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)\r\n  ov := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow", "E1_CapOverlay")\r\n  ov.BackColor := "000000"\r\n  ov.Show("x" vx " y" vy " w" vw " h" vh)\r\n  try WinSetTransparent(95, ov.Hwnd)\r\n  bT := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bT.BackColor := "38BDF8"\r\n  bB := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bB.BackColor := "38BDF8"\r\n  bL := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bL.BackColor := "38BDF8"\r\n  bR := Gui("-DPIScale +AlwaysOnTop -Caption +ToolWindow +E0x20"), bR.BackColor := "38BDF8"\r\n  canceled := false\r\n  sx := 0, sy := 0, rx := 0, ry := 0, rw := 0, rh := 0\r\n  lbl := pin ? "창포획" : "드래그캡처"\r\n  try {\r\n    while !GetKeyState("LButton", "P") {\r\n      if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n        canceled := true\r\n        break\r\n      }\r\n      ToolTip(lbl ": 좌클릭 드래그로 영역 지정 · ESC/우클릭 취소")\r\n      Sleep(12)\r\n    }\r\n    if !canceled {\r\n      MouseGetPos(&sx, &sy)\r\n      while GetKeyState("LButton", "P") {\r\n        if (GetKeyState("Escape", "P") || GetKeyState("RButton", "P")) {\r\n          canceled := true\r\n          break\r\n        }\r\n        MouseGetPos(&cx, &cy)\r\n        rx := Min(sx, cx), ry := Min(sy, cy)\r\n        rw := Abs(cx - sx), rh := Abs(cy - sy)\r\n        if (rw >= 2 && rh >= 2) {\r\n          bT.Show("NA x" rx " y" ry " w" rw " h2")\r\n          bB.Show("NA x" rx " y" (ry + rh - 2) " w" rw " h2")\r\n          bL.Show("NA x" rx " y" ry " w2 h" rh)\r\n          bR.Show("NA x" (rx + rw - 2) " y" ry " w2 h" rh)\r\n          ToolTip(rw " × " rh)\r\n        }\r\n        Sleep(10)\r\n      }\r\n    }\r\n  } finally {\r\n    ToolTip()\r\n    try ov.Destroy()\r\n    try bT.Destroy()\r\n    try bB.Destroy()\r\n    try bL.Destroy()\r\n    try bR.Destroy()\r\n    E1_CapActive := false\r\n  }\r\n  if (canceled || rw < 8 || rh < 8)\r\n    return\r\n  Sleep(45)\r\n  hBmp := E1_CapScreenRect(rx, ry, rw, rh)\r\n  if !hBmp {\r\n    E1_WinNotice(lbl " 실패")\r\n    return\r\n  }\r\n  if !pin {\r\n    ok := E1_CapCopyBitmap(hBmp)\r\n    try DllCall("DeleteObject", "Ptr", hBmp)\r\n    E1_WinNotice(ok ? ("드래그캡처: 클립보드에 복사했습니다. (" rw "×" rh ")") : "드래그캡처: 클립보드 복사 실패")\r\n    return\r\n  }\r\n  E1_CapPinCreate(hBmp, rx, ry, rw, rh)\r\n}`);
       fns.push(`E1_WinCaptureActive() {\r\n  hwnd := WinExist(\"A\")\r\n  if !hwnd {\r\n    E1_WinNotice(\"창캡쳐: 활성 창 없음\")\r\n    return\r\n  }\r\n  try cls := WinGetClass(\"ahk_id \" hwnd)\r\n  catch\r\n    cls := \"\"\r\n  if (cls = \"Progman\" || cls = \"WorkerW\" || cls = \"Shell_TrayWnd\") {\r\n    E1_WinNotice(\"창캡쳐: 캡처할 수 없는 창\")\r\n    return\r\n  }\r\n  rc := Buffer(16, 0)\r\n  if (DllCall(\"dwmapi\\DwmGetWindowAttribute\", \"Ptr\", hwnd, \"UInt\", 9, \"Ptr\", rc, \"UInt\", 16, \"UInt\") != 0)\r\n    DllCall(\"GetWindowRect\", \"Ptr\", hwnd, \"Ptr\", rc)\r\n  rx := NumGet(rc, 0, \"Int\"), ry := NumGet(rc, 4, \"Int\")\r\n  rw := NumGet(rc, 8, \"Int\") - rx, rh := NumGet(rc, 12, \"Int\") - ry\r\n  if (rw < 8 || rh < 8) {\r\n    E1_WinNotice(\"창캡쳐 실패\")\r\n    return\r\n  }\r\n  hBmp := E1_CapScreenRect(rx, ry, rw, rh)\r\n  if !hBmp {\r\n    E1_WinNotice(\"창캡쳐 실패\")\r\n    return\r\n  }\r\n  ok := E1_CapCopyBitmap(hBmp)\r\n  try DllCall(\"DeleteObject\", \"Ptr\", hBmp)\r\n  E1_WinNotice(ok ? (\"창캡쳐: 클립보드에 복사했습니다. (\" rw \"×\" rh \")\") : \"창캡쳐: 클립보드 복사 실패\")\r\n}`);
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn||needAppCycleFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
+    if(needCalcFn){
+      fns.push("E1_CalcOnEqual() {\r\n  global E1_CalcTrigMath, E1_CalcTrigMathRe, E1_CalcTrigTime, E1_CalcTrigTimeRe, E1_CalcTrigDate, E1_CalcTrigDateRe, E1_CalcDateWrap\r\n  savedClip := ClipboardAll()\r\n  A_Clipboard := \"\"\r\n  Send \"+{Home}\"\r\n  Sleep 20\r\n  Send \"^c\"\r\n  if !ClipWait(0.15) {\r\n    A_Clipboard := savedClip\r\n    SendText \"=\"\r\n    return\r\n  }\r\n  lineText := A_Clipboard\r\n  A_Clipboard := savedClip\r\n  matchedText := \"\"\r\n  exprText := \"\"\r\n  result := \"\"\r\n  resultOnly := false\r\n  if RegExMatch(lineText, \"(\" E1_CalcTrigMathRe \")([0-9\\.\\+\\-\\*\\/\\(\\)\\^\\s]+)$\", &m) {\r\n    try {\r\n      result := E1_CalcEvalArithmetic(m[2])\r\n      matchedText := m[0]\r\n      exprText := LTrim(m[2])\r\n      resultOnly := (m[1] != E1_CalcTrigMath)\r\n    }\r\n  } else if RegExMatch(lineText, \"(\" E1_CalcTrigTimeRe \")([0-9:\\+\\-\\s]+)$\", &m) {\r\n    try {\r\n      result := E1_CalcEvalTime(m[2])\r\n      matchedText := m[0]\r\n      exprText := LTrim(m[2])\r\n      resultOnly := (m[1] != E1_CalcTrigTime)\r\n    }\r\n  } else if RegExMatch(lineText, \"(\" E1_CalcTrigDateRe \")([0-9\\/\\+\\-~\\s]+)$\", &m) {\r\n    try {\r\n      result := E1_CalcEvalDate(m[2])\r\n      matchedText := m[0]\r\n      exprText := RegExReplace(LTrim(m[2]), \"(?<!\\d)(\\d{2})(\\/\\d{1,2}\\/\\d{1,2})\", \"20$1$2\")\r\n      resultOnly := (m[1] != E1_CalcTrigDate)\r\n    }\r\n  }\r\n  Send \"{Right}\"\r\n  Sleep 15\r\n  if (matchedText != \"\" && result != \"\") {\r\n    Send \"{Backspace \" StrLen(matchedText) \"}\"\r\n    Sleep 15\r\n    if (resultOnly)\r\n      SendText result\r\n    else\r\n      SendText exprText \"=\" result\r\n  } else {\r\n    SendText \"=\"\r\n  }\r\n}\r\n\r\nE1_CalcEvalArithmetic(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  st := { str: clean, pos: 1, len: StrLen(clean) }\r\n  val := E1_CalcParseExpr(st)\r\n  if (st.pos <= st.len)\r\n    throw Error(\"syntax\")\r\n  return E1_CalcFormatNumber(val)\r\n}\r\n\r\nE1_CalcParseExpr(st) {\r\n  lhs := E1_CalcParseTerm(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      lhs += E1_CalcParseTerm(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      lhs -= E1_CalcParseTerm(st)\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseTerm(st) {\r\n  lhs := E1_CalcParsePower(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"*\") {\r\n      st.pos += 1\r\n      lhs *= E1_CalcParsePower(st)\r\n    } else if (ch = \"/\") {\r\n      st.pos += 1\r\n      rhs := E1_CalcParsePower(st)\r\n      if (rhs = 0)\r\n        throw Error(\"div0\")\r\n      lhs /= rhs\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParsePower(st) {\r\n  lhs := E1_CalcParseUnary(st)\r\n  if (st.pos <= st.len && SubStr(st.str, st.pos, 1) = \"^\") {\r\n    st.pos += 1\r\n    rhs := E1_CalcParsePower(st)\r\n    lhs := lhs ** rhs\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseUnary(st) {\r\n  if (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      return E1_CalcParseUnary(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      return -E1_CalcParseUnary(st)\r\n    }\r\n  }\r\n  return E1_CalcParsePrimary(st)\r\n}\r\n\r\nE1_CalcParsePrimary(st) {\r\n  if (st.pos > st.len)\r\n    throw Error(\"missing\")\r\n  ch := SubStr(st.str, st.pos, 1)\r\n  if (ch = \"(\") {\r\n    st.pos += 1\r\n    val := E1_CalcParseExpr(st)\r\n    if (st.pos > st.len || SubStr(st.str, st.pos, 1) != \")\")\r\n      throw Error(\"paren\")\r\n    st.pos += 1\r\n    return val\r\n  }\r\n  rest := SubStr(st.str, st.pos)\r\n  if RegExMatch(rest, \"^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)\", &m) {\r\n    st.pos += StrLen(m[0])\r\n    return Number(m[0])\r\n  }\r\n  throw Error(\"token\")\r\n}\r\n\r\nE1_CalcFormatNumber(val) {\r\n  rounded := Round(val, 10)\r\n  if (Abs(rounded) < 1e-10)\r\n    return \"0\"\r\n  if (rounded = Integer(rounded))\r\n    return String(Integer(rounded))\r\n  str := Format(\"{:.10f}\", rounded)\r\n  str := RegExReplace(str, \"0+$\", \"\")\r\n  str := RegExReplace(str, \"\\.$\", \"\")\r\n  return str\r\n}\r\n\r\nE1_CalcEvalTime(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  pos := 1, len := StrLen(clean), totalMins := 0, termCount := 0\r\n  while (pos <= len) {\r\n    sign := 1\r\n    ch := SubStr(clean, pos, 1)\r\n    if (ch = \"+\")\r\n      pos += 1\r\n    else if (ch = \"-\") {\r\n      sign := -1\r\n      pos += 1\r\n    } else if (termCount > 0)\r\n      throw Error(\"op\")\r\n    rest := SubStr(clean, pos)\r\n    if RegExMatch(rest, \"^(\\d+):(\\d+)\", &m) {\r\n      mins := Integer(m[1]) * 60 + Integer(m[2])\r\n      pos += StrLen(m[0])\r\n    } else if RegExMatch(rest, \"^(\\d+)\", &m) {\r\n      mins := Integer(m[1])\r\n      pos += StrLen(m[0])\r\n    } else\r\n      throw Error(\"time\")\r\n    totalMins += sign * mins\r\n    termCount += 1\r\n  }\r\n  if (termCount = 0)\r\n    throw Error(\"empty\")\r\n  prefix := (totalMins < 0) ? \"-\" : \"\"\r\n  absMins := Abs(totalMins)\r\n  return prefix Format(\"{}:{:02}\", absMins // 60, Mod(absMins, 60))\r\n}\r\n\r\nE1_CalcEvalDate(expr) {\r\n  global E1_CalcDateWrap\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  baseYear := Integer(A_YYYY)\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\-~])(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\" || m[5] != \"\")\r\n    y1 := E1_CalcParseYear(m[1], baseYear), m1 := Integer(m[2]), d1 := Integer(m[3]), sep := m[4]\r\n    y2 := E1_CalcParseYear(m[5], baseYear), m2 := Integer(m[6]), d2 := Integer(m[7])\r\n    dt1 := E1_CalcMakeValidDate(y1, m1, d1)\r\n    dt2 := E1_CalcMakeValidDate(y2, m2, d2)\r\n    if (!hasExplicitYear && E1_CalcDateWrap) {\r\n      if (dt2 < dt1)\r\n        dt2 := E1_CalcMakeValidDate(y2 + 1, m2, d2)\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else if (sep = \"~\" || hasExplicitYear) {\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else {\r\n      days := DateDiff(dt1, dt2, \"Days\")\r\n    }\r\n    return String(days)\r\n  }\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\+\\-])(\\d+)$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\")\r\n    y := E1_CalcParseYear(m[1], baseYear), mon := Integer(m[2]), day := Integer(m[3])\r\n    op := m[4], offset := Integer(m[5])\r\n    dt := E1_CalcMakeValidDate(y, mon, day)\r\n    delta := (op = \"+\") ? offset : -offset\r\n    target := DateAdd(dt, delta, \"Days\")\r\n    targetYear := Integer(SubStr(target, 1, 4))\r\n    if (hasExplicitYear || targetYear != baseYear)\r\n      return FormatTime(target, \"yyyy/M/d\")\r\n    return FormatTime(target, \"M/d\")\r\n  }\r\n  throw Error(\"date\")\r\n}\r\n\r\nE1_CalcParseYear(yearStr, baseYear) {\r\n  if (yearStr = \"\")\r\n    return baseYear\r\n  if (StrLen(yearStr) = 2)\r\n    return 2000 + Integer(yearStr)\r\n  return Integer(yearStr)\r\n}\r\n\r\nE1_CalcMakeValidDate(year, month, day) {\r\n  if (month < 1 || month > 12 || day < 1 || day > 31)\r\n    throw Error(\"date\")\r\n  dt := Format(\"{:04}{:02}{:02}\", year, month, day)\r\n  checked := DateAdd(dt, 0, \"Days\")\r\n  if (SubStr(checked, 1, 8) != dt)\r\n    throw Error(\"date\")\r\n  return dt\r\n}");
+    }
+    if(needHwpWidgetFn){
+      fns.push("E1_HwpBuild() {\r\n  global E1_HwpWidget, E1_HwpStatusCtrl, E1_HwpCloseCtrl, E1_HwpBtnMeta, E1_HwpMsgReady, E1_HwpHint\r\n  if IsObject(E1_HwpWidget)\r\n    return\r\n  wW := 256, wH := 234\r\n  E1_HwpWidget := Gui(\"-Caption +AlwaysOnTop +ToolWindow +E0x08000000\", \"한글 서식 도우미\")\r\n  E1_HwpWidget.BackColor := \"FFFFFF\"\r\n  E1_HwpWidget.MarginX := 0\r\n  E1_HwpWidget.MarginY := 0\r\n  try {\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 33, \"Int*\", 2, \"Int\", 4)\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 34, \"Int*\", 0x00F6823B, \"Int\", 4)\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y2 w252 h36 BackgroundEFF6FF\")\r\n  E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x12 y2 w126 h36 +0x200 BackgroundEFF6FF c1E3A8A\", \"⋮⋮ 한글 서식\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x138 y2 w84 h36 +0x200 Right BackgroundEFF6FF c64748B\", E1_HwpHint)\r\n  E1_HwpWidget.SetFont(\"s10 Bold\", \"맑은 고딕\")\r\n  E1_HwpCloseCtrl := E1_HwpWidget.Add(\"Text\", \"x226 y7 w24 h26 +0x200 Center BackgroundEFF6FF c64748B\", \"✕\")\r\n  E1_HwpCloseCtrl.OnEvent(\"Click\", (*) => E1_HwpHide())\r\n  E1_HwpBtnMeta[E1_HwpCloseCtrl.Hwnd] := {ctrl: E1_HwpCloseCtrl, idleBg: \"EFF6FF\", hoverBg: \"EF4444\", idleTxt: \"64748B\", hoverTxt: \"FFFFFF\", tip: \"위젯 닫기 (\" E1_HwpHint \")\"}\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y38 w252 h1 BackgroundDBEAFE\")\r\n  rows := [\r\n    {label: \"자간\", lK: \"n\", lT: \"N  좁히기\", lD: \"자간 좁히기 (-1%)\",    rK: \"w\", rT: \"W  넓히기\", rD: \"자간 넓히기 (+1%)\"},\r\n    {label: \"줄간\", lK: \"a\", lT: \"A  좁히기\", lD: \"줄 간격 좁히기 (-10%)\", rK: \"z\", rT: \"Z  넓히기\", rD: \"줄 간격 넓히기 (+10%)\"},\r\n    {label: \"장평\", lK: \"j\", lT: \"J  좁히기\", lD: \"장평 좁히기 (-1%)\",    rK: \"k\", rT: \"K  넓히기\", rD: \"장평 넓히기 (+1%)\"},\r\n    {label: \"첨자\", lK: \"p\", lT: \"P  위 첨자\", lD: \"위 첨자 (토글)\",       rK: \"s\", rT: \"S  아래 첨자\", rD: \"아래 첨자 (토글)\"}\r\n  ]\r\n  yPos := 49\r\n  for row in rows {\r\n    E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n    E1_HwpWidget.Add(\"Text\", \"x14 y\" yPos \" w42 h32 +0x200 BackgroundFFFFFF c334155\", row.label)\r\n    E1_HwpWidget.SetFont(\"s9 Norm\", \"맑은 고딕\")\r\n    E1_HwpAddBtn(62, yPos, 88, 32, row.lT, row.lK, row.lD)\r\n    E1_HwpAddBtn(156, yPos, 88, 32, row.rT, row.rK, row.rD)\r\n    yPos += 38\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y206 w252 h1 BackgroundE2E8F0\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpStatusCtrl := E1_HwpWidget.Add(\"Text\", \"x2 y207 w252 h25 +0x200 Center BackgroundF8FAFC c64748B\", \"클릭: 입력 · 빈 영역 드래그: 이동\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y\" (wH - 2) \" w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w2 h\" wH \" Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x\" (wW - 2) \" y0 w2 h\" wH \" Background3B82F6\")\r\n  if !E1_HwpMsgReady {\r\n    OnMessage(0x0200, E1_HwpOnMouseMove)\r\n    OnMessage(0x0201, E1_HwpOnLButtonDown)\r\n    OnMessage(0x0232, E1_HwpOnExitSizeMove)\r\n    E1_HwpMsgReady := true\r\n  }\r\n}\r\n\r\nE1_HwpAddBtn(x, y, w, h, label, key, desc) {\r\n  global E1_HwpWidget, E1_HwpBtnMeta\r\n  btn := E1_HwpWidget.Add(\"Text\", \"x\" x \" y\" y \" w\" w \" h\" h \" +0x200 Center BackgroundF1F5F9 c1E293B\", label)\r\n  handler := (*) => E1_HwpTrigger(btn, key, desc)\r\n  btn.OnEvent(\"Click\", handler)\r\n  btn.OnEvent(\"DoubleClick\", handler)\r\n  E1_HwpBtnMeta[btn.Hwnd] := {ctrl: btn, idleBg: \"F1F5F9\", hoverBg: \"DBEAFE\", idleTxt: \"1E293B\", hoverTxt: \"1D4ED8\", tip: \"Alt+Shift+\" StrUpper(key) \" · \" desc}\r\n}\r\n\r\nE1_HwpToggle() {\r\n  global E1_HwpVisible\r\n  E1_HwpBuild()\r\n  if E1_HwpVisible\r\n    E1_HwpHide()\r\n  else\r\n    E1_HwpShow()\r\n}\r\n\r\nE1_HwpShow() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  E1_HwpWidget.Show(\"Hide w256 h234\")\r\n  WinGetPos(, , &actualW, &actualH, E1_HwpWidget.Hwnd)\r\n  if (E1_HwpSavedX = \"\" || E1_HwpSavedY = \"\") {\r\n    CoordMode(\"Mouse\", \"Screen\")\r\n    MouseGetPos(&mx, &my)\r\n    MonitorGetWorkArea(, &monL, &monT, &monR, &monB)\r\n    px := mx + 18, py := my - 20\r\n    if (px + actualW > monR)\r\n      px := mx - actualW - 18\r\n    if (py + actualH > monB)\r\n      py := monB - actualH - 12\r\n    if (px < monL)\r\n      px := monL + 12\r\n    if (py < monT)\r\n      py := monT + 12\r\n    E1_HwpSavedX := px\r\n    E1_HwpSavedY := py\r\n  }\r\n  WinMove(E1_HwpSavedX, E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n  E1_HwpWidget.Show(\"NA\")\r\n  E1_HwpVisible := true\r\n}\r\n\r\nE1_HwpHide() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  if E1_HwpVisible {\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n    E1_HwpWidget.Hide()\r\n    E1_HwpVisible := false\r\n    E1_HwpResetHover()\r\n  }\r\n}\r\n\r\nE1_HwpTrigger(ctrl, key, desc) {\r\n  global E1_HwpStatusCtrl\r\n  ctrl.Opt(\"+Background2563EB +cFFFFFF\")\r\n  ctrl.Redraw()\r\n  SetKeyDelay(15, 25)\r\n  SendEvent(\"{Alt down}{Shift down}\" key \"{Shift up}{Alt up}\")\r\n  E1_HwpStatusCtrl.Opt(\"+c2563EB\")\r\n  E1_HwpStatusCtrl.Value := \"✓ Alt+Shift+\" StrUpper(key) \" · \" desc\r\n  SetTimer(() => E1_HwpRestoreBtn(ctrl), -120)\r\n}\r\n\r\nE1_HwpRestoreBtn(ctrl) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if !E1_HwpBtnMeta.Has(ctrl.Hwnd)\r\n    return\r\n  meta := E1_HwpBtnMeta[ctrl.Hwnd]\r\n  if (E1_HwpHovered = ctrl.Hwnd)\r\n    ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n  else\r\n    ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n  ctrl.Redraw()\r\n}\r\n\r\nE1_HwpIsOwnHwnd(hwnd) {\r\n  global E1_HwpWidget\r\n  if (!IsObject(E1_HwpWidget) || !hwnd)\r\n    return false\r\n  if (hwnd = E1_HwpWidget.Hwnd)\r\n    return true\r\n  return (DllCall(\"GetAncestor\", \"Ptr\", hwnd, \"UInt\", 2, \"Ptr\") = E1_HwpWidget.Hwnd)\r\n}\r\n\r\nE1_HwpOnMouseMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered, E1_HwpStatusCtrl\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if (hwnd = E1_HwpHovered)\r\n    return\r\n  E1_HwpResetHover()\r\n  if E1_HwpBtnMeta.Has(hwnd) {\r\n    meta := E1_HwpBtnMeta[hwnd]\r\n    meta.ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n    meta.ctrl.Redraw()\r\n    E1_HwpHovered := hwnd\r\n    E1_HwpStatusCtrl.Opt(\"+c64748B\")\r\n    E1_HwpStatusCtrl.Value := meta.tip\r\n    SetTimer(E1_HwpCheckHoverLeave, 80)\r\n  }\r\n}\r\n\r\nE1_HwpCheckHoverLeave() {\r\n  global E1_HwpWidget, E1_HwpHovered\r\n  if !E1_HwpHovered {\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n    return\r\n  }\r\n  MouseGetPos(, , &winId, &ctrlHwnd, 2)\r\n  if (!IsObject(E1_HwpWidget) || winId != E1_HwpWidget.Hwnd || ctrlHwnd != E1_HwpHovered) {\r\n    E1_HwpResetHover()\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n  }\r\n}\r\n\r\nE1_HwpResetHover() {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if (E1_HwpHovered && E1_HwpBtnMeta.Has(E1_HwpHovered)) {\r\n    meta := E1_HwpBtnMeta[E1_HwpHovered]\r\n    meta.ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n    meta.ctrl.Redraw()\r\n  }\r\n  E1_HwpHovered := 0\r\n}\r\n\r\nE1_HwpOnLButtonDown(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpWidget\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if !E1_HwpBtnMeta.Has(hwnd) {\r\n    DllCall(\"ReleaseCapture\")\r\n    PostMessage(0x00A1, 2, 0, , E1_HwpWidget.Hwnd)\r\n    return 0\r\n  }\r\n}\r\n\r\nE1_HwpOnExitSizeMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpWidget, E1_HwpSavedX, E1_HwpSavedY\r\n  if (IsObject(E1_HwpWidget) && hwnd = E1_HwpWidget.Hwnd)\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n}");
+    }
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn||needAppCycleFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${needCalcFn?(()=>{
+  const ic=state.runtimeSettings?.etcSolo?.options?.inlineCalc||{};
+  const escRe=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const buildRe=(single,resList)=>{
+    const list=[...new Set([...(String(resList||'').split(',').map(v=>v.trim()).filter(Boolean)),String(single||'').trim()].filter(Boolean))];
+    list.sort((a,b)=>b.length-a.length);
+    return list.map(escRe).join('|');
+  };
+  const ms=String(ic.mathSingle||'ㄱ').trim()||'ㄱ';
+  const ts=String(ic.timeSingle||'ㅅ').trim()||'ㅅ';
+  const ds=String(ic.dateSingle||'ㄷ').trim()||'ㄷ';
+  const mRe=buildRe(ms,ic.mathResult??'ㄱㄱ,ㄲ');
+  const tRe=buildRe(ts,ic.timeResult??'ㅅㅅ,ㅆ');
+  const dRe=buildRe(ds,ic.dateResult??'ㄷㄷ,ㄸ');
+  const wrap=ic.dateWrapNextYear!==false?'true':'false';
+  return `global E1_CalcTrigMath := "${escAhk14(ms)}", E1_CalcTrigMathRe := "${escAhk14(mRe)}", E1_CalcTrigTime := "${escAhk14(ts)}", E1_CalcTrigTimeRe := "${escAhk14(tRe)}", E1_CalcTrigDate := "${escAhk14(ds)}", E1_CalcTrigDateRe := "${escAhk14(dRe)}", E1_CalcDateWrap := ${wrap}\r\n$=::E1_CalcOnEqual()\r\n`;
+})():''}${needHwpWidgetFn?(()=>{
+  const h1=state.runtimeSettings?.etcSolo?.hotkeys?.hwpWidget;
+  const h2=state.runtimeSettings?.etcSolo?.hotkeys2?.hwpWidget;
+  const fmt=typeof formatHotkey==='function'?formatHotkey:(h=>api.hotkeyLabel(h)||'');
+  const hint=(h1?.key?fmt(h1):(h2?.key?fmt(h2):'토글')).replace(/\s*\+\s*/g,'+').replace(/왼쪽\s*/g,'L').replace(/오른쪽\s*/g,'R');
+  return `global E1_HwpWidget := "", E1_HwpVisible := false, E1_HwpSavedX := "", E1_HwpSavedY := "", E1_HwpBtnMeta := Map(), E1_HwpHovered := 0, E1_HwpStatusCtrl := "", E1_HwpCloseCtrl := "", E1_HwpMsgReady := false, E1_HwpHint := "${escAhk14(hint||'토글')}"\r\n`;
+})():''}${bindings.join('')}\r\n${fns.join('\r\n\r\n')}\r\n; ===== window tools end =====\r\n`;
   }
   function applyLeaderKey14(code,scope='all'){
     const ldr=state.runtimeSettings?.leader||{};
@@ -9352,7 +9482,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.3').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.2.4').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
