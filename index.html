@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.10</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.11</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5539,7 +5539,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.10').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.11').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10173,7 +10173,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.10').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.11').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13741,12 +13741,13 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
 <style id="easy1hk-230-ac-style">
 /* Sidebar: distinct Short-Term card + clean 2-line Long-Term items */
-.ac23-side-section{padding:10px 10px 6px}
-.ac23-side-shortterm{width:100%;display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:11px;border:1.5px solid rgba(59,130,246,.28);background:linear-gradient(135deg,rgba(59,130,246,.09),rgba(99,102,241,.07));color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
-.ac23-side-shortterm:hover{border-color:rgba(59,130,246,.55);background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(99,102,241,.11))}
-.ac23-side-shortterm.active{border-color:#2563eb;background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(79,70,229,.12));box-shadow:0 2px 8px rgba(37,99,235,.14)}
+.ac23-side-section{padding:8px 10px 6px}
+.ac23-side-shortterm{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2, #f4f6fa);color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
+.ac23-side-shortterm:hover{background:var(--surface, #fff);border-color:rgba(59,130,246,.4)}
+.ac23-side-shortterm.active{border-color:var(--primary, #3b82f6);background:rgba(59,130,246,.05);box-shadow:0 1px 4px rgba(15,23,42,.06)}
 .ac23-side-shortterm-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
-.ac23-side-shortterm-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1d4ed8}
+.ac23-side-shortterm-title{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--text)}
+.ac23-side-shortterm-title svg{color:#3b82f6;opacity:.85}
 .ac23-side-shortterm-sub{font-size:11px;color:var(--muted);line-height:1.35}
 .ac23-lt-list{display:flex;flex-direction:column;gap:4px;padding:6px 10px 12px}
 .ac23-side-item{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
@@ -13835,7 +13836,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 [data-theme="dark"] .ac23-card,[data-theme="dark"] .ac23-side-item.active,[data-theme="dark"] .ac23-chip,[data-theme="dark"] .ac23-guide-box kbd{background:#181c24}
 [data-theme="dark"] .ac23-hk-row-card,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
 [data-theme="dark"] .ac23-lt-textarea:focus{background:#181c24}
-[data-theme="dark"] .ac23-side-shortterm-title,[data-theme="dark"] .ac23-ver-pill,[data-theme="dark"] .ac23-badge{color:#93c5fd}
+[data-theme="dark"] .ac23-side-shortterm{background:#151a24}
+[data-theme="dark"] .ac23-side-shortterm.active{background:rgba(59,130,246,.1)}
+[data-theme="dark"] .ac23-ver-pill,[data-theme="dark"] .ac23-badge{color:#93c5fd}
 [data-theme="dark"] .ac23-badge.phrase{color:#c4b5fd}
 [data-theme="dark"] .ac23-badge.green{color:#6ee7b7}
 </style>
