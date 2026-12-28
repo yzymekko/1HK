@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.0</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.1</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5539,7 +5539,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.0').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.1').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10173,7 +10173,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.0').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.1').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14596,10 +14596,9 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
             qSylls := this.BuildSyllables(query)
             qLen := qSylls.Length
             if (qLen >= 2) {
-                qChars := []
+                qJamos := []
                 for qs in qSylls
-                    qChars.Push(StrLower(qs))
-                lastJamo := this.DecomposeToJamo(qSylls[qLen])
+                    qJamos.Push(StrLower(qs.raw))
                 tier4 := []
                 for item in this.RecallItems {
                     if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen)
@@ -14610,10 +14609,10 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
                     while (qi <= qLen && si <= sLen) {
                         matched := false
                         if (qi < qLen) {
-                            if (sArr[si].ch == qChars[qi])
+                            if (sArr[si].jamo == qJamos[qi])
                                 matched := true
                         } else {
-                            if (sArr[si].ch == qChars[qi] || InStr(sArr[si].jamo, lastJamo) == 1)
+                            if (InStr(sArr[si].jamo, qJamos[qi]) == 1)
                                 matched := true
                         }
                         if matched {
