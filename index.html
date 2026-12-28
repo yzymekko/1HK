@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.2</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.3</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5535,7 +5535,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.2').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.3').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10164,7 +10164,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.2').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.3').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13931,6 +13931,7 @@ __E1_AC_CONFIG__
         this.PoolListBox := this.PoolGui.AddListBox("w500 r10 +HScroll")
         this.PoolGui.AddButton("w95", "선택 삭제").OnEvent("Click", (*) => this.DeleteSelectedPoolItem())
         this.PoolGui.AddButton("x+8 w95", "전체 초기화").OnEvent("Click", (*) => this.ClearPool())
+        this.PoolGui.AddButton("x+8 w105", "텍스트 저장").OnEvent("Click", (*) => this.ExportPoolToText())
         this.PoolGui.AddButton("x+8 w80", "닫기").OnEvent("Click", (*) => this.PoolGui.Hide())
 
         ; 키보드 후킹 시작 (V: 입력 통과, I1: SendLevel 0 합성 입력 무시)
@@ -14143,6 +14144,40 @@ __E1_AC_CONFIG__
             this.RebuildRecallIndex()
             this.RefreshPoolGui()
             this.ShowTip("삭제됨: " SubStr(removed.text, 1, 30) " (남은 어절 " this.RecallItems.Length "개)")
+        }
+    }
+
+    static ExportPoolToText() {
+        if (this.Pool.Length == 0) {
+            this.ShowTip("저장할 단기기억 항목이 없습니다.")
+            return
+        }
+        defaultPath := A_ScriptDir "\단기기억_" FormatTime(, "yyyyMMdd_HHmmss") ".txt"
+        savePath := ""
+        try {
+            if this.PoolGui
+                this.PoolGui.Opt("-AlwaysOnTop")
+            savePath := FileSelect("S16", defaultPath, "단기기억 텍스트로 저장", "텍스트 파일 (*.txt)")
+        } finally {
+            try {
+                if this.PoolGui
+                    this.PoolGui.Opt("+AlwaysOnTop")
+            }
+        }
+        if (savePath == "")
+            return
+        if !RegExMatch(savePath, "i)\.txt$")
+            savePath .= ".txt"
+        out := ""
+        for i, entry in this.Pool
+            out .= (i > 1 ? "`r`n" : "") entry.text
+        try {
+            if FileExist(savePath)
+                FileDelete(savePath)
+            FileAppend(out, savePath, "UTF-8")
+            this.ShowTip("단기기억 " this.Pool.Length "건을 텍스트로 저장했습니다.`n" savePath, 2800)
+        } catch as err {
+            this.ShowTip("텍스트 저장 실패: " err.Message, 3000)
         }
     }
 
@@ -15183,7 +15218,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     {id:'capture',  group:'capture', tag:'OCR',    tone:'teal',   ico:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/>',
      label:'캡처기억',          desc:'화면 영역을 드래그해 글자를 OCR로 단기기억 저장',        call:'E1_AutoComplete.HandleCapture()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F9',numLock:''}},
     {id:'showPool', group:'manage',  tag:'목록',   tone:'slate',  ico:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-     label:'단기기억 풀 관리',   desc:'저장된 단기기억 목록 보기 및 개별 삭제',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
+     label:'단기기억 풀 관리',   desc:'저장된 단기기억 목록 보기 · 개별 삭제 · 텍스트 저장',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
     {id:'clear',    group:'manage',  tag:'초기화', tone:'rose',   ico:'<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>',
      label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',                   call:'E1_AutoComplete.ClearPool()',         def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
   ];
