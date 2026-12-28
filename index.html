@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.5</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.6</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -622,7 +622,7 @@ function E1_applyDefaultDelay145(node){
           <div class="files-side-title"><strong>자동완성</strong><button type="button" class="keymap-group-toggle1510" id="ac23GlobalToggle" title="자동완성 전체 활성/비활성">ON</button><span id="ac23TotalBadge" title="등록된 장기기억 총 항목 수">0</span></div>
         </div>
         <div class="ac23-side-section" id="ac23ShortTermSlot"></div>
-        <div class="files-rule-head" id="ac23LtHead"><span>장기기억 풀</span><button type="button" id="ac23LtAdd">+ 새 창</button></div>
+        <div class="files-rule-head" id="ac23LtHead"><span>장기기억 풀</span><div style="display:flex;gap:4px"><button type="button" id="ac23LtExcelNew" title="엑셀(.xlsx/.csv) 셀 단위로 새 장기기억 창 생성">엑셀</button><button type="button" id="ac23LtAdd">+ 새 창</button></div></div><input type="file" id="ac23ExcelFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
         <div class="files-list ac23-lt-list" id="ac23SideList"></div>
         <div class="files-side-foot"><span>2.3</span><span>AutoComplete</span></div>
       </aside>
@@ -5535,7 +5535,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.5').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.6').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10164,7 +10164,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.5').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.6').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13802,7 +13802,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .ac23-lt-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .ac23-lt-textarea{width:100%;min-height:360px;resize:vertical;padding:13px 15px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.68;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .ac23-lt-textarea:focus{border-color:#3b82f6;background:var(--surface, #fff);box-shadow:0 0 0 3px rgba(59,130,246,.14)}
-.ac23-unit-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:7px}
+.ac23-unit-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:7px}
 @media (max-width:640px){.ac23-unit-seg{grid-template-columns:1fr}}
 .ac23-unit-btn{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
 .ac23-unit-btn:hover{border-color:#3b82f6}
@@ -15251,7 +15251,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
       name:String(x.name||('장기기억 '+(i+1))),
       enabled:x.enabled!==false,
-      unit:x.unit==='phrase'?'phrase':'word',
+      unit:(x.unit==='phrase'||x.unit==='cell')?x.unit:'word',
       text:String(x.text||'')
     }));
     if(!ac.longTerm.length)ac.longTerm.push({id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',text:''});
@@ -15262,7 +15262,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     const raw=String(lt?.text||'');
     if(!raw.trim())return [];
     const seen=new Set(),out=[];
-    const parts=lt.unit==='phrase'
+    const parts=(lt.unit==='phrase'||lt.unit==='cell')
       ? raw.split(/\r?\n/)
       : raw.replace(/[\u00A0\u3000]+/g,' ').split(/\s+/);
     for(const p of parts){
@@ -15369,11 +15369,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       sideList.innerHTML=ac.longTerm.map(lt=>{
         const cnt=extractLongTermItems23(lt,ac.options.minTokenLen).length;
         const active=acUI.tab==='longterm'&&acUI.ltId===lt.id;
-        const unitLbl=lt.unit==='phrase'?'구절':'어절';
+        const unitLbl=lt.unit==='cell'?'셀':(lt.unit==='phrase'?'구절':'어절');
+        const unitCls=lt.unit==='cell'?' green':(lt.unit==='phrase'?' phrase':'');
         return `<button type="button" class="ac23-side-item${active?' active':''}${lt.enabled===false?' off':''}" data-ac-lt="${esc(lt.id)}">
           <div class="ac23-side-item-top">
             <strong>${esc(lt.name)}</strong>
-            <span class="ac23-badge${lt.unit==='phrase'?' phrase':''}">${unitLbl}</span>
+            <span class="ac23-badge${unitCls}">${unitLbl}</span>
           </div>
           <div class="ac23-side-item-sub">${cnt}개 항목${lt.enabled===false?' · OFF':''}</div>
         </button>`;
@@ -15561,7 +15562,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     $('#ac23PageDesc').textContent='자주 쓰는 용어·문장을 자유롭게 입력해 두면 AHK 실행 시 자동완성 풀에 상시 등록됩니다.';
 
     const renderPreviewHtml=(arr)=>{
-      const unitTxt=lt.unit==='phrase'?'구절':'어절';
+      const unitTxt=lt.unit==='cell'?'셀':(lt.unit==='phrase'?'구절':'어절');
       const head=`<div class="ac23-preview-head"><span>추출 미리보기 (${unitTxt} 단위 · 중복 제외)</span><b>총 ${arr.length}개</b></div>`;
       if(!arr.length)return head+`<div style="font-size:12px;color:var(--muted)">텍스트를 입력하면 자동완성 후보가 여기에 표시됩니다.</div>`;
       const chips=arr.slice(0,24).map(t=>`<span class="ac23-chip" title="${esc(t)}">${esc(t)}</span>`).join('');
@@ -15585,14 +15586,21 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               <span class="ac23-radio-dot"></span>
               <div class="ac23-unit-copy">
                 <b>어절 단위 (기본값)</b>
-                <span>스페이스 · 줄바꿈으로 구분해 단어별로 자동완성</span>
+                <span>스페이스 · 줄바꿈으로 단어별 추출</span>
               </div>
             </button>
             <button type="button" class="ac23-unit-btn${lt.unit==='phrase'?' active':''}" data-ac-unit="phrase">
               <span class="ac23-radio-dot"></span>
               <div class="ac23-unit-copy">
-                <b>구절 단위 (줄바꿈 구분)</b>
-                <span>한 줄 전체를 하나의 구절로 자동완성</span>
+                <b>구절 단위 (줄바꿈)</b>
+                <span>한 줄 전체를 하나의 구절로 추출</span>
+              </div>
+            </button>
+            <button type="button" class="ac23-unit-btn${lt.unit==='cell'?' active':''}" data-ac-unit="cell">
+              <span class="ac23-radio-dot"></span>
+              <div class="ac23-unit-copy">
+                <b>셀 단위 (엑셀)</b>
+                <span>엑셀 셀 1개 = 1항목 (한 줄씩 편집)</span>
               </div>
             </button>
           </div>
@@ -15603,9 +15611,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         <div class="ac23-card-head" style="margin-bottom:12px">
           <div class="ac23-card-head-txt">
             <h3>장기기억 텍스트 입력</h3>
-            <p>${lt.unit==='phrase'?'한 줄에 하나씩 구절을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
+            <p>${lt.unit==='cell'?'엑셀 파일의 각 셀 값이 한 줄에 하나씩 저장됩니다. 직접 수정하거나 엑셀을 다시 불러올 수 있습니다.':lt.unit==='phrase'?'한 줄에 하나씩 구절을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
           </div>
-          <button type="button" class="btn" id="ac23LtClearText" style="flex-shrink:0">내용 비우기</button>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button type="button" class="btn" id="ac23LtExcelCur" title="엑셀(.xlsx/.csv)의 모든 셀을 셀 단위로 불러옵니다">엑셀 불러오기</button>
+            <button type="button" class="btn" id="ac23LtClearText">내용 비우기</button>
+          </div>
         </div>
         <textarea class="ac23-lt-textarea" id="ac23LtText" placeholder="${lt.unit==='phrase'?'예:\n확인 후 회신드리겠습니다.\n첨부파일 확인 부탁드립니다.\n감사합니다.':'예: 예산결산특별위원회 지방재정법 추경예산안 세출예산 ...'}">${esc(lt.text)}</textarea>
         <div class="ac23-preview-wrap" id="ac23LtPreview">${renderPreviewHtml(items)}</div>
@@ -15619,10 +15630,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       commit(()=>{lt.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();
     };
     $$('[data-ac-unit]',ed).forEach(b=>b.onclick=()=>{
-      const u=b.dataset.acUnit==='phrase'?'phrase':'word';
+      const rawU=b.dataset.acUnit;
+      const u=(rawU==='phrase'||rawU==='cell')?rawU:'word';
       if(lt.unit===u)return;
       commit(()=>{lt.unit=u},{render:false});markSaving();renderAutoComplete23();
     });
+    $('#ac23LtExcelCur')?.addEventListener('click',()=>{acExcelMode='current';$('#ac23ExcelFile')?.click();});
     const ta=$('#ac23LtText');
     let saveT=0;
     const flushText=()=>{clearTimeout(saveT);commit(()=>{lt.text=ta.value},{render:false});markSaving();};
@@ -15662,6 +15675,126 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     const n={id:'ac_lt_'+Date.now().toString(36),name:`장기기억 ${ac.longTerm.length+1}`,enabled:true,unit:'word',text:''};
     commit(()=>{ac.longTerm.push(n)},{render:false});
     acUI.tab='longterm';acUI.ltId=n.id;markSaving();renderAutoComplete23();
+  });
+
+  let acExcelMode='new';
+  function parseCsvCells23(text){
+    const cells=[];
+    let cur='',inQ=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(inQ){
+        if(ch==='"'&&text[i+1]==='"'){cur+='"';i++;}
+        else if(ch==='"')inQ=false;
+        else cur+=ch;
+      }else{
+        if(ch==='"')inQ=true;
+        else if(ch===','||ch==='\r'||ch==='\n'){
+          if(cur.trim())cells.push(cur);
+          cur='';
+          if(ch==='\r'&&text[i+1]==='\n')i++;
+        }else cur+=ch;
+      }
+    }
+    if(cur.trim())cells.push(cur);
+    return cells;
+  }
+
+  async function readExcelCells23(file){
+    const name=String(file?.name||'');
+    const seen=new Set(),out=[];
+    const pushCell=raw=>{
+      const norm=String(raw??'').replace(/[\r\n\t\u00A0\u3000]+/g,' ').replace(/\s{2,}/g,' ').trim();
+      if(norm&&!seen.has(norm)){seen.add(norm);out.push(norm);}
+    };
+    if(/\.csv$/i.test(name)){
+      const txt=await file.text();
+      for(const c of parseCsvCells23(txt))pushCell(c);
+      return out;
+    }
+    const XLSX=window.easy1HKExcel13;
+    if(!XLSX||typeof XLSX.unzip!=='function')throw new Error('Excel 파서를 사용할 수 없습니다.');
+    const z=await XLSX.unzip(file),parser=new DOMParser(),ss=[];
+    if(z.has('xl/sharedStrings.xml')){
+      const d=parser.parseFromString(XLSX.td.decode(z.get('xl/sharedStrings.xml')),'application/xml');
+      d.querySelectorAll('si').forEach(si=>ss.push([...si.querySelectorAll('t')].map(t=>t.textContent||'').join('')));
+    }
+    const sheetKeys=[];
+    if(z.has('xl/workbook.xml')&&z.has('xl/_rels/workbook.xml.rels')){
+      const wb=parser.parseFromString(XLSX.td.decode(z.get('xl/workbook.xml')),'application/xml');
+      const rel=parser.parseFromString(XLSX.td.decode(z.get('xl/_rels/workbook.xml.rels')),'application/xml');
+      const rMap=new Map();
+      rel.querySelectorAll('Relationship').forEach(r=>rMap.set(r.getAttribute('Id'),r.getAttribute('Target')));
+      wb.querySelectorAll('sheet').forEach(sh=>{
+        const rid=sh.getAttribute('r:id')||sh.getAttribute('id');
+        let tgt=rMap.get(rid)||'';
+        tgt=tgt.replace(/^\/+/,'');
+        if(tgt&&!tgt.startsWith('xl/'))tgt='xl/'+tgt;
+        if(tgt&&z.has(tgt))sheetKeys.push(tgt);
+      });
+    }
+    if(!sheetKeys.length){
+      for(const k of [...z.keys()].filter(x=>/^xl\/worksheets\/sheet\d+\.xml$/i.test(x)).sort((a,b)=>{
+        const na=Number(a.match(/sheet(\d+)\.xml/i)?.[1]||0),nb=Number(b.match(/sheet(\d+)\.xml/i)?.[1]||0);
+        return na-nb;
+      }))sheetKeys.push(k);
+    }
+    if(!sheetKeys.length)throw new Error('엑셀 시트를 찾지 못했습니다.');
+    for(const sk of sheetKeys){
+      const d=parser.parseFromString(XLSX.td.decode(z.get(sk)),'application/xml');
+      d.querySelectorAll('row').forEach(row=>{
+        row.querySelectorAll('c').forEach(c=>{
+          const t=c.getAttribute('t');
+          if(t==='e')return;
+          let v='';
+          if(t==='inlineStr')v=[...c.querySelectorAll('t')].map(x=>x.textContent||'').join('');
+          else{
+            const raw=c.querySelector('v')?.textContent||'';
+            v=t==='s'?(ss[Number(raw)]??''):raw;
+          }
+          pushCell(v);
+        });
+      });
+    }
+    return out;
+  }
+
+  $('#ac23LtExcelNew')?.addEventListener('click',()=>{acExcelMode='new';$('#ac23ExcelFile')?.click();});
+  $('#ac23ExcelFile')?.addEventListener('change',async e=>{
+    const f=e.target.files?.[0];
+    e.target.value='';
+    if(!f)return;
+    try{
+      const cells=await readExcelCells23(f);
+      if(!cells.length){toast('엑셀 파일에서 불러올 셀 내용이 없습니다.','warn');return;}
+      const ac=ensureAutoComplete23();
+      const baseName=f.name.replace(/\.[^.]+$/,'').trim()||'엑셀 장기기억';
+      if(acExcelMode==='current'&&acUI.tab==='longterm'){
+        const cur=ac.longTerm.find(x=>x.id===acUI.ltId);
+        if(cur){
+          const hasExisting=Boolean(cur.text.trim());
+          const append=hasExisting&&confirm(`현재 장기기억 창에 이미 내용이 있습니다.\n[확인]: 기존 내용 뒤에 이어붙이기\n[취소]: 새 엑셀 내용으로 덮어쓰기`);
+          commit(()=>{
+            cur.unit='cell';
+            if(append){
+              const merged=[...new Set([...extractLongTermItems23(cur,1),...cells])];
+              cur.text=merged.join('\n');
+            }else{
+              cur.text=cells.join('\n');
+            }
+          },{render:false});
+          markSaving();renderAutoComplete23();
+          toast(`엑셀에서 ${cells.length}개 셀을 장기기억으로 불러왔습니다.`,'good');
+          return;
+        }
+      }
+      const n={id:'ac_lt_'+Date.now().toString(36),name:baseName,enabled:true,unit:'cell',text:cells.join('\n')};
+      commit(()=>{ac.longTerm.push(n)},{render:false});
+      acUI.tab='longterm';acUI.ltId=n.id;markSaving();renderAutoComplete23();
+      toast(`「${baseName}」에 ${cells.length}개 셀을 장기기억으로 저장했습니다.`,'good');
+    }catch(err){
+      toast(`엑셀 불러오기 실패: ${err?.message||err}`,'bad');
+    }
   });
   $('#ac23LtDup')?.addEventListener('click',()=>{
     const ac=ensureAutoComplete23();
