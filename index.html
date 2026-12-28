@@ -396,9 +396,9 @@ function E1_applyDefaultDelay145(node){
   <aside class="rail">
     <button class="rail-logo" id="railHome" title="자동화"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6V5a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></button>
     <button class="nav-btn active" id="automationNavBtn" title="자동화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 5 11 7-11 7z"/></svg></button>
+    <button class="nav-btn" id="autoCompleteNavBtn" title="자동완성"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></button>
     <button class="nav-btn" id="winUtilNavBtn" title="창핫키"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></button>
     <button class="nav-btn" id="filesNavBtn" title="기타핫키"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
-    <button class="nav-btn" id="autoCompleteNavBtn" title="자동완성"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></button>
     <button class="nav-btn" id="clipboardNavBtn" title="클립보드"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 8h6"/></svg></button>
     <button class="nav-btn" id="replaceNavBtn" title="텍스트 대치"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
     <button class="nav-btn" id="keymapNavBtn" title="키매핑"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M19 10h.01M8 14h8"/></svg></button>
@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.1</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.2</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5539,7 +5539,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.1').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.2').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10173,7 +10173,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.1').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.2').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13740,107 +13740,139 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
 
 <style id="easy1hk-230-ac-style">
-/* Sidebar: distinct Short-Term card + clean 2-line Long-Term items */
-.ac23-side-section{padding:8px 10px 6px}
-.ac23-side-shortterm{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2, #f4f6fa);color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
-.ac23-side-shortterm:hover{background:var(--surface, #fff);border-color:rgba(59,130,246,.4)}
-.ac23-side-shortterm.active{border-color:var(--primary, #3b82f6);background:rgba(59,130,246,.05);box-shadow:0 1px 4px rgba(15,23,42,.06)}
+/* Sidebar: subtle Short-Term entry + crisp 2-line Long-Term items */
+.ac23-side-section{padding:10px 10px 8px;border-bottom:1px solid var(--border)}
+.ac23-side-shortterm{width:100%;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2, #f4f6fa);color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
+.ac23-side-shortterm:hover{background:var(--surface, #fff);border-color:rgba(59,130,246,.42);box-shadow:0 1px 4px rgba(15,23,42,.05)}
+.ac23-side-shortterm.active{border-color:#3b82f6;background:rgba(59,130,246,.06);box-shadow:0 1px 6px rgba(37,99,235,.10)}
 .ac23-side-shortterm-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
-.ac23-side-shortterm-title{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--text)}
-.ac23-side-shortterm-title svg{color:#3b82f6;opacity:.85}
+.ac23-side-shortterm-title{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--text)}
+.ac23-side-shortterm-title svg{color:#3b82f6;opacity:.9}
 .ac23-side-shortterm-sub{font-size:11px;color:var(--muted);line-height:1.35}
 .ac23-lt-list{display:flex;flex-direction:column;gap:4px;padding:6px 10px 12px}
-.ac23-side-item{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
+.ac23-side-item{width:100%;display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
 .ac23-side-item:hover{background:var(--surface-2, #f1f5f9);border-color:var(--border)}
-.ac23-side-item.active{background:var(--surface, #fff);border-color:var(--primary, #3b82f6);box-shadow:0 1px 4px rgba(15,23,42,.06)}
-.ac23-side-item.off{opacity:.58}
+.ac23-side-item.active{background:var(--surface, #fff);border-color:#3b82f6;box-shadow:0 1px 5px rgba(15,23,42,.07)}
+.ac23-side-item.off{opacity:.55}
 .ac23-side-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .ac23-side-item-top strong{font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ac23-side-item-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac23-side-item-sub{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac23-comma-tag{display:inline-flex;align-items:center;padding:0 5px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(16,185,129,.12);color:#047857}
 
-/* Main cards & hero */
-.ac23-hero{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(59,130,246,.22);background:linear-gradient(135deg,rgba(59,130,246,.07),rgba(99,102,241,.04));margin-bottom:14px}
-.ac23-hero-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#2563eb;color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.22)}
-.ac23-hero-meta{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+/* Sliding toggle switch */
+.ac23-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12.5px;font-weight:650;color:var(--text)}
+.ac23-switch input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.ac23-switch-track{position:relative;width:38px;height:22px;border-radius:999px;background:#cbd5e1;transition:background .18s;flex-shrink:0}
+.ac23-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.22);transition:transform .18s}
+.ac23-switch input:checked + .ac23-switch-track{background:#2563eb}
+.ac23-switch input:checked + .ac23-switch-track::after{transform:translateX(16px)}
+
+/* Main hero & cards */
+.ac23-hero{display:flex;align-items:center;gap:15px;padding:18px 20px;border-radius:15px;border:1px solid var(--border);background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(14,165,233,.03) 55%,rgba(255,255,255,.6));box-shadow:0 2px 10px rgba(15,23,42,.03);margin-bottom:14px}
+.ac23-hero-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+.ac23-hero-meta{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 .ac23-hero-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ac23-hero-title b{font-size:15px;font-weight:750;color:var(--text)}
-.ac23-ver-pill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(37,99,235,.14);color:#1d4ed8}
-.ac23-hero-sub{font-size:12px;color:var(--muted)}
-.ac23-card{padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface, #fff);margin-bottom:14px}
-.ac23-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.ac23-hero-title b{font-size:15.5px;font-weight:750;letter-spacing:-.01em;color:var(--text)}
+.ac23-ver-pill{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(37,99,235,.12);color:#1d4ed8}
+.ac23-metric-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac23-metric-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface, #fff);font-size:11.5px;color:var(--muted)}
+.ac23-metric-pill b{color:var(--text);font-weight:700}
+
+.ac23-card{padding:20px 22px;border-radius:15px;border:1px solid var(--border);background:var(--surface, #fff);box-shadow:0 1px 4px rgba(15,23,42,.03);margin-bottom:14px}
+.ac23-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--border);margin-bottom:16px}
 .ac23-card-head-l{display:flex;align-items:flex-start;gap:10px;min-width:0}
-.ac23-card-head-txt{display:flex;flex-direction:column;gap:2px}
-.ac23-card-head-txt h3{margin:0;font-size:14.5px;font-weight:750;line-height:1.3}
-.ac23-card-head-txt p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+.ac23-card-head-txt{display:flex;flex-direction:column;gap:3px}
+.ac23-card-head-txt h3{margin:0;font-size:14.5px;font-weight:750;letter-spacing:-.01em;line-height:1.3}
+.ac23-card-head-txt p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
 
 /* Clean grouped row-list hotkey design */
-.ac23-hk-group{margin-bottom:14px}
+.ac23-hk-group{margin-bottom:16px}
 .ac23-hk-group:last-child{margin-bottom:0}
-.ac23-hk-group-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin:0 0 8px 2px}
+.ac23-hk-group-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin:0 0 9px 2px}
 .ac23-hk-group-title::after{content:"";flex:1;height:1px;background:var(--border);opacity:.75}
 .ac23-hk-list{display:flex;flex-direction:column;gap:8px}
-.ac23-hk-row-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);transition:border-color .14s,box-shadow .14s}
-.ac23-hk-row-card:hover{border-color:rgba(59,130,246,.38)}
+.ac23-hk-row-card{display:flex;flex-direction:column;gap:8px;padding:12px 15px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);transition:border-color .15s,box-shadow .15s,background .15s}
+.ac23-hk-row-card:hover{border-color:rgba(59,130,246,.38);background:var(--surface, #fff);box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .ac23-hk-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.ac23-hk-info{display:flex;align-items:center;gap:11px;min-width:210px;flex:1}
-.ac23-hk-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(59,130,246,.12);color:#2563eb}
-.ac23-hk-ico.purple{background:rgba(139,92,246,.12);color:#7c3aed}
-.ac23-hk-ico.teal{background:rgba(20,184,166,.12);color:#0f766e}
-.ac23-hk-ico.slate{background:rgba(100,116,139,.12);color:#475569}
-.ac23-hk-ico.rose{background:rgba(244,63,94,.12);color:#e11d48}
+.ac23-hk-info{display:flex;align-items:center;gap:12px;min-width:210px;flex:1}
+.ac23-hk-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(59,130,246,.11);color:#2563eb}
+.ac23-hk-ico.purple{background:rgba(139,92,246,.11);color:#7c3aed}
+.ac23-hk-ico.teal{background:rgba(20,184,166,.11);color:#0f766e}
+.ac23-hk-ico.slate{background:rgba(100,116,139,.11);color:#475569}
+.ac23-hk-ico.rose{background:rgba(244,63,94,.11);color:#e11d48}
 .ac23-hk-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ac23-hk-title-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ac23-hk-title-line b{font-size:13.5px;font-weight:750;color:var(--text)}
 .ac23-hk-copy span.ac23-hk-desc{font-size:11.5px;color:var(--muted);line-height:1.35}
 .ac23-hk-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.ac23-hk-controls .files-shortcut-button{min-width:215px;height:36px}
-.ac23-hk-subrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:6px;border-top:1px dashed var(--border)}
-.ac23-hk-subrow .files-shortcut-button{min-width:215px;height:32px;padding:4px 10px}
+.ac23-hk-controls .files-shortcut-button{min-width:220px;height:36px;border-radius:9px}
+.ac23-hk-controls .files-shortcut-button.ac23-hk-empty{border-style:dashed;opacity:.78}
+.ac23-hk-controls .btn{height:36px;border-radius:9px}
+.ac23-hk-subrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:7px;border-top:1px dashed var(--border)}
+.ac23-hk-subrow .files-shortcut-button{min-width:220px;height:32px;padding:4px 10px;border-radius:8px}
+.ac23-hk-subrow .btn{height:32px;border-radius:8px}
 @media (max-width:740px){.ac23-hk-main{flex-direction:column;align-items:stretch}.ac23-hk-controls{width:100%}.ac23-hk-controls .files-shortcut-button,.ac23-hk-subrow .files-shortcut-button{flex:1;min-width:0}}
 
-/* 2x3 balanced option grid */
-.ac23-opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+/* 2x3 balanced option grid + toggle option rows */
+.ac23-opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
 @media (max-width:680px){.ac23-opt-grid{grid-template-columns:1fr}}
 .ac23-opt-field{display:flex;flex-direction:column;gap:5px}
 .ac23-opt-field label{font-size:12px;font-weight:650;color:var(--muted)}
-.ac23-opt-field select,.ac23-opt-field input{height:38px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-size:13px;outline:none}
-.ac23-opt-field select:focus,.ac23-opt-field input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
-.ac23-guide-box{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);font-size:12px;line-height:1.7;color:var(--text)}
+.ac23-opt-field select,.ac23-opt-field input{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.ac23-opt-field select:focus,.ac23-opt-field input:focus{border-color:#3b82f6;background:var(--surface, #fff);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.ac23-toggle-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ac23-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);transition:border-color .14s}
+.ac23-toggle-row:hover{border-color:rgba(59,130,246,.35)}
+.ac23-toggle-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ac23-toggle-copy b{font-size:12.5px;font-weight:700;color:var(--text)}
+.ac23-toggle-copy span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ac23-guide-box{margin-top:14px;padding:12px 15px;border-radius:11px;background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.16);font-size:12px;line-height:1.75;color:var(--text)}
 .ac23-guide-box kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--border);background:var(--surface, #fff);font-size:11px;font-weight:700;font-family:inherit;box-shadow:0 1px 0 rgba(15,23,42,.08)}
 
 /* Long-term memory editor */
-.ac23-lt-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.ac23-lt-textarea{width:100%;min-height:360px;resize:vertical;padding:13px 15px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.68;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
-.ac23-lt-textarea:focus{border-color:#3b82f6;background:var(--surface, #fff);box-shadow:0 0 0 3px rgba(59,130,246,.14)}
-.ac23-unit-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:7px}
-@media (max-width:640px){.ac23-unit-seg{grid-template-columns:1fr}}
+.ac23-lt-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ac23-lt-textarea{width:100%;min-height:360px;resize:vertical;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.7;outline:none;box-shadow:inset 0 1px 2px rgba(15,23,42,.03);transition:border-color .15s,box-shadow .15s,background .15s}
+.ac23-lt-textarea:focus{border-color:#3b82f6;background:var(--surface, #fff);box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+.ac23-unit-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+@media (max-width:680px){.ac23-unit-seg{grid-template-columns:1fr}}
 .ac23-unit-btn{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
-.ac23-unit-btn:hover{border-color:#3b82f6}
-.ac23-unit-btn.active{border-color:#2563eb;background:rgba(59,130,246,.08);box-shadow:0 0 0 1px rgba(37,99,235,.18)}
-.ac23-radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);margin-top:2px;flex-shrink:0;position:relative;transition:all .15s}
+.ac23-unit-btn:hover{border-color:#94a3b8;background:var(--surface, #fff)}
+.ac23-unit-btn.active{border-color:#2563eb;background:rgba(59,130,246,.07);box-shadow:0 1px 6px rgba(37,99,235,.10)}
+.ac23-unit-btn[data-ac-unit="phrase"].active{border-color:#7c3aed;background:rgba(139,92,246,.07);box-shadow:0 1px 6px rgba(124,58,237,.10)}
+.ac23-unit-btn[data-ac-unit="cell"].active{border-color:#059669;background:rgba(16,185,129,.07);box-shadow:0 1px 6px rgba(5,150,105,.10)}
+.ac23-radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;margin-top:2px;flex-shrink:0;position:relative;transition:all .15s}
 .ac23-unit-btn.active .ac23-radio-dot{border-color:#2563eb}
 .ac23-unit-btn.active .ac23-radio-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#2563eb}
+.ac23-unit-btn[data-ac-unit="phrase"].active .ac23-radio-dot{border-color:#7c3aed}
+.ac23-unit-btn[data-ac-unit="phrase"].active .ac23-radio-dot::after{background:#7c3aed}
+.ac23-unit-btn[data-ac-unit="cell"].active .ac23-radio-dot{border-color:#059669}
+.ac23-unit-btn[data-ac-unit="cell"].active .ac23-radio-dot::after{background:#059669}
 .ac23-unit-copy{display:flex;flex-direction:column;gap:2px}
 .ac23-unit-copy b{font-size:13px}
-.ac23-unit-copy span{font-size:11.5px;color:var(--muted)}
-.ac23-preview-wrap{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--surface-2, #f8fafc);border:1px dashed var(--border)}
-.ac23-preview-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:7px}
-.ac23-preview-chips{display:flex;flex-wrap:wrap;gap:5px}
-.ac23-chip{display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:6px;background:var(--surface, #fff);border:1px solid var(--border);font-size:11.5px;color:var(--text)}
-.ac23-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:750;flex-shrink:0;background:rgba(59,130,246,.13);color:#1d4ed8}
-.ac23-badge.phrase{background:rgba(139,92,246,.13);color:#6d28d9}
-.ac23-badge.off{background:rgba(100,116,139,.15);color:var(--muted)}
-.ac23-badge.green{background:rgba(16,185,129,.13);color:#047857}
+.ac23-unit-copy span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ac23-btn-excel{display:inline-flex;align-items:center;gap:6px;border-color:rgba(5,150,105,.35)!important;color:#047857!important;background:rgba(16,185,129,.08)!important;font-weight:650}
+.ac23-btn-excel:hover{background:rgba(16,185,129,.15)!important;border-color:#059669!important}
+.ac23-preview-wrap{margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--surface-2, #f8fafc);border:1px dashed var(--border)}
+.ac23-preview-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.ac23-preview-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ac23-chip{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:7px;background:var(--surface, #fff);border:1px solid var(--border);font-size:11.5px;color:var(--text)}
+.ac23-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:750;flex-shrink:0;background:rgba(59,130,246,.12);color:#1d4ed8}
+.ac23-badge.phrase{background:rgba(139,92,246,.12);color:#6d28d9}
+.ac23-badge.off{background:rgba(100,116,139,.14);color:var(--muted)}
+.ac23-badge.green{background:rgba(16,185,129,.12);color:#047857}
 
 /* Dark theme overrides */
-[data-theme="dark"] .ac23-card,[data-theme="dark"] .ac23-side-item.active,[data-theme="dark"] .ac23-chip,[data-theme="dark"] .ac23-guide-box kbd{background:#181c24}
-[data-theme="dark"] .ac23-hk-row-card,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
-[data-theme="dark"] .ac23-lt-textarea:focus{background:#181c24}
+[data-theme="dark"] .ac23-hero{background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(15,23,42,.5))}
+[data-theme="dark"] .ac23-card,[data-theme="dark"] .ac23-side-item.active,[data-theme="dark"] .ac23-chip,[data-theme="dark"] .ac23-guide-box kbd,[data-theme="dark"] .ac23-metric-pill{background:#181c24}
+[data-theme="dark"] .ac23-hk-row-card,[data-theme="dark"] .ac23-toggle-row,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
+[data-theme="dark"] .ac23-hk-row-card:hover,[data-theme="dark"] .ac23-opt-field select:focus,[data-theme="dark"] .ac23-opt-field input:focus,[data-theme="dark"] .ac23-lt-textarea:focus{background:#181c24}
 [data-theme="dark"] .ac23-side-shortterm{background:#151a24}
-[data-theme="dark"] .ac23-side-shortterm.active{background:rgba(59,130,246,.1)}
+[data-theme="dark"] .ac23-side-shortterm.active{background:rgba(59,130,246,.12)}
+[data-theme="dark"] .ac23-switch-track{background:#334155}
+[data-theme="dark"] .ac23-radio-dot{border-color:#475569}
 [data-theme="dark"] .ac23-ver-pill,[data-theme="dark"] .ac23-badge{color:#93c5fd}
 [data-theme="dark"] .ac23-badge.phrase{color:#c4b5fd}
-[data-theme="dark"] .ac23-badge.green{color:#6ee7b7}
+[data-theme="dark"] .ac23-badge.green,[data-theme="dark"] .ac23-comma-tag,[data-theme="dark"] .ac23-btn-excel{color:#6ee7b7!important}
 </style>
 
 <script type="text/plain" id="autoCompleteAhkSource23">
@@ -15636,7 +15668,7 @@ $Esc::E1_AutoComplete.HidePopup()
             <strong>${esc(lt.name)}</strong>
             <span class="ac23-badge${unitCls}">${unitLbl}</span>
           </div>
-          <div class="ac23-side-item-sub">${cnt}개 항목${lt.enabled===false?' · OFF':''}</div>
+          <div class="ac23-side-item-sub"><span>${cnt}개 항목${lt.enabled===false?' · OFF':''}</span>${lt.formatNumberComma?'<span class="ac23-comma-tag">1,000</span>':''}</div>
         </button>`;
       }).join('');
       $$('[data-ac-lt]',sideList).forEach(b=>b.onclick=()=>{
@@ -15659,12 +15691,16 @@ $Esc::E1_AutoComplete.HidePopup()
       ed.innerHTML=`
         ${!isOn?`<div class="files-warning" style="margin-bottom:12px">현재 <b>자동완성</b>이 <b>OFF</b> 상태입니다. ON으로 켜면 생성되는 AHK 스크립트에 자동완성이 포함됩니다.</div>`:''}
         <section class="ac23-hero">
-          <span class="ac23-hero-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <span class="ac23-hero-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
           <div class="ac23-hero-meta">
             <div class="ac23-hero-title"><b>실시간 한글·영문 자동완성</b><span class="ac23-ver-pill">v2.4</span></div>
-            <div class="ac23-hero-sub">장기기억 ${ac.longTerm.filter(x=>x.enabled!==false).length}개 창 · 총 ${allLt.length}개 항목 등록됨</div>
+            <div class="ac23-metric-row">
+              <span class="ac23-metric-pill">장기기억 <b>${ac.longTerm.filter(x=>x.enabled!==false).length}창</b></span>
+              <span class="ac23-metric-pill">등록 후보 <b>${allLt.length.toLocaleString()}개</b></span>
+              <span class="ac23-metric-pill">퍼지 매칭 <b>${o.fuzzyMatch!==false?'ON':'OFF'}</b></span>
+            </div>
           </div>
-          <label class="files-switch"><input type="checkbox" id="ac23EnabledChk" ${isOn?'checked':''}>${isOn?'사용 중':'꺼짐'}</label>
+          <label class="ac23-switch"><input type="checkbox" id="ac23EnabledChk" ${isOn?'checked':''}><span class="ac23-switch-track"></span><span>${isOn?'사용 중':'꺼짐'}</span></label>
         </section>
 
         <section class="ac23-card">
@@ -15697,7 +15733,7 @@ $Esc::E1_AutoComplete.HidePopup()
                       </div>
                     </div>
                     <div class="ac23-hk-controls">
-                      <button type="button" class="files-shortcut-button" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>변경</em></button>
+                      <button type="button" class="files-shortcut-button${set?'':' ac23-hk-empty'}" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>변경</em></button>
                       <button type="button" class="btn" data-ac-clear="${d.id}" ${set?'':'disabled'} title="단축키 해제">해제</button>
                       ${!set2?`<button type="button" class="btn" data-ac-add2="${d.id}" title="보조 단축키 추가" style="padding:0 9px;font-weight:700;min-width:32px">+</button>`:''}
                     </div>
@@ -15763,15 +15799,21 @@ $Esc::E1_AutoComplete.HidePopup()
               </select>
             </div>
           </div>
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
-            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--text)">
-              <input type="checkbox" id="ac23OptFuzzy" ${o.fuzzyMatch!==false?'checked':''}>
-              <span><b>건너뛰기(퍼지) 매칭 사용</b> <span style="color:var(--muted)">(예: '키즈카페목동야구장재해용역'처럼 중간 단어를 건너뛰어 입력해도 검색 · 2글자 이상)</span></span>
-            </label>
-            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--text)">
-              <input type="checkbox" id="ac23OptNumComma" ${o.formatNumberComma?'checked':''}>
-              <span><b>단기기억 숫자 천단위 쉼표(,) 자동 포함</b> <span style="color:var(--muted)">(예: 1500000 → 1,500,000 · 1500만 쳐도 매칭)</span></span>
-            </label>
+          <div class="ac23-toggle-list">
+            <div class="ac23-toggle-row">
+              <div class="ac23-toggle-copy">
+                <b>건너뛰기(퍼지) 매칭 사용</b>
+                <span>중간 단어를 건너뛰어 입력해도 순서대로 검색합니다 (예: 키즈카페목동야구장재해용역 · 2글자 이상)</span>
+              </div>
+              <label class="ac23-switch"><input type="checkbox" id="ac23OptFuzzy" ${o.fuzzyMatch!==false?'checked':''}><span class="ac23-switch-track"></span></label>
+            </div>
+            <div class="ac23-toggle-row">
+              <div class="ac23-toggle-copy">
+                <b>단기기억 숫자 천단위 쉼표(,) 자동 포함</b>
+                <span>선택기억·캡처기억 숫자에 천단위 쉼표를 자동 적용합니다 (예: 1500000 → 1,500,000 · 숫자만 입력해도 검색)</span>
+              </div>
+              <label class="ac23-switch"><input type="checkbox" id="ac23OptNumComma" ${o.formatNumberComma?'checked':''}><span class="ac23-switch-track"></span></label>
+            </div>
           </div>
           <div class="ac23-guide-box">
             <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, <kbd>Tab</kbd> <kbd>Enter</kbd> 클릭 확정, <kbd>Esc</kbd> 닫기<br>
@@ -15849,7 +15891,7 @@ $Esc::E1_AutoComplete.HidePopup()
             <label for="ac23LtName">장기기억 창 이름</label>
             <input type="text" id="ac23LtName" value="${esc(lt.name)}" placeholder="예: 업무 용어, 자주 쓰는 문장">
           </div>
-          <label class="files-switch" style="height:38px;display:inline-flex;align-items:center"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}>${lt.enabled!==false?'사용 중':'꺼짐'}</label>
+          <label class="ac23-switch" style="height:38px"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}><span class="ac23-switch-track"></span><span>${lt.enabled!==false?'사용 중':'꺼짐'}</span></label>
         </div>
         <div style="margin-top:14px">
           <span style="font-size:12px;font-weight:650;color:var(--muted)">구분 단위 선택</span>
@@ -15877,11 +15919,14 @@ $Esc::E1_AutoComplete.HidePopup()
             </button>
           </div>
         </div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--text)">
-            <input type="checkbox" id="ac23LtNumComma" ${lt.formatNumberComma?'checked':''}>
-            <span><b>숫자 천단위 쉼표(,) 자동 포함</b> <span style="color:var(--muted)">(예: 1500000 → 1,500,000 · 0으로 시작하는 코드 제외 · 숫자만 입력해도 검색됨)</span></span>
-          </label>
+        <div class="ac23-toggle-list" style="margin-top:12px">
+          <div class="ac23-toggle-row">
+            <div class="ac23-toggle-copy">
+              <b>숫자 천단위 쉼표(,) 자동 포함</b>
+              <span>1500000 → 1,500,000으로 자동 변환합니다 (0으로 시작하는 코드 제외 · 숫자만 입력해도 검색)</span>
+            </div>
+            <label class="ac23-switch"><input type="checkbox" id="ac23LtNumComma" ${lt.formatNumberComma?'checked':''}><span class="ac23-switch-track"></span></label>
+          </div>
         </div>
       </section>
 
@@ -15892,7 +15937,7 @@ $Esc::E1_AutoComplete.HidePopup()
             <p>${lt.unit==='cell'?'엑셀 파일의 각 셀 값이 한 줄에 하나씩 저장됩니다. 직접 수정하거나 엑셀을 다시 불러올 수 있습니다.':lt.unit==='phrase'?'한 줄에 하나씩 구절을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
-            <button type="button" class="btn" id="ac23LtExcelCur" title="엑셀(.xlsx/.csv)의 모든 셀을 셀 단위로 불러옵니다">엑셀 불러오기</button>
+            <button type="button" class="btn ac23-btn-excel" id="ac23LtExcelCur" title="엑셀(.xlsx/.csv)의 모든 셀을 셀 단위로 불러옵니다"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 4m0-4-4 4"/></svg>엑셀 불러오기</button>
             <button type="button" class="btn" id="ac23LtClearText">내용 비우기</button>
           </div>
         </div>
@@ -15923,7 +15968,7 @@ $Esc::E1_AutoComplete.HidePopup()
       const curItems=extractLongTermItems23(lt,ac.options.minTokenLen);
       const pv=$('#ac23LtPreview');if(pv)pv.innerHTML=renderPreviewHtml(curItems);
       const sideSub=$(`[data-ac-lt="${CSS.escape(lt.id)}"] .ac23-side-item-sub`,layout);
-      if(sideSub)sideSub.textContent=`${curItems.length}개 항목${lt.enabled===false?' · OFF':''}`;
+      if(sideSub)sideSub.innerHTML=`<span>${curItems.length}개 항목${lt.enabled===false?' · OFF':''}</span>${lt.formatNumberComma?'<span class="ac23-comma-tag">1,000</span>':''}`;
       const tot=collectAllLongTermItems23(ac).length;
       if(totBadge)totBadge.textContent=String(tot);
       if($('#statusNodes'))$('#statusNodes').textContent=`장기기억 ${tot}개`;
