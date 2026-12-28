@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.11</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.12</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5592,7 +5592,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.11').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.12').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10255,7 +10255,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.11').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.12').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14110,8 +14110,11 @@ __E1_AC_CONFIG__
         Sleep(25)
     }
 
-    static AddLongTermGroup(name, unitLabel := "어절", enabled := true) {
-        grp := { name: String(name), unit: String(unitLabel), enabled: enabled ? true : false, items: [] }
+    static AddLongTermGroup(name, unitLabel := "어절", enabled := true, minLen := 2) {
+        ml := Integer(minLen)
+        if (ml < 1)
+            ml := 1
+        grp := { name: String(name), unit: String(unitLabel), enabled: enabled ? true : false, minLen: ml, items: [] }
         this.LongTermGroups.Push(grp)
         return this.LongTermGroups.Length
     }
@@ -14274,32 +14277,46 @@ __E1_AC_CONFIG__
         for grp in this.LongTermGroups {
             if !grp.enabled
                 continue
+            gMin := grp.HasOwnProp("minLen") ? grp.minLen : 2
             for ltItem in grp.items {
                 if !seen.Has(ltItem) {
-                    seen[ltItem] := true
                     d := this.DecomposeWithStarts(ltItem)
-                    this.RecallItems.Push({ text: ltItem, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
+                    this.RecallItems.Push({ text: ltItem, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls, minQ: gMin })
+                    seen[ltItem] := this.RecallItems.Length
+                } else {
+                    idx := seen[ltItem]
+                    if (gMin < this.RecallItems[idx].minQ)
+                        this.RecallItems[idx].minQ := gMin
                 }
             }
         }
 
+        stMin := this.Config.MinTokenLen
         for entry in this.Pool {
             isFull := (entry.HasOwnProp("fullOnly") && entry.fullOnly)
             if (this.Config.RecallUnit == "word" && !isFull) {
                 for token in entry.tokens {
                     disp := this.FormatNumComma(token)
                     if !seen.Has(disp) {
-                        seen[disp] := true
                         d := this.DecomposeWithStarts(disp)
-                        this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
+                        this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls, minQ: stMin })
+                        seen[disp] := this.RecallItems.Length
+                    } else {
+                        idx := seen[disp]
+                        if (stMin < this.RecallItems[idx].minQ)
+                            this.RecallItems[idx].minQ := stMin
                     }
                 }
             } else {
                 disp := this.FormatNumComma(entry.text)
                 if !seen.Has(disp) {
-                    seen[disp] := true
                     d := this.DecomposeWithStarts(disp)
-                    this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
+                    this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls, minQ: stMin })
+                    seen[disp] := this.RecallItems.Length
+                } else {
+                    idx := seen[disp]
+                    if (stMin < this.RecallItems[idx].minQ)
+                        this.RecallItems[idx].minQ := stMin
                 }
             }
         }
@@ -14637,8 +14654,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         tier2 := []  ; 중간 어절의 글자 시작 위치 일치
         tier3 := []  ; 기타 자모 부분 일치
 
+        qSylls := this.BuildSyllables(query)
+        qLen := qSylls.Length
         isPrefixOnly := (this.Config.MatchMode == "prefix")
         for item in this.RecallItems {
+            if (item.HasOwnProp("minQ") && qLen < item.minQ)
+                continue
             if isPrefixOnly {
                 if (InStr(item.jamo, query) == 1 || (item.cjamo != "" && InStr(item.cjamo, query) == 1))
                     tier1.Push(item.text)
@@ -14707,15 +14728,13 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
 
         ; 4순위: 음절 단위 건너뛰기(퍼지) 매칭 (2글자 이상 & 1~3순위가 MaxResults 미만일 때만 실행)
         if (!isPrefixOnly && this.Config.HasOwnProp("FuzzyMatch") && this.Config.FuzzyMatch && out.Length < this.Config.MaxResults) {
-            qSylls := this.BuildSyllables(query)
-            qLen := qSylls.Length
             if (qLen >= 2) {
                 qJamos := []
                 for qs in qSylls
                     qJamos.Push(StrLower(qs.raw))
                 tier4 := []
                 for item in this.RecallItems {
-                    if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen)
+                    if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen || (item.HasOwnProp("minQ") && qLen < item.minQ))
                         continue
                     sArr := item.syls
                     sLen := sArr.Length
@@ -15587,7 +15606,7 @@ $Esc::E1_AutoComplete.HidePopup()
         hotkeys:{},
         hotkeys2:{},
         options:{recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko'},
-        longTerm:[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',text:''}]
+        longTerm:[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''}]
       };
     }
     const ac=state.runtimeSettings.autoComplete;
@@ -15610,16 +15629,17 @@ $Esc::E1_AutoComplete.HidePopup()
     if(typeof o.ocrLang!=='string'||!o.ocrLang.trim())o.ocrLang='ko';
     if(typeof o.formatNumberComma!=='boolean')o.formatNumberComma=false;
     if(typeof o.fuzzyMatch!=='boolean')o.fuzzyMatch=true;
-    if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',text:''}];
+    if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''}];
     ac.longTerm=ac.longTerm.filter(x=>x&&typeof x==='object').map((x,i)=>({
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
       name:String(x.name||('장기기억 '+(i+1))),
       enabled:x.enabled!==false,
       unit:(x.unit==='phrase'||x.unit==='cell')?x.unit:'word',
       formatNumberComma:typeof x.formatNumberComma==='boolean'?x.formatNumberComma:(x.unit==='cell'),
+      minTriggerLen:Math.max(1,Math.min(5,Math.round(Number(x.minTriggerLen)||2))),
       text:String(x.text||'')
     }));
-    if(!ac.longTerm.length)ac.longTerm.push({id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',text:''});
+    if(!ac.longTerm.length)ac.longTerm.push({id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''});
     return ac;
   }
 
@@ -15969,9 +15989,19 @@ $Esc::E1_AutoComplete.HidePopup()
     ed.innerHTML=`
       <section class="ac23-card">
         <div class="ac23-lt-top-row">
-          <div class="ac23-opt-field" style="flex:1;min-width:220px">
+          <div class="ac23-opt-field" style="flex:1;min-width:200px">
             <label for="ac23LtName">장기기억 창 이름</label>
             <input type="text" id="ac23LtName" value="${esc(lt.name)}" placeholder="예: 업무 용어, 자주 쓰는 문장">
+          </div>
+          <div class="ac23-opt-field" style="width:165px;flex-shrink:0">
+            <label for="ac23LtMinLen">최소 인출 글자 수</label>
+            <select id="ac23LtMinLen">
+              <option value="1" ${(lt.minTriggerLen||2)===1?'selected':''}>1글자부터</option>
+              <option value="2" ${(lt.minTriggerLen||2)===2?'selected':''}>2글자부터 (권장)</option>
+              <option value="3" ${(lt.minTriggerLen||2)===3?'selected':''}>3글자부터</option>
+              <option value="4" ${(lt.minTriggerLen||2)===4?'selected':''}>4글자부터</option>
+              <option value="5" ${(lt.minTriggerLen||2)===5?'selected':''}>5글자부터</option>
+            </select>
           </div>
           <label class="ac23-switch" style="height:38px"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}><span class="ac23-switch-track"></span><span>${lt.enabled!==false?'사용 중':'꺼짐'}</span></label>
         </div>
@@ -16031,6 +16061,7 @@ $Esc::E1_AutoComplete.HidePopup()
       const v=e.target.value.trim()||'장기기억';
       commit(()=>{lt.name=v},{render:false});markSaving();renderAutoComplete23();
     };
+    $('#ac23LtMinLen').onchange=e=>{const v=Math.max(1,Math.min(5,Math.round(Number(e.target.value)||2)));commit(()=>{lt.minTriggerLen=v},{render:false});markSaving();renderAutoComplete23();};
     $('#ac23LtEnabled').onchange=e=>{
       commit(()=>{lt.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();
     };
@@ -16078,7 +16109,7 @@ $Esc::E1_AutoComplete.HidePopup()
   $('#ac23MobileList')?.addEventListener('click',()=>layout?.classList.toggle('list-open'));
   $('#ac23LtAdd')?.addEventListener('click',()=>{
     const ac=ensureAutoComplete23();
-    const n={id:'ac_lt_'+Date.now().toString(36),name:`장기기억 ${ac.longTerm.length+1}`,enabled:true,unit:'word',text:''};
+    const n={id:'ac_lt_'+Date.now().toString(36),name:`장기기억 ${ac.longTerm.length+1}`,enabled:true,unit:'word',minTriggerLen:2,text:''};
     commit(()=>{ac.longTerm.push(n)},{render:false});
     acUI.tab='longterm';acUI.ltId=n.id;markSaving();renderAutoComplete23();
   });
@@ -16195,7 +16226,7 @@ $Esc::E1_AutoComplete.HidePopup()
           return;
         }
       }
-      const n={id:'ac_lt_'+Date.now().toString(36),name:baseName,enabled:true,unit:'cell',formatNumberComma:true,text:cells.join('\n')};
+      const n={id:'ac_lt_'+Date.now().toString(36),name:baseName,enabled:true,unit:'cell',formatNumberComma:true,minTriggerLen:2,text:cells.join('\n')};
       commit(()=>{ac.longTerm.push(n)},{render:false});
       acUI.tab='longterm';acUI.ltId=n.id;markSaving();renderAutoComplete23();
       toast(`「${baseName}」에 ${cells.length}개 셀을 장기기억으로 저장했습니다.`,'good');
@@ -16290,7 +16321,8 @@ $Esc::E1_AutoComplete.HidePopup()
       gIdx+=1;
       const unitLbl=lt.unit==='cell'?'셀':(lt.unit==='phrase'?'구절':'어절');
       const enFlag=lt.enabled!==false?'true':'false';
-      ltCalls.push(`E1_AutoComplete.AddLongTermGroup("${escAhkStr23(lt.name)}", "${unitLbl}", ${enFlag})`);
+      const ltMin=Math.max(1,Math.min(5,Math.round(Number(lt.minTriggerLen)||2)));
+      ltCalls.push(`E1_AutoComplete.AddLongTermGroup("${escAhkStr23(lt.name)}", "${unitLbl}", ${enFlag}, ${ltMin})`);
       for(let i=0;i<items.length;i+=20){
         const chunk=items.slice(i,i+20).map(t=>`"${escAhkStr23(t)}"`).join(', ');
         ltCalls.push(`E1_AutoComplete.AddLongTermItems(${gIdx}, [${chunk}])`);
