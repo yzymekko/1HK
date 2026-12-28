@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.9</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.10</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5539,7 +5539,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.9').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.10').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10173,7 +10173,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.9').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.10').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13854,6 +13854,7 @@ __E1_AC_CONFIG__
     ; Pool: 통째로 기억한 원본 목록 [{ text: "전체 문장", tokens: ["어절1", "어절2"] }]
     ; RecallItems: 자동완성 인출용 인덱스 (중복 제거된 어절 목록) [{ text: "어절", jamo: "자모", starts: Map }]
     static Pool := []
+    static LongTermGroups := []
     static LongTermItems := []
     static RecallItems := []
     static Matches := []
@@ -13873,6 +13874,9 @@ __E1_AC_CONFIG__
 
     static PoolGui := ""
     static PoolListBox := ""
+    static PoolLtLv := ""
+    static PoolStatCtrl := ""
+    static SuppressPoolLv := false
 
     static Hook := ""
     static ClipBackup := ""
@@ -13935,14 +13939,40 @@ __E1_AC_CONFIG__
         this.ListBox.OnEvent("Change", ObjBindMethod(this, "OnListClick"))
         this.ListBox.OnEvent("DoubleClick", ObjBindMethod(this, "OnListClick"))
 
-        ; 풀 관리 창 (Alt + LShift + F8) - 통째로 저장된 항목 표시
-        this.PoolGui := Gui("+AlwaysOnTop +ToolWindow", "자동완성 풀 관리 (기억 0건 / 어절 0개)")
-        this.PoolGui.SetFont("s9", "Malgun Gothic")
-        this.PoolListBox := this.PoolGui.AddListBox("w500 r10 +HScroll")
-        this.PoolGui.AddButton("w95", "선택 삭제").OnEvent("Click", (*) => this.DeleteSelectedPoolItem())
-        this.PoolGui.AddButton("x+8 w95", "전체 초기화").OnEvent("Click", (*) => this.ClearPool())
-        this.PoolGui.AddButton("x+8 w105", "텍스트 저장").OnEvent("Click", (*) => this.ExportPoolToText())
-        this.PoolGui.AddButton("x+8 w80", "닫기").OnEvent("Click", (*) => this.PoolGui.Hide())
+        ; 풀 관리 창 (장기기억 ON/OFF + 단기기억 관리)
+        this.PoolGui := Gui("+AlwaysOnTop +ToolWindow", "자동완성 풀 관리")
+        this.PoolGui.BackColor := "F8FAFC"
+        this.PoolGui.MarginX := 16, this.PoolGui.MarginY := 14
+        this.PoolGui.OnEvent("Escape", (*) => this.PoolGui.Hide())
+        this.PoolGui.SetFont("s11 Bold c0F172A", "Malgun Gothic")
+        this.PoolGui.AddText("w528", "자동완성 풀 관리")
+        this.PoolGui.SetFont("s9 Norm c475569", "Malgun Gothic")
+        this.PoolStatCtrl := this.PoolGui.AddText("y+3 w528", "단기기억 0건 · 장기기억 0창 · 전체 0개")
+
+        this.PoolGui.SetFont("s9 Bold c1E293B", "Malgun Gothic")
+        this.PoolGui.AddText("xm y+12 w350 h24 +0x200", "장기기억 풀 (체크로 실시간 켜기 / 끄기)")
+        this.PoolGui.SetFont("s8 Norm c1E293B", "Malgun Gothic")
+        this.PoolGui.AddButton("x+10 yp w80 h24", "모두 켜기").OnEvent("Click", (*) => this.ToggleAllLongTerm(true))
+        this.PoolGui.AddButton("x+6 yp w82 h24", "모두 끄기").OnEvent("Click", (*) => this.ToggleAllLongTerm(false))
+
+        this.PoolGui.SetFont("s9 Norm c0F172A", "Malgun Gothic")
+        this.PoolLtLv := this.PoolGui.AddListView("xm y+6 w528 r5 +Checked -Multi +Grid +LV0x10000 BackgroundFFFFFF", ["장기기억 창", "구분", "항목 수", "상태"])
+        this.PoolLtLv.ModifyCol(1, 265)
+        this.PoolLtLv.ModifyCol(2, 72)
+        this.PoolLtLv.ModifyCol(3, 82)
+        this.PoolLtLv.ModifyCol(4, 84)
+        this.PoolLtLv.OnEvent("ItemCheck", ObjBindMethod(this, "OnLongTermCheck"))
+        this.PoolLtLv.OnEvent("DoubleClick", ObjBindMethod(this, "OnLongTermDblClick"))
+
+        this.PoolGui.SetFont("s9 Bold c1E293B", "Malgun Gothic")
+        this.PoolGui.AddText("xm y+14 w528", "단기기억 풀 (선택기억 · 통째기억 · 캡처기억)")
+        this.PoolGui.SetFont("s9 Norm c0F172A", "Malgun Gothic")
+        this.PoolListBox := this.PoolGui.AddListBox("xm y+6 w528 r8 +HScroll BackgroundFFFFFF")
+
+        this.PoolGui.AddButton("xm y+10 w96 h28", "선택 삭제").OnEvent("Click", (*) => this.DeleteSelectedPoolItem())
+        this.PoolGui.AddButton("x+8 yp w96 h28", "단기 초기화").OnEvent("Click", (*) => this.ClearPool())
+        this.PoolGui.AddButton("x+8 yp w104 h28", "텍스트 저장").OnEvent("Click", (*) => this.ExportPoolToText())
+        this.PoolGui.AddButton("x+136 yp w80 h28", "닫기").OnEvent("Click", (*) => this.PoolGui.Hide())
 
         ; 키보드 후킹 시작 (V: 입력 통과, I1: SendLevel 0 합성 입력 무시)
         this.Hook := InputHook("V I1")
@@ -13969,14 +13999,41 @@ __E1_AC_CONFIG__
         Sleep(25)
     }
 
-    static AddLongTerm(items) {
-        if !IsObject(items)
+    static AddLongTermGroup(name, unitLabel := "어절", enabled := true) {
+        grp := { name: String(name), unit: String(unitLabel), enabled: enabled ? true : false, items: [] }
+        this.LongTermGroups.Push(grp)
+        return this.LongTermGroups.Length
+    }
+
+    static AddLongTermItems(groupIdx, items) {
+        if (!IsObject(items) || groupIdx < 1 || groupIdx > this.LongTermGroups.Length)
             return
+        grp := this.LongTermGroups[groupIdx]
         for it in items {
             t := Trim(String(it))
             if (t != "" && StrLen(t) >= this.Config.MinTokenLen)
-                this.LongTermItems.Push(t)
+                grp.items.Push(t)
         }
+    }
+
+    static AddLongTerm(items) {
+        if !IsObject(items)
+            return
+        if (this.LongTermGroups.Length == 0)
+            this.AddLongTermGroup("기본 장기기억", "어절", true)
+        this.AddLongTermItems(1, items)
+    }
+
+    static GetLongTermStats() {
+        activeGroups := 0, activeItems := 0, totalItems := 0
+        for grp in this.LongTermGroups {
+            totalItems += grp.items.Length
+            if grp.enabled {
+                activeGroups += 1
+                activeItems += grp.items.Length
+            }
+        }
+        return { activeGroups: activeGroups, totalGroups: this.LongTermGroups.Length, activeItems: activeItems, totalItems: totalItems }
     }
 
     static HandleAddText() {
@@ -14103,11 +14160,15 @@ __E1_AC_CONFIG__
         this.RecallItems := []
         seen := Map()
 
-        for ltItem in this.LongTermItems {
-            if !seen.Has(ltItem) {
-                seen[ltItem] := true
-                d := this.DecomposeWithStarts(ltItem)
-                this.RecallItems.Push({ text: ltItem, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts })
+        for grp in this.LongTermGroups {
+            if !grp.enabled
+                continue
+            for ltItem in grp.items {
+                if !seen.Has(ltItem) {
+                    seen[ltItem] := true
+                    d := this.DecomposeWithStarts(ltItem)
+                    this.RecallItems.Push({ text: ltItem, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
+                }
             }
         }
 
@@ -14119,7 +14180,7 @@ __E1_AC_CONFIG__
                     if !seen.Has(disp) {
                         seen[disp] := true
                         d := this.DecomposeWithStarts(disp)
-                        this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts })
+                        this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
                     }
                 }
             } else {
@@ -14127,7 +14188,7 @@ __E1_AC_CONFIG__
                 if !seen.Has(disp) {
                     seen[disp] := true
                     d := this.DecomposeWithStarts(disp)
-                    this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts })
+                    this.RecallItems.Push({ text: disp, jamo: d.jamo, starts: d.starts, cjamo: d.cjamo, cstarts: d.cstarts, syls: d.syls })
                 }
             }
         }
@@ -14138,7 +14199,8 @@ __E1_AC_CONFIG__
         this.RebuildRecallIndex()
         this.ResetBuffer()
         this.RefreshPoolGui()
-        this.ShowTip("단기기억 풀이 초기화되었습니다." (this.LongTermItems.Length ? " (장기기억 " this.LongTermItems.Length "개 유지)" : ""))
+        st := this.GetLongTermStats()
+        this.ShowTip("단기기억 풀이 초기화되었습니다." (st.activeItems ? " (장기기억 " st.activeItems "개 유지)" : ""))
     }
 
     static ShowPool() {
@@ -14146,10 +14208,30 @@ __E1_AC_CONFIG__
         this.PoolGui.Show()
     }
 
+    static UpdatePoolHeaderStats() {
+        st := this.GetLongTermStats()
+        if this.PoolGui
+            this.PoolGui.Title := "자동완성 풀 관리 (단기 " this.Pool.Length "건 · 장기 " st.activeGroups "/" st.totalGroups "창 · 후보 " this.RecallItems.Length "개)"
+        if this.PoolStatCtrl
+            this.PoolStatCtrl.Value := "단기기억 " this.Pool.Length "건  ·  장기기억 활성 " st.activeGroups "/" st.totalGroups "창 (" st.activeItems "개)  ·  전체 후보 " this.RecallItems.Length "개"
+    }
+
     static RefreshPoolGui() {
         if !this.PoolGui || !this.PoolListBox
             return
-        this.PoolGui.Title := "자동완성 풀 관리 (단기 " this.Pool.Length "건 · 장기 " this.LongTermItems.Length "개 / 전체 " this.RecallItems.Length "개)"
+        this.UpdatePoolHeaderStats()
+        if this.PoolLtLv {
+            this.SuppressPoolLv := true
+            try {
+                this.PoolLtLv.Delete()
+                for i, grp in this.LongTermGroups {
+                    opts := grp.enabled ? "Check" : "-Check"
+                    this.PoolLtLv.Add(opts, grp.name, grp.unit, grp.items.Length "개", grp.enabled ? "사용 중" : "꺼짐")
+                }
+            } finally {
+                this.SuppressPoolLv := false
+            }
+        }
         this.PoolListBox.Delete()
         if (this.Pool.Length == 0)
             return
@@ -14157,6 +14239,44 @@ __E1_AC_CONFIG__
         for i, entry in this.Pool
             arr.Push(i ". " ((entry.HasOwnProp("fullOnly") && entry.fullOnly) ? "[통째] " : "") entry.text)
         this.PoolListBox.Add(arr)
+    }
+
+    static OnLongTermCheck(lv, itemRow, checked) {
+        if this.SuppressPoolLv
+            return
+        if (itemRow < 1 || itemRow > this.LongTermGroups.Length)
+            return
+        grp := this.LongTermGroups[itemRow]
+        grp.enabled := checked ? true : false
+        this.SuppressPoolLv := true
+        try lv.Modify(itemRow, "", grp.name, grp.unit, grp.items.Length "개", grp.enabled ? "사용 중" : "꺼짐")
+        finally this.SuppressPoolLv := false
+        this.RebuildRecallIndex()
+        this.ResetBuffer()
+        this.UpdatePoolHeaderStats()
+        this.ShowTip("장기기억 [" grp.name "] " (grp.enabled ? "켜짐" : "꺼짐") " (전체 후보 " this.RecallItems.Length "개)", 1500)
+    }
+
+    static OnLongTermDblClick(lv, itemRow) {
+        if (itemRow < 1 || itemRow > this.LongTermGroups.Length)
+            return
+        grp := this.LongTermGroups[itemRow]
+        nextState := !grp.enabled
+        this.SuppressPoolLv := true
+        try lv.Modify(itemRow, nextState ? "Check" : "-Check")
+        finally this.SuppressPoolLv := false
+        this.OnLongTermCheck(lv, itemRow, nextState)
+    }
+
+    static ToggleAllLongTerm(enableAll) {
+        if (this.LongTermGroups.Length == 0)
+            return
+        for grp in this.LongTermGroups
+            grp.enabled := enableAll ? true : false
+        this.RebuildRecallIndex()
+        this.ResetBuffer()
+        this.RefreshPoolGui()
+        this.ShowTip("장기기억 전체 " (enableAll ? "켜짐" : "꺼짐") " (전체 후보 " this.RecallItems.Length "개)", 1600)
     }
 
     static DeleteSelectedPoolItem() {
@@ -14458,12 +14578,74 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         this.SortByLengthStable(tier3)
 
         out := []
-        for t in tier1
+        seenOut := Map()
+        for t in tier1 {
             out.Push(t)
-        for t in tier2
+            seenOut[t] := true
+        }
+        for t in tier2 {
             out.Push(t)
-        for t in tier3
+            seenOut[t] := true
+        }
+        for t in tier3 {
             out.Push(t)
+            seenOut[t] := true
+        }
+
+        ; 4순위: 음절 단위 건너뛰기(퍼지) 매칭 (2글자 이상 & 1~3순위가 MaxResults 미만일 때만 실행)
+        if (!isPrefixOnly && this.Config.HasOwnProp("FuzzyMatch") && this.Config.FuzzyMatch && out.Length < this.Config.MaxResults) {
+            qSylls := this.BuildSyllables(query)
+            qLen := qSylls.Length
+            if (qLen >= 2) {
+                qChars := []
+                for qs in qSylls
+                    qChars.Push(StrLower(qs))
+                lastJamo := this.DecomposeToJamo(qSylls[qLen])
+                tier4 := []
+                for item in this.RecallItems {
+                    if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen)
+                        continue
+                    sArr := item.syls
+                    sLen := sArr.Length
+                    si := 1, qi := 1, jumps := 0, prevPos := 0
+                    while (qi <= qLen && si <= sLen) {
+                        matched := false
+                        if (qi < qLen) {
+                            if (sArr[si].ch == qChars[qi])
+                                matched := true
+                        } else {
+                            if (sArr[si].ch == qChars[qi] || InStr(sArr[si].jamo, lastJamo) == 1)
+                                matched := true
+                        }
+                        if matched {
+                            if (prevPos > 0 && si > prevPos + 1)
+                                jumps += 1
+                            prevPos := si
+                            qi += 1
+                        }
+                        si += 1
+                    }
+                    if (qi > qLen)
+                        tier4.Push({ text: item.text, jumps: jumps, len: StrLen(item.text) })
+                }
+                ; 점프 횟수 적은 순 → 짧은 순 정렬
+                n4 := tier4.Length
+                Loop n4 {
+                    i := A_Index
+                    if (i == 1)
+                        continue
+                    key := tier4[i]
+                    j := i - 1
+                    while (j >= 1 && (tier4[j].jumps > key.jumps || (tier4[j].jumps == key.jumps && tier4[j].len > key.len))) {
+                        tier4[j + 1] := tier4[j]
+                        j -= 1
+                    }
+                    tier4[j + 1] := key
+                }
+                for fIt in tier4
+                    out.Push(fIt.text)
+            }
+        }
         return out
     }
 
@@ -14975,6 +15157,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         starts := Map()
         cout := ""
         cstarts := Map()
+        syls := []
         hasSkip := false
         Loop Parse, str {
             ch := A_LoopField
@@ -14995,10 +15178,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
                 piece := StrLower(ch)
             }
             out .= piece
-            if !skipCompact
+            if !skipCompact {
                 cout .= piece
+                syls.Push({ ch: StrLower(ch), jamo: piece })
+            }
         }
-        return { jamo: out, starts: starts, cjamo: hasSkip ? cout : "", cstarts: hasSkip ? cstarts : "" }
+        return { jamo: out, starts: starts, cjamo: hasSkip ? cout : "", cstarts: hasSkip ? cstarts : "", syls: syls }
     }
 
     static BuildSyllables(jamoStr) {
@@ -15262,7 +15447,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     {id:'capture',  group:'capture', tag:'OCR',    tone:'teal',   ico:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/>',
      label:'캡처기억',          desc:'화면 영역을 드래그해 글자를 OCR로 단기기억 저장',        call:'E1_AutoComplete.HandleCapture()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F9',numLock:''}},
     {id:'showPool', group:'manage',  tag:'목록',   tone:'slate',  ico:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-     label:'단기기억 풀 관리',   desc:'저장된 단기기억 목록 보기 · 개별 삭제 · 텍스트 저장',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
+     label:'단기기억 풀 관리',   desc:'장기기억 실시간 켜기/끄기 · 단기기억 삭제 · 텍스트 저장',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
     {id:'clear',    group:'manage',  tag:'초기화', tone:'rose',   ico:'<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>',
      label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',                   call:'E1_AutoComplete.ClearPool()',         def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
   ];
@@ -15297,6 +15482,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     o.keepTopmostMs=Math.max(50,Math.min(1000,Math.round(Number(o.keepTopmostMs)||150)));
     if(typeof o.ocrLang!=='string'||!o.ocrLang.trim())o.ocrLang='ko';
     if(typeof o.formatNumberComma!=='boolean')o.formatNumberComma=false;
+    if(typeof o.fuzzyMatch!=='boolean')o.fuzzyMatch=true;
     if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',text:''}];
     ac.longTerm=ac.longTerm.filter(x=>x&&typeof x==='object').map((x,i)=>({
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
@@ -15564,7 +15750,11 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               </select>
             </div>
           </div>
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--text)">
+              <input type="checkbox" id="ac23OptFuzzy" ${o.fuzzyMatch!==false?'checked':''}>
+              <span><b>건너뛰기(퍼지) 매칭 사용</b> <span style="color:var(--muted)">(예: '키즈카페목동야구장재해용역'처럼 중간 단어를 건너뛰어 입력해도 검색 · 2글자 이상)</span></span>
+            </label>
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;color:var(--text)">
               <input type="checkbox" id="ac23OptNumComma" ${o.formatNumberComma?'checked':''}>
               <span><b>단기기억 숫자 천단위 쉼표(,) 자동 포함</b> <span style="color:var(--muted)">(예: 1500000 → 1,500,000 · 1500만 쳐도 매칭)</span></span>
@@ -15579,7 +15769,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       $('#ac23EnabledChk').onchange=e=>{commit(()=>{ac.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();};
       $('#ac23ResetOpts').onclick=()=>{
         commit(()=>{
-          ac.options={recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko',formatNumberComma:false};
+          ac.options={recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko',formatNumberComma:false,fuzzyMatch:true};
           for(const d of AC_HK_DEFS){ac.hotkeys[d.id]={...d.def};ac.hotkeys2[d.id]=EMPTY_HK();}
         },{render:false});
         markSaving();renderAutoComplete23();toast('자동완성 설정을 기본값으로 복원했습니다.','good');
@@ -15592,6 +15782,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       bindOpt('#ac23OptWidth',v=>{ac.options.popupWidth=Math.max(200,Math.min(600,Math.round(Number(v)||320)))});
       bindOpt('#ac23OptOcrLang',v=>{ac.options.ocrLang=v||'ko'});
       const numCommaEl=$('#ac23OptNumComma');if(numCommaEl)numCommaEl.onchange=()=>{commit(()=>{ac.options.formatNumberComma=numCommaEl.checked},{render:false});markSaving();};
+      const fuzzyEl=$('#ac23OptFuzzy');if(fuzzyEl)fuzzyEl.onchange=()=>{commit(()=>{ac.options.fuzzyMatch=fuzzyEl.checked},{render:false});markSaving();};
 
       $$('[data-ac-pick]',ed).forEach(btn=>{
         const id=btn.dataset.acPick,def=AC_HK_DEFS.find(x=>x.id===id);
@@ -15934,7 +16125,8 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       `        KeepTopmostMs:  ${o.keepTopmostMs},`,
       `        PopupWidth:     ${o.popupWidth},`,
       `        OcrLang:        "${escAhkStr23(o.ocrLang)}",`,
-      `        FormatNumberComma: ${o.formatNumberComma?'true':'false'}`
+      `        FormatNumberComma: ${o.formatNumberComma?'true':'false'},`,
+      `        FuzzyMatch:     ${o.fuzzyMatch!==false?'true':'false'}`
     ].join('\r\n');
     const hasKr=code.includes('E1_KRReset177()');
     const hasLdr=code.includes('global E1_LeaderActive');
@@ -15949,11 +16141,20 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     ahk=ahk.replace('__E1_AC_LBUTTON__',()=>lbtnLine);
     ahk=ahk.replace('__E1_AC_LEADER_GUARD__',()=>ldrGuard);
 
-    const ltItems=collectAllLongTermItems23(ac);
     const ltCalls=[];
-    for(let i=0;i<ltItems.length;i+=20){
-      const chunk=ltItems.slice(i,i+20).map(t=>`"${escAhkStr23(t)}"`).join(', ');
-      ltCalls.push(`E1_AutoComplete.AddLongTerm([${chunk}])`);
+    const minLen=o.minTokenLen||1;
+    let gIdx=0;
+    for(const lt of ac.longTerm||[]){
+      const items=extractLongTermItems23(lt,minLen);
+      if(!items.length)continue;
+      gIdx+=1;
+      const unitLbl=lt.unit==='cell'?'셀':(lt.unit==='phrase'?'구절':'어절');
+      const enFlag=lt.enabled!==false?'true':'false';
+      ltCalls.push(`E1_AutoComplete.AddLongTermGroup("${escAhkStr23(lt.name)}", "${unitLbl}", ${enFlag})`);
+      for(let i=0;i<items.length;i+=20){
+        const chunk=items.slice(i,i+20).map(t=>`"${escAhkStr23(t)}"`).join(', ');
+        ltCalls.push(`E1_AutoComplete.AddLongTermItems(${gIdx}, [${chunk}])`);
+      }
     }
     const initBlock=[
       '',
