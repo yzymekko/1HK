@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.3</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.4</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5535,7 +5535,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.3').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.4').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10164,7 +10164,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.3').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.4').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14686,16 +14686,9 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
                 if (hr != 0 || !pAcc)
                     continue
                 acc := ComValue(9, pAcc)
-                x := 0, y := 0, w := 0, h := 0
-                if (A_PtrSize == 8) {
-                    vt := Buffer(24, 0)
-                    NumPut("Short", 3, vt, 0) ; VT_I4, CHILDID_SELF(0)
-                    ComCall(22, acc, "Int*", &x, "Int*", &y, "Int*", &w, "Int*", &h, "Ptr", vt)
-                } else {
-                    bx := Buffer(4, 0), by := Buffer(4, 0), bw := Buffer(4, 0), bh := Buffer(4, 0)
-                    acc.accLocation(ComValue(0x4003, bx.Ptr), ComValue(0x4003, by.Ptr), ComValue(0x4003, bw.Ptr), ComValue(0x4003, bh.Ptr), 0)
-                    x := NumGet(bx, 0, "Int"), y := NumGet(by, 0, "Int"), w := NumGet(bw, 0, "Int"), h := NumGet(bh, 0, "Int")
-                }
+                bx := Buffer(4, 0), by := Buffer(4, 0), bw := Buffer(4, 0), bh := Buffer(4, 0)
+                acc.accLocation(ComValue(0x4003, bx.Ptr), ComValue(0x4003, by.Ptr), ComValue(0x4003, bw.Ptr), ComValue(0x4003, bh.Ptr), 0)
+                x := NumGet(bx, 0, "Int"), y := NumGet(by, 0, "Int"), w := NumGet(bw, 0, "Int"), h := NumGet(bh, 0, "Int")
                 if (h >= 4 && h <= 220 && this._IsReasonableInWin(x, y, h, winRect))
                     return { x: x, y: y, h: h }
             }
