@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.1</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.2</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -629,7 +629,7 @@ function E1_applyDefaultDelay145(node){
       <section class="files-main">
         <div class="files-main-inner">
           <div class="files-head">
-            <div class="files-title"><span class="files-kicker" id="ac23Kicker">AUTO COMPLETE</span><h1 id="ac23PageTitle">자동완성</h1><p id="ac23PageDesc">선택 텍스트·화면 OCR 단기기억과 직접 입력하는 장기기억 풀로 어디서나 실시간 자동완성합니다.</p></div>
+            <div class="files-title"><span class="files-kicker" id="ac23Kicker">AUTO COMPLETE</span><h1 id="ac23PageTitle">자동완성</h1><p id="ac23PageDesc">선택기억·캡처기억(단기기억)과 직접 입력하는 장기기억 풀로 어디서나 실시간 자동완성합니다.</p></div>
             <div class="files-head-actions">
               <button type="button" class="btn files-mobile-list" id="ac23MobileList"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="txt">목록</span></button>
               <button type="button" class="btn" id="ac23LtDup" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><span class="txt">복제</span></button>
@@ -5535,7 +5535,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.1').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.2').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10164,7 +10164,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.1').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.2').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13763,14 +13763,30 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .ac23-card-head-txt h3{margin:0;font-size:14.5px;font-weight:750;line-height:1.3}
 .ac23-card-head-txt p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
 
-/* 2x2 balanced hotkey grid */
-.ac23-hk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:780px){.ac23-hk-grid{grid-template-columns:1fr}}
-.ac23-hk-item{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:11px;border:1px solid var(--border);border-left:3px solid #3b82f6;background:var(--surface-2, #f8fafc)}
-.ac23-hk-item-head{display:flex;flex-direction:column;gap:3px}
-.ac23-hk-item-head b{font-size:13px;font-weight:700;color:var(--text)}
-.ac23-hk-item-head span{font-size:11.5px;color:var(--muted);line-height:1.35}
-.ac23-hk-row{display:flex;gap:6px;align-items:center}
+/* Clean grouped row-list hotkey design */
+.ac23-hk-group{margin-bottom:14px}
+.ac23-hk-group:last-child{margin-bottom:0}
+.ac23-hk-group-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin:0 0 8px 2px}
+.ac23-hk-group-title::after{content:"";flex:1;height:1px;background:var(--border);opacity:.75}
+.ac23-hk-list{display:flex;flex-direction:column;gap:8px}
+.ac23-hk-row-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);transition:border-color .14s,box-shadow .14s}
+.ac23-hk-row-card:hover{border-color:rgba(59,130,246,.38)}
+.ac23-hk-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ac23-hk-info{display:flex;align-items:center;gap:11px;min-width:210px;flex:1}
+.ac23-hk-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(59,130,246,.12);color:#2563eb}
+.ac23-hk-ico.purple{background:rgba(139,92,246,.12);color:#7c3aed}
+.ac23-hk-ico.teal{background:rgba(20,184,166,.12);color:#0f766e}
+.ac23-hk-ico.slate{background:rgba(100,116,139,.12);color:#475569}
+.ac23-hk-ico.rose{background:rgba(244,63,94,.12);color:#e11d48}
+.ac23-hk-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ac23-hk-title-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac23-hk-title-line b{font-size:13.5px;font-weight:750;color:var(--text)}
+.ac23-hk-copy span.ac23-hk-desc{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ac23-hk-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ac23-hk-controls .files-shortcut-button{min-width:215px;height:36px}
+.ac23-hk-subrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.ac23-hk-subrow .files-shortcut-button{min-width:215px;height:32px;padding:4px 10px}
+@media (max-width:740px){.ac23-hk-main{flex-direction:column;align-items:stretch}.ac23-hk-controls{width:100%}.ac23-hk-controls .files-shortcut-button,.ac23-hk-subrow .files-shortcut-button{flex:1;min-width:0}}
 
 /* 2x3 balanced option grid */
 .ac23-opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
@@ -13808,7 +13824,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
 /* Dark theme overrides */
 [data-theme="dark"] .ac23-card,[data-theme="dark"] .ac23-side-item.active,[data-theme="dark"] .ac23-chip,[data-theme="dark"] .ac23-guide-box kbd{background:#181c24}
-[data-theme="dark"] .ac23-hk-item,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
+[data-theme="dark"] .ac23-hk-row-card,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
 [data-theme="dark"] .ac23-lt-textarea:focus{background:#181c24}
 [data-theme="dark"] .ac23-side-shortterm-title,[data-theme="dark"] .ac23-ver-pill,[data-theme="dark"] .ac23-badge{color:#93c5fd}
 [data-theme="dark"] .ac23-badge.phrase{color:#c4b5fd}
@@ -13963,7 +13979,25 @@ __E1_AC_CONFIG__
         if ClipWait(0.4) {
             raw := A_Clipboard
             A_Clipboard := clipBackup
-            this.AddEntryToPool(raw, "텍스트")
+            this.AddEntryToPool(raw, "선택기억", false)
+        } else {
+            A_Clipboard := clipBackup
+            this.ShowTip("선택된 텍스트가 없습니다.")
+        }
+    }
+
+    static HandleAddFullText() {
+        this.ResetBuffer()
+        this._WaitModifiersUp()
+
+        clipBackup := ClipboardAll()
+        A_Clipboard := ""
+        Send("^{vk43}")
+
+        if ClipWait(0.4) {
+            raw := A_Clipboard
+            A_Clipboard := clipBackup
+            this.AddEntryToPool(raw, "통째기억", true)
         } else {
             A_Clipboard := clipBackup
             this.ShowTip("선택된 텍스트가 없습니다.")
@@ -13986,7 +14020,7 @@ __E1_AC_CONFIG__
             return
         }
 
-        this.AddEntryToPool(res, "OCR")
+        this.AddEntryToPool(res, "캡처기억", false)
     }
 
     static NormalizeFullText(raw) {
@@ -14006,16 +14040,23 @@ __E1_AC_CONFIG__
         return out
     }
 
-    static AddEntryToPool(raw, source) {
+    static AddEntryToPool(raw, source, forceFull := false) {
         fullText := this.NormalizeFullText(raw)
         if (fullText == "") {
             this.ShowTip("[" source "] 저장할 내용이 없습니다.")
             return
         }
 
-        ; 풀 중복 체크 (통째 항목 기준)
+        ; 풀 중복 체크 (통째 항목 기준 · 통째기억으로 재저장 시 fullOnly 승격)
         for entry in this.Pool {
             if (entry.text == fullText) {
+                if (forceFull && !(entry.HasOwnProp("fullOnly") && entry.fullOnly)) {
+                    entry.fullOnly := 1
+                    this.RebuildRecallIndex()
+                    this.RefreshPoolGui()
+                    this.ShowTip("[" source "] 통째 항목으로 전환됨`n" SubStr(fullText, 1, 38), 2200)
+                    return
+                }
                 this.ShowTip("[" source "] 이미 풀에 저장된 항목입니다.`n" SubStr(fullText, 1, 35))
                 return
             }
@@ -14023,16 +14064,16 @@ __E1_AC_CONFIG__
 
         prevWordCount := this.RecallItems.Length
         tokens := this.SplitToTokens(fullText)
-        this.Pool.Push({ text: fullText, tokens: tokens })
+        this.Pool.Push({ text: fullText, tokens: tokens, fullOnly: forceFull ? 1 : 0 })
         this.RebuildRecallIndex()
         this.RefreshPoolGui()
 
         addedWords := this.RecallItems.Length - prevWordCount
         preview := (StrLen(fullText) > 38) ? SubStr(fullText, 1, 38) "..." : fullText
-        if (this.Config.RecallUnit == "word") {
-            msg := "[" source " 저장] 풀 " this.Pool.Length "건 | 신규 어절 +" addedWords "개 (전체 " this.RecallItems.Length "개)`n" preview
+        if (forceFull || this.Config.RecallUnit != "word") {
+            msg := "[" source " 저장] 풀 " this.Pool.Length "건 (통째 인출)`n" preview
         } else {
-            msg := "[" source " 저장] 풀 " this.Pool.Length "건`n" preview
+            msg := "[" source " 저장] 풀 " this.Pool.Length "건 | 신규 어절 +" addedWords "개 (전체 " this.RecallItems.Length "개)`n" preview
         }
         this.ShowTip(msg, 2500)
     }
@@ -14050,7 +14091,8 @@ __E1_AC_CONFIG__
         }
 
         for entry in this.Pool {
-            if (this.Config.RecallUnit == "word") {
+            isFull := (entry.HasOwnProp("fullOnly") && entry.fullOnly)
+            if (this.Config.RecallUnit == "word" && !isFull) {
                 for token in entry.tokens {
                     if !seen.Has(token) {
                         seen[token] := true
@@ -14090,7 +14132,7 @@ __E1_AC_CONFIG__
             return
         arr := []
         for i, entry in this.Pool
-            arr.Push(i ". " entry.text)
+            arr.Push(i ". " ((entry.HasOwnProp("fullOnly") && entry.fullOnly) ? "[통째] " : "") entry.text)
         this.PoolListBox.Add(arr)
     }
 
@@ -15134,10 +15176,16 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
   const $=s=>document.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const EMPTY_HK=()=>({ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''});
   const AC_HK_DEFS=[
-    {id:'addText',  label:'선택 텍스트 기억',  desc:'드래그한 텍스트를 단기기억 풀에 저장',   call:'E1_AutoComplete.HandleAddText()', def:{ctrl:'',alt:'',shift:'L',win:'',key:'F8',numLock:''}},
-    {id:'capture',  label:'화면 OCR 캡처 기억', desc:'화면 영역을 드래그해 OCR로 단기기억 저장', call:'E1_AutoComplete.HandleCapture()', def:{ctrl:'',alt:'',shift:'L',win:'',key:'F9',numLock:''}},
-    {id:'showPool', label:'단기기억 풀 관리',   desc:'단기기억 목록 보기 및 개별 삭제',         call:'E1_AutoComplete.ShowPool()',      def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
-    {id:'clear',    label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',    call:'E1_AutoComplete.ClearPool()',     def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
+    {id:'addText',  group:'capture', tag:'어절',   tone:'',       ico:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+     label:'선택기억',          desc:'드래그한 텍스트를 단기기억 풀에 저장',                   call:'E1_AutoComplete.HandleAddText()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F8',numLock:''}},
+    {id:'addFull',  group:'capture', tag:'통째',   tone:'purple', ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/>',
+     label:'선택기억 · 통째기억', desc:'선택한 문장·구절을 쪼개지 않고 통째로 단기기억 저장',    call:'E1_AutoComplete.HandleAddFullText()', def:{ctrl:'',alt:'',shift:'L',win:'',key:'F7',numLock:''}},
+    {id:'capture',  group:'capture', tag:'OCR',    tone:'teal',   ico:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/>',
+     label:'캡처기억',          desc:'화면 영역을 드래그해 글자를 OCR로 단기기억 저장',        call:'E1_AutoComplete.HandleCapture()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F9',numLock:''}},
+    {id:'showPool', group:'manage',  tag:'목록',   tone:'slate',  ico:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+     label:'단기기억 풀 관리',   desc:'저장된 단기기억 목록 보기 및 개별 삭제',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
+    {id:'clear',    group:'manage',  tag:'초기화', tone:'rose',   ico:'<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>',
+     label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',                   call:'E1_AutoComplete.ClearPool()',         def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
   ];
 
   function ensureAutoComplete23(){
@@ -15279,7 +15327,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
           <span class="ac23-side-shortterm-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>단기기억 · 설정</span>
           <span class="ac23-badge${isOn?'':' off'}">${isOn?'ON':'OFF'}</span>
         </div>
-        <div class="ac23-side-shortterm-sub">단축키 4종 · 화면 OCR · 팝업 옵션</div>
+        <div class="ac23-side-shortterm-sub">선택기억 · 통째기억 · 캡처기억 · 옵션</div>
       </button>`;
       $('#ac23ShortTermBtn')?.addEventListener('click',()=>{
         acUI.tab='config';layout.classList.remove('list-open');renderAutoComplete23();
@@ -15292,7 +15340,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       sideList.innerHTML=ac.longTerm.map(lt=>{
         const cnt=extractLongTermItems23(lt,ac.options.minTokenLen).length;
         const active=acUI.tab==='longterm'&&acUI.ltId===lt.id;
-        const unitLbl=lt.unit==='phrase'?'구':'어절';
+        const unitLbl=lt.unit==='phrase'?'구절':'어절';
         return `<button type="button" class="ac23-side-item${active?' active':''}${lt.enabled===false?' off':''}" data-ac-lt="${esc(lt.id)}">
           <div class="ac23-side-item-top">
             <strong>${esc(lt.name)}</strong>
@@ -15316,7 +15364,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     if(acUI.tab==='config'){
       $('#ac23Kicker').textContent='AUTO COMPLETE · SHORT-TERM & SETTINGS';
       $('#ac23PageTitle').textContent='단기기억 · 동작 설정';
-      $('#ac23PageDesc').textContent='선택 텍스트 복사나 화면 드래그 OCR로 단기기억 풀을 채우고, 장기기억 풀과 함께 실시간 자동완성합니다.';
+      $('#ac23PageDesc').textContent='선택기억·통째기억·캡처기억으로 단기기억 풀을 채우고, 장기기억 풀과 함께 실시간 자동완성합니다.';
       const o=ac.options;
       ed.innerHTML=`
         ${!isOn?`<div class="files-warning" style="margin-bottom:12px">현재 <b>자동완성</b>이 <b>OFF</b> 상태입니다. ON으로 켜면 생성되는 AHK 스크립트에 자동완성이 포함됩니다.</div>`:''}
@@ -15339,32 +15387,42 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               </div>
             </div>
           </div>
-          <div class="ac23-hk-grid">
-            ${AC_HK_DEFS.map(d=>{
-              const hk=ac.hotkeys[d.id]||EMPTY_HK(),hk2=ac.hotkeys2[d.id]||EMPTY_HK();
-              const set=hasHk23(hk),set2=hasHk23(hk2);
-              const txt=set?formatHotkey(hk):'미지정',txt2=set2?formatHotkey(hk2):'미지정';
-              const cf=isOn?findHotkeyConflict(hk,`__ac23_${d.id}__`):null;
-              const cf2=isOn&&set2?findHotkeyConflict(hk2,`__ac23_2_${d.id}__`):null;
-              return `<div class="ac23-hk-item">
-                <div class="ac23-hk-item-head"><b>${esc(d.label)}</b><span>${esc(d.desc)}</span></div>
-                <div>
-                  <div class="ac23-hk-row">
-                    <button type="button" class="files-shortcut-button" style="flex:1" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>설정</em></button>
-                    <button type="button" class="btn" data-ac-clear="${d.id}" ${set?'':'disabled'}>해제</button>
-                    ${!set2?`<button type="button" class="btn" data-ac-add2="${d.id}" title="보조 단축키 추가" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
+          ${[['capture','기억 입력'],['manage','풀 관리']].map(([grp,gTitle])=>`<div class="ac23-hk-group">
+            <div class="ac23-hk-group-title">${gTitle}</div>
+            <div class="ac23-hk-list">
+              ${AC_HK_DEFS.filter(d=>d.group===grp).map(d=>{
+                const hk=ac.hotkeys[d.id]||EMPTY_HK(),hk2=ac.hotkeys2[d.id]||EMPTY_HK();
+                const set=hasHk23(hk),set2=hasHk23(hk2);
+                const txt=set?formatHotkey(hk):'미지정',txt2=set2?formatHotkey(hk2):'미지정';
+                const cf=isOn?findHotkeyConflict(hk,`__ac23_${d.id}__`):null;
+                const cf2=isOn&&set2?findHotkeyConflict(hk2,`__ac23_2_${d.id}__`):null;
+                const tagCls=d.tone==='purple'?' phrase':(d.tone==='teal'?' green':'');
+                return `<div class="ac23-hk-row-card">
+                  <div class="ac23-hk-main">
+                    <div class="ac23-hk-info">
+                      <span class="ac23-hk-ico${d.tone?' '+d.tone:''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d.ico}</svg></span>
+                      <div class="ac23-hk-copy">
+                        <div class="ac23-hk-title-line"><b>${esc(d.label)}</b><span class="ac23-badge${tagCls}">${esc(d.tag)}</span></div>
+                        <span class="ac23-hk-desc">${esc(d.desc)}</span>
+                      </div>
+                    </div>
+                    <div class="ac23-hk-controls">
+                      <button type="button" class="files-shortcut-button" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>변경</em></button>
+                      <button type="button" class="btn" data-ac-clear="${d.id}" ${set?'':'disabled'} title="단축키 해제">해제</button>
+                      ${!set2?`<button type="button" class="btn" data-ac-add2="${d.id}" title="보조 단축키 추가" style="padding:0 9px;font-weight:700;min-width:32px">+</button>`:''}
+                    </div>
                   </div>
-                  ${set2?`<div class="ac23-hk-row" style="margin-top:6px">
-                    <span style="font-size:10px;font-weight:700;color:var(--muted);padding:0 4px">보조</span>
-                    <button type="button" class="files-shortcut-button" style="flex:1;min-height:32px;padding:4px 10px" data-ac-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>설정</em></button>
-                    <button type="button" class="btn" data-ac-clear2="${d.id}" style="padding:0 9px;min-width:30px">×</button>
+                  ${set2?`<div class="ac23-hk-subrow">
+                    <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px">보조 단축키</span>
+                    <button type="button" class="files-shortcut-button" data-ac-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>변경</em></button>
+                    <button type="button" class="btn" data-ac-clear2="${d.id}" title="보조 단축키 제거" style="padding:0 9px;min-width:32px">×</button>
                   </div>`:''}
-                  ${cf?`<div class="files-warning" style="margin-top:6px">충돌 · ${esc(cf.g?.name||'')} / ${esc(cf.a?.name||'')}</div>`:''}
-                  ${cf2?`<div class="files-warning" style="margin-top:6px">보조 충돌 · ${esc(cf2.g?.name||'')} / ${esc(cf2.a?.name||'')}</div>`:''}
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
+                  ${cf?`<div class="files-warning" style="margin-top:2px">충돌 · ${esc(cf.g?.name||'')} / ${esc(cf.a?.name||'')}</div>`:''}
+                  ${cf2?`<div class="files-warning" style="margin-top:2px">보조 충돌 · ${esc(cf2.g?.name||'')} / ${esc(cf2.a?.name||'')}</div>`:''}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}
         </section>
 
         <section class="ac23-card">
@@ -15373,14 +15431,14 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               <span class="ac23-badge green" style="margin-top:2px">옵션</span>
               <div class="ac23-card-head-txt">
                 <h3>인출 · 매칭 · 팝업 설정</h3>
-                <p>단기기억 인출 단위, 검색 방식, 팝업 크기 및 WinRT OCR 언어를 조정합니다.</p>
+                <p>선택기억·캡처기억 기본 인출 단위, 검색 방식, 팝업 크기 및 WinRT OCR 언어를 조정합니다.</p>
               </div>
             </div>
             <button type="button" class="btn" id="ac23ResetOpts" style="flex-shrink:0">기본값 복원</button>
           </div>
           <div class="ac23-opt-grid">
             <div class="ac23-opt-field">
-              <label for="ac23OptRecallUnit">단기기억 인출 단위</label>
+              <label for="ac23OptRecallUnit">선택기억·캡처기억 기본 인출 단위</label>
               <select id="ac23OptRecallUnit">
                 <option value="word" ${o.recallUnit==='word'?'selected':''}>어절 단위 (공백 분리 · 기본)</option>
                 <option value="full" ${o.recallUnit==='full'?'selected':''}>통째 항목 (저장한 문장 그대로)</option>
@@ -15474,7 +15532,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     $('#ac23PageDesc').textContent='자주 쓰는 용어·문장을 자유롭게 입력해 두면 AHK 실행 시 자동완성 풀에 상시 등록됩니다.';
 
     const renderPreviewHtml=(arr)=>{
-      const unitTxt=lt.unit==='phrase'?'구':'어절';
+      const unitTxt=lt.unit==='phrase'?'구절':'어절';
       const head=`<div class="ac23-preview-head"><span>추출 미리보기 (${unitTxt} 단위 · 중복 제외)</span><b>총 ${arr.length}개</b></div>`;
       if(!arr.length)return head+`<div style="font-size:12px;color:var(--muted)">텍스트를 입력하면 자동완성 후보가 여기에 표시됩니다.</div>`;
       const chips=arr.slice(0,24).map(t=>`<span class="ac23-chip" title="${esc(t)}">${esc(t)}</span>`).join('');
@@ -15504,8 +15562,8 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
             <button type="button" class="ac23-unit-btn${lt.unit==='phrase'?' active':''}" data-ac-unit="phrase">
               <span class="ac23-radio-dot"></span>
               <div class="ac23-unit-copy">
-                <b>구 단위 (줄바꿈 구분)</b>
-                <span>한 줄 전체를 하나의 구/문장으로 자동완성</span>
+                <b>구절 단위 (줄바꿈 구분)</b>
+                <span>한 줄 전체를 하나의 구절로 자동완성</span>
               </div>
             </button>
           </div>
@@ -15516,7 +15574,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         <div class="ac23-card-head" style="margin-bottom:12px">
           <div class="ac23-card-head-txt">
             <h3>장기기억 텍스트 입력</h3>
-            <p>${lt.unit==='phrase'?'한 줄에 하나씩 구·문장을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
+            <p>${lt.unit==='phrase'?'한 줄에 하나씩 구절을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
           </div>
           <button type="button" class="btn" id="ac23LtClearText" style="flex-shrink:0">내용 비우기</button>
         </div>
