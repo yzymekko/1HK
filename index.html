@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.3</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.4</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -2499,7 +2499,7 @@ body.module-view #addActionTop{display:none}
       return out;
     }
     if(j.operation==='contextMenu'){
-      if(j.ctxMode!=='inspect'&&!String(j.ctxTarget||'').trim())out.push('클릭할 메뉴 항목 이름을 입력하세요.');
+      if(!String(j.ctxTarget||'').trim())out.push('클릭할 메뉴 항목 이름을 입력하세요.');
       return out;
     }
     if(j.operation==='openUrl'){
@@ -2801,22 +2801,21 @@ body.module-view #addActionTop{display:none}
         <label class="files-field"><span>작업 그룹</span><select id="filesGroupMove">${sortByKo18(state.fileJobGroups).map(x=>`<option value="${x.id}" ${x.id===g?.id?'selected':''}>${esc(x.name)}${x.enabled===false?' · OFF':''}</option>`).join('')}</select></label>
         <div class="files-field ${isFolderBind?'':'wide'}"><span>${isFolderBind?'1. 바인더 설정 단축키':'실행 단축키'}</span><button type="button" class="files-shortcut-button" id="filesShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.shortcut))}</b><em>설정</em></button></div>
         ${isContextMenu?`
-          <label class="files-field"><span>동작 모드</span><select data-file-field="ctxMode">${opts11([['click','메뉴 항목 클릭 (실행)'],['inspect','열린 메뉴 항목 이름 추출 (클립보드 복사 · 디버그)']],j.ctxMode||'click')}</select></label>
-          ${j.ctxMode==='inspect'?'':`
-            <label class="files-field"><span>메뉴 열기 방식</span><select data-file-field="ctxOpenMode">${opts11([['Right','마우스 우클릭 (Click Right · 기본)'],['Key','키보드 호출 (Shift+F10)'],['None','열지 않음 (이미 열린 메뉴에서 선택)']],j.ctxOpenMode||'Right')}</select></label>
-            <label class="files-field wide"><span>대상 메뉴 항목 이름</span><input data-file-field="ctxTarget" value="${esc(j.ctxTarget||'')}" placeholder="예: 복사, 경로로 복사, 압축 풀기, 속성"></label>
-            <label class="files-field"><span>이름 일치 방식</span><select data-file-field="ctxExact">${opts11([['false','부분 일치 (권장 · 복사(C) 등 단축키 문자 무시)'],['true','정확히 일치']],String(Boolean(j.ctxExact)))}</select></label>
-            <label class="files-field"><span>메뉴 열림 대기 (ms)</span><input type="number" data-file-field="ctxDelayMs" min="50" max="1000" step="10" value="${esc(j.ctxDelayMs??150)}"></label>
-          `}
-          <div class="files-field wide" style="padding:11px 13px;border-radius:10px;border:1px solid rgba(59,130,246,.25);background:rgba(59,130,246,.06);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <div style="font-size:12px;line-height:1.5;min-width:220px;flex:1">
-              <b>필수 라이브러리 · UIA.ahk (Descolada/UIA-v2)</b><br>
-              <span style="color:var(--muted)">다운로드한 <code>UIA.ahk</code>를 생성한 AHK 폴더 안 <code>Lib\UIA.ahk</code> 또는 <code>문서\AutoHotkey\Lib\UIA.ahk</code>에 넣어주세요.</span>
+          <label class="files-field wide"><span>대상 메뉴 항목 이름</span><input data-file-field="ctxTarget" value="${esc(j.ctxTarget||'')}" placeholder="예: 복사, 경로로 복사, 압축 풀기, 속성"></label>
+          <label class="files-field"><span>이름 일치 방식</span><select data-file-field="ctxExact">${opts11([['false','부분 일치 (권장 · 복사(C) 등 단축키 문자 무시)'],['true','정확히 일치']],String(Boolean(j.ctxExact)))}</select></label>
+          <label class="files-field"><span>메뉴 열림 대기 (ms)</span><input type="number" data-file-field="ctxDelayMs" min="50" max="1000" step="10" value="${esc(j.ctxDelayMs??150)}"></label>
+          <div class="files-field wide" style="padding:11px 13px;border-radius:10px;border:1px solid rgba(59,130,246,.25);background:rgba(59,130,246,.06);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="font-size:12px;line-height:1.55;min-width:220px;flex:1">
+              <b>필수 라이브러리 · UIA.ahk</b> · <code>Lib\UIA.ahk</code> 또는 <code>문서\AutoHotkey\Lib\UIA.ahk</code>에 배치<br>
+              <span style="color:var(--muted)">메뉴명 추출 단축키: <b>${esc(state.runtimeSettings?.ctxMenuInspectHotkey?.key?formatHotkey(state.runtimeSettings.ctxMenuInspectHotkey):'미지정')}</b> (상단 실행 설정에서 지정)</span>
             </div>
-            <button type="button" class="btn primary" id="filesDownloadUiaBtn" style="flex-shrink:0">UIA.ahk 다운로드</button>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button type="button" class="btn" id="filesOpenCtxSettingsBtn">추출 단축키 설정</button>
+              <button type="button" class="btn primary" id="filesDownloadUiaBtn">UIA.ahk 다운로드</button>
+            </div>
           </div>
         `:isFolderBind?`<div class="files-field"><span>2. 바인딩 단축키 (다른 탐색기 → 바인더 탭)</span><button type="button" class="files-shortcut-button" id="filesBindShortcutBtn">${ICONS.keyboard}<b>${esc(formatHotkey(j.bindShortcut))}</b><em>설정</em></button></div>`:''}
-        ${isFolderBind?'':isDownJump?`
+        ${isContextMenu||isFolderBind?'':isDownJump?`
           <label class="files-field wide"><span>원본 폴더 (비워두면 기본 다운로드 폴더)</span><input data-file-field="sourceDir" value="${esc(j.sourceDir||'')}" placeholder="비워두면 %USERPROFILE%\\Downloads 자동 사용 · 예: D:\\캡처"></label>
           <label class="files-field"><span>붙여넣기 방식</span><select data-file-field="downAction">${opts11([['copy','복사 (원본 유지 · 기본)'],['move','이동 (원본에서 제거)']],j.downAction||'copy')}</select></label>
           <label class="files-field"><span>연타 인식 시간 (ms)</span><input type="number" data-file-field="downJumpMs" min="150" max="1500" step="50" value="${esc(j.downJumpMs??350)}"></label>
@@ -2841,7 +2840,7 @@ body.module-view #addActionTop{display:none}
         ${j.renameMode==='suffix'?`<label class="files-field wide"><span>뒤에 붙일 문자</span><input data-file-field="suffix" value="${esc(j.suffix)}" placeholder="예: _최종"></label>`:''}
         ${j.renameMode==='replace'?`<label class="files-field"><span>찾을 내용</span><input data-file-field="find" value="${esc(j.find)}"></label><label class="files-field"><span>바꿀 내용</span><input data-file-field="replacement" value="${esc(j.replacement)}"></label>`:''}
       </div></section>`}
-      <section class="files-card"><div class="files-card-title">작업 미리보기</div>${isContextMenu?`<div class="files-preview">${j.ctxMode==='inspect'?`<div class="files-preview-row"><span>동작</span><b>현재 열린 우클릭 메뉴의 모든 항목 이름을 클립보드에 복사 + 팝업 표시</b></div>`:`<div class="files-preview-row"><span>메뉴 호출</span><b>${j.ctxOpenMode==='Key'?'키보드 (Shift+F10)':j.ctxOpenMode==='None'?'이미 열린 메뉴 사용':'마우스 우클릭'} · 대기 ${esc(j.ctxDelayMs??150)}ms</b></div><div class="files-preview-row"><span>대상 항목</span><b>${esc(j.ctxTarget||'항목 이름 미지정')} (${j.ctxExact?'정확히 일치':'부분 일치'})</b></div>`}</div>`:isFolderBind?`<div class="files-preview"><div class="files-preview-row"><span>1. 바인더 설정</span><b>${esc(formatHotkey(j.shortcut))} → 현재 활성 탐색기 창을 기준 바인더로 지정</b></div><div class="files-preview-row"><span>2. 바인딩</span><b>${esc(formatHotkey(j.bindShortcut))} → 다른 활성 탐색기 폴더를 바인더의 새 탭으로 이동 (기존 창 닫힘)</b></div></div>`:isDownJump?`<div class="files-preview"><div class="files-preview-row"><span>원본 폴더</span><b>${esc(j.sourceDir||'%USERPROFILE%\\Downloads (기본 다운로드 폴더)')}</b></div><div class="files-preview-row"><span>대상 폴더</span><b>현재 활성화된 탐색기 창 폴더 (또는 바탕화면)</b></div><div class="files-preview-row"><span>동작</span><b>${j.downAction==='move'?'이동 (원본에서 제거)':'복사 (원본 유지)'} · ${esc(j.downJumpMs??350)}ms 내 연타 횟수만큼 최근 N개 한 번에 처리</b></div></div>`:isCopyDown?`<div class="files-preview"><div class="files-preview-row"><span>원본 폴더</span><b>${esc(j.sourceDir||'%USERPROFILE%\\Downloads (기본 다운로드 폴더)')}</b></div><div class="files-preview-row"><span>대상 폴더</span><b>현재 활성화된 탐색기 창 폴더 (또는 바탕화면)</b></div><div class="files-preview-row"><span>동작</span><b>${j.downAction==='move'?'이동 (원본에서 제거)':'복사 (원본 유지)'} · ${j.downSort==='modified'?'수정된 순서 (최신순)':'생성된 순서 (최신순)'}</b></div></div>`:isOpenUrl?`<div class="files-preview"><div class="files-preview-row"><span>열 링크</span><b>${esc(j.url||'링크 미지정')}</b></div><div class="files-preview-row"><span>브라우저</span><b>${esc(BROWSER_LABEL[j.browser||'chrome']||'크롬 (Chrome)')}${j.browser==='custom'&&j.browserPath?` (${esc(j.browserPath)})`:''}</b></div></div>`:isOpenPath?`<div class="files-preview"><div class="files-preview-row"><span>대상 종류</span><b>${isFileKind?'파일':'폴더'}</b></div><div class="files-preview-row"><span>열 경로</span><b>${esc(j.path||'경로 미지정')}</b></div><div class="files-preview-row"><span>열기 방식</span><b>${j.behavior==='new'?'항상 새로 열기':'이미 열려 있으면 창 활성화'}</b></div></div>`:isOpenWith?`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>실행 프로그램</span><b>${esc(j.programPath||'프로그램 미지정')}</b></div><div class="files-preview-row"><span>동작</span><b>탐색기에서 선택한 파일을 지정 프로그램으로 실행</b></div></div>`:`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>처리 후</span><b>${esc(result)}</b></div><div class="files-preview-row"><span>작업</span><b>${esc(OP_LABEL[j.operation])}${j.operation==='rename'?'':` → ${esc(j.target||'대상 폴더 미지정')}`}</b></div><div class="files-preview-row"><span>충돌 처리</span><b>${esc(COLLISION_LABEL[j.collision])}</b></div></div>`}<div class="files-folder-note">${isContextMenu?'메뉴 순서가 바뀌어도 항목 이름(UIA Name)으로 찾아 클릭합니다. 정확한 이름을 모르겠으면 동작 모드를 "열린 메뉴 항목 이름 추출"로 한 번 실행해 확인하세요. (Windows 탐색기·Win11 XAML 메뉴·Chrome·Edge·Office·VS Code 지원)':isFolderBind?'여러 개로 흩어진 탐색기 창을 한 번의 단축키로 지정한 바인더 창의 탭으로 깔끔하게 합칠 수 있습니다. (이미 바인더에 같은 폴더 탭이 있으면 중복 생성 없이 해당 탭으로 전환)':isDownJump?'탐색기 폴더 창을 활성화한 상태에서 1번 누르면 최근 1개, 짧게 2번 연타하면 최근 2개, 3번 연타하면 최근 3개를 한 번에 복사합니다. 폴더별로 여러 작업을 만들어 각각 단축키를 지정할 수 있습니다.':isCopyDown?'탐색기 폴더 창을 활성화한 상태에서 단축키를 누를 때마다 아직 붙여넣지 않은 최신 파일이 1번째 → 2번째 → 3번째 순서대로 자동 복사됩니다. (다운로드 중 임시파일 제외)':isOpenUrl?'지정한 단축키를 누르면 해당 링크를 선택한 브라우저(기본 크롬)로 즉시 엽니다.':(isOpenPath?'지정한 단축키를 누르면 해당 파일이나 폴더를 즉시 엽니다.':'Windows 탐색기에서 파일을 선택한 뒤 단축키를 누르면 즉시 실행됩니다.')}</div></section>
+      <section class="files-card"><div class="files-card-title">작업 미리보기</div>${isContextMenu?`<div class="files-preview"><div class="files-preview-row"><span>동작</span><b>마우스 우클릭 후 ${esc(j.ctxDelayMs??150)}ms 대기 → 항목 클릭</b></div><div class="files-preview-row"><span>대상 메뉴 항목</span><b>${esc(j.ctxTarget||'항목 이름 미지정')} (${j.ctxExact?'정확히 일치':'부분 일치'})</b></div></div>`:isFolderBind?`<div class="files-preview"><div class="files-preview-row"><span>1. 바인더 설정</span><b>${esc(formatHotkey(j.shortcut))} → 현재 활성 탐색기 창을 기준 바인더로 지정</b></div><div class="files-preview-row"><span>2. 바인딩</span><b>${esc(formatHotkey(j.bindShortcut))} → 다른 활성 탐색기 폴더를 바인더의 새 탭으로 이동 (기존 창 닫힘)</b></div></div>`:isDownJump?`<div class="files-preview"><div class="files-preview-row"><span>원본 폴더</span><b>${esc(j.sourceDir||'%USERPROFILE%\\Downloads (기본 다운로드 폴더)')}</b></div><div class="files-preview-row"><span>대상 폴더</span><b>현재 활성화된 탐색기 창 폴더 (또는 바탕화면)</b></div><div class="files-preview-row"><span>동작</span><b>${j.downAction==='move'?'이동 (원본에서 제거)':'복사 (원본 유지)'} · ${esc(j.downJumpMs??350)}ms 내 연타 횟수만큼 최근 N개 한 번에 처리</b></div></div>`:isCopyDown?`<div class="files-preview"><div class="files-preview-row"><span>원본 폴더</span><b>${esc(j.sourceDir||'%USERPROFILE%\\Downloads (기본 다운로드 폴더)')}</b></div><div class="files-preview-row"><span>대상 폴더</span><b>현재 활성화된 탐색기 창 폴더 (또는 바탕화면)</b></div><div class="files-preview-row"><span>동작</span><b>${j.downAction==='move'?'이동 (원본에서 제거)':'복사 (원본 유지)'} · ${j.downSort==='modified'?'수정된 순서 (최신순)':'생성된 순서 (최신순)'}</b></div></div>`:isOpenUrl?`<div class="files-preview"><div class="files-preview-row"><span>열 링크</span><b>${esc(j.url||'링크 미지정')}</b></div><div class="files-preview-row"><span>브라우저</span><b>${esc(BROWSER_LABEL[j.browser||'chrome']||'크롬 (Chrome)')}${j.browser==='custom'&&j.browserPath?` (${esc(j.browserPath)})`:''}</b></div></div>`:isOpenPath?`<div class="files-preview"><div class="files-preview-row"><span>대상 종류</span><b>${isFileKind?'파일':'폴더'}</b></div><div class="files-preview-row"><span>열 경로</span><b>${esc(j.path||'경로 미지정')}</b></div><div class="files-preview-row"><span>열기 방식</span><b>${j.behavior==='new'?'항상 새로 열기':'이미 열려 있으면 창 활성화'}</b></div></div>`:isOpenWith?`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>실행 프로그램</span><b>${esc(j.programPath||'프로그램 미지정')}</b></div><div class="files-preview-row"><span>동작</span><b>탐색기에서 선택한 파일을 지정 프로그램으로 실행</b></div></div>`:`<div class="files-preview"><div class="files-preview-row"><span>선택 파일</span><b>${esc(sample)}</b></div><div class="files-preview-row"><span>처리 후</span><b>${esc(result)}</b></div><div class="files-preview-row"><span>작업</span><b>${esc(OP_LABEL[j.operation])}${j.operation==='rename'?'':` → ${esc(j.target||'대상 폴더 미지정')}`}</b></div><div class="files-preview-row"><span>충돌 처리</span><b>${esc(COLLISION_LABEL[j.collision])}</b></div></div>`}<div class="files-folder-note">${isContextMenu?'메뉴 순서가 바뀌어도 항목 이름(UIA Name)으로 찾아 클릭합니다. 정확한 메뉴 이름을 모르겠으면 상단 「실행 설정」에서 「우클릭 메뉴명 추출 단축키」를 지정해 메뉴가 열린 상태에서 눌러 확인하세요. (Windows 탐색기·Win11 XAML 메뉴·Chrome·Edge·Office·VS Code 지원)':isFolderBind?'여러 개로 흩어진 탐색기 창을 한 번의 단축키로 지정한 바인더 창의 탭으로 깔끔하게 합칠 수 있습니다. (이미 바인더에 같은 폴더 탭이 있으면 중복 생성 없이 해당 탭으로 전환)':isDownJump?'탐색기 폴더 창을 활성화한 상태에서 1번 누르면 최근 1개, 짧게 2번 연타하면 최근 2개, 3번 연타하면 최근 3개를 한 번에 복사합니다. 폴더별로 여러 작업을 만들어 각각 단축키를 지정할 수 있습니다.':isCopyDown?'탐색기 폴더 창을 활성화한 상태에서 단축키를 누를 때마다 아직 붙여넣지 않은 최신 파일이 1번째 → 2번째 → 3번째 순서대로 자동 복사됩니다. (다운로드 중 임시파일 제외)':isOpenUrl?'지정한 단축키를 누르면 해당 링크를 선택한 브라우저(기본 크롬)로 즉시 엽니다.':(isOpenPath?'지정한 단축키를 누르면 해당 파일이나 폴더를 즉시 엽니다.':'Windows 탐색기에서 파일을 선택한 뒤 단축키를 누르면 즉시 실행됩니다.')}</div></section>
     </div>`;
     bindEditor11();
   }
@@ -2870,6 +2869,7 @@ body.module-view #addActionTop{display:none}
       markSaving();renderFiles11();
     }));
     $$('[data-file-field]',layout).forEach(el=>{const evt=el.type==='checkbox'||el.tagName==='SELECT'?'change':'change';el.addEventListener(evt,()=>saveField11(el));if(el.tagName==='INPUT'&&el.type!=='checkbox')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})});
+    $('#filesOpenCtxSettingsBtn')?.addEventListener('click',()=>$('#runtimeSettingsBtn14')?.click());
     $('#filesDownloadUiaBtn')?.addEventListener('click',async ()=>{
       try{
         const res=await fetch('./lib/UIA.ahk');
@@ -3147,7 +3147,7 @@ body.module-view #addActionTop{display:none}
           continue;
         }
         if(j.operation==='contextMenu'){
-          if(j.ctxMode!=='inspect'&&!String(j.ctxTarget||'').trim())add('error',w,'클릭할 메뉴 항목 이름이 비어 있습니다.');
+          if(!String(j.ctxTarget||'').trim())add('error',w,'클릭할 메뉴 항목 이름이 비어 있습니다.');
           continue;
         }
         if(j.operation==='openUrl'){
@@ -5552,7 +5552,7 @@ body.module-view #addActionTop{display:none}
         out.push(`${hotkeyLabel12(j.shortcut)}::`);
         out.push('{');
         if(j.operation==='downJump')out.push(`    E1_DownJump(${q(j.sourceDir||'')}, ${Math.max(150,Math.min(1500,Number(j.downJumpMs)||350))}, ${q(j.downAction==='move'?'move':'copy')})`);
-        else if(j.operation==='contextMenu'){if(j.ctxMode==='inspect')out.push('    E1_CtxMenuInspect()');else out.push(`    E1_CtxMenuClick(${q(j.ctxTarget||'')}, ${q(j.ctxOpenMode||'Right')}, ${j.ctxExact?'true':'false'}, ${Math.max(50,Math.min(1000,Number(j.ctxDelayMs)||150))})`);}
+        else if(j.operation==='contextMenu'){out.push(`    E1_CtxMenuClick(${q(j.ctxTarget||'')}, "Right", ${j.ctxExact?'true':'false'}, ${Math.max(50,Math.min(1000,Number(j.ctxDelayMs)||150))})`);}
         else if(j.operation==='copyLatestDown')out.push(`    E1_CopyLatestDown(${q(j.sourceDir||'')}, ${q(j.downAction==='move'?'move':'copy')}, ${q(j.downSort==='modified'?'modified':'created')})`);
         else if(j.operation==='openUrl')out.push(`    E1_OpenLink(${q(j.url||'')}, ${q(j.browser||'chrome')}${j.browser==='custom'?`, ${q(j.browserPath||'')}`:''})`);
         else if(j.operation==='openPath')out.push(`    E1_OpenPath(${q(j.path||'')}, ${q(j.targetKind==='file'?'file':'folder')}, ${j.behavior==='new'?'false':'true'})`);
@@ -5583,7 +5583,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.3').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.4').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -5615,7 +5615,9 @@ body.module-view #addActionTop{display:none}
     out.push('SetStoreCapsLockMode False');
     out.push('A_MenuMaskKey := "vkE8"');
     out.push('SetWorkingDir A_ScriptDir');
-    const hasCtxMenu24=(scope==='all')&&(state.fileJobGroups||[]).some(fg=>fg.enabled!==false&&(fg.jobs||[]).some(j=>j.enabled!==false&&j.operation==='contextMenu'&&j.shortcut?.key));
+    const ctxInspectHk24=state.runtimeSettings?.ctxMenuInspectHotkey;
+    const hasCtxInspect24=(scope==='all')&&Boolean(ctxInspectHk24?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(ctxInspectHk24)));
+    const hasCtxMenu24=hasCtxInspect24||((scope==='all')&&(state.fileJobGroups||[]).some(fg=>fg.enabled!==false&&(fg.jobs||[]).some(j=>j.enabled!==false&&j.operation==='contextMenu'&&j.shortcut?.key)));
     if(hasCtxMenu24)out.push('#Include <UIA>');
     out.push('Hotstring("EndChars", " ")');
     out.push(`global E1_ImageDir := A_ScriptDir "\\${imgDirRaw}\\"`);
@@ -5639,6 +5641,16 @@ body.module-view #addActionTop{display:none}
       emitClipboardTools12(out);
       out.push('; ===== file portals =====');out.push('');
       emitFiles12(out);
+      if(hasCtxInspect24){
+        const lbl=hotkeyLabel12(ctxInspectHk24);
+        if(lbl){
+          out.push('; 실행 설정 / 우클릭 메뉴 항목 이름 추출 (UIA)');
+          hotIfStart15(ctxInspectHk24,out);
+          out.push(`${lbl}::E1_CtxMenuInspect()`);
+          hotIfEnd15(ctxInspectHk24,out);
+          out.push('');
+        }
+      }
       if(hasCtxMenu24)out.push("\r\n; ===== UIA context menu helpers (v2.4) =====\r\nE1_CtxMenuTip(msg, ms := 1500) {\r\n    ToolTip(msg)\r\n    SetTimer(() => ToolTip(), -ms)\r\n}\r\n\r\nE1_CtxMenuFind(timeoutMs := 1000) {\r\n    try {\r\n        if WinExist(\"ahk_class #32768\")\r\n            return UIA.ElementFromHandle(\"ahk_class #32768\")\r\n        return UIA.GetRootElement().WaitElement({Type: \"Menu\"}, timeoutMs)\r\n    } catch {\r\n        return 0\r\n    }\r\n}\r\n\r\nE1_CtxMenuInspect() {\r\n    try {\r\n        menuEl := E1_CtxMenuFind(1000)\r\n        if !menuEl {\r\n            E1_CtxMenuTip(\"열린 컨텍스트 메뉴를 찾지 못했습니다.\")\r\n            return\r\n        }\r\n        items := menuEl.FindAll({Type: \"MenuItem\"})\r\n        names := \"\"\r\n        for item in items {\r\n            if (item.Name != \"\")\r\n                names .= item.Name \"`r`n\"\r\n        }\r\n        if (names = \"\") {\r\n            E1_CtxMenuTip(\"추출할 메뉴 항목이 없습니다.\")\r\n            return\r\n        }\r\n        A_Clipboard := names\r\n        MsgBox(\"클립보드에 메뉴 항목 이름이 복사되었습니다:`n`n\" names, \"우클릭 메뉴 항목 추출\")\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 추출 오류: \" err.Message, 2500)\r\n    }\r\n}\r\n\r\nE1_CtxMenuClick(targetName, openMode := \"Right\", exactMatch := false, delayMs := 150) {\r\n    try {\r\n        for k in [\"LShift\", \"RShift\", \"LCtrl\", \"RCtrl\", \"LAlt\", \"RAlt\", \"LWin\", \"RWin\"] {\r\n            if GetKeyState(k, \"P\")\r\n                KeyWait(k, \"T0.35\")\r\n        }\r\n        if (openMode = \"Right\") {\r\n            Click(\"Right\")\r\n            Sleep(delayMs)\r\n        } else if (openMode = \"Key\") {\r\n            Send(\"+{F10}\")\r\n            Sleep(delayMs)\r\n        }\r\n        menuEl := E1_CtxMenuFind(1000)\r\n        if !menuEl {\r\n            E1_CtxMenuTip(\"컨텍스트 메뉴를 찾지 못했습니다.\")\r\n            return\r\n        }\r\n        matchMode := exactMatch ? 3 : 2\r\n        item := menuEl.FindElement({Name: targetName, Type: \"MenuItem\"}, matchMode)\r\n        if item {\r\n            item.Click()\r\n            E1_CtxMenuTip(\"메뉴 클릭: \" item.Name)\r\n        } else {\r\n            E1_CtxMenuTip(\"메뉴 항목 없음: \" targetName)\r\n        }\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 클릭 오류: \" err.Message, 2500)\r\n    }\r\n}");
     }
     if(embedImgs&&usedImgAssets.size>0){
@@ -7135,6 +7147,7 @@ W_CleanTitle(title) {
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>리스트 / 그리드 팝업 테마</strong><p>창·탭 스택과 앱 순환 팝업의 글자·강조 색상을 선택합니다. (AHK 재저장 시 반영)</p></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${themeSwatches}</div>${themePreview}</section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>긴급 종료 키</strong><p>생성되는 모든 easy-1HK AHK에 공통으로 들어갑니다.</p></div></div><button class="runtime-hotkey" id="stopHotkey14">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</span><small>변경</small></button><div class="runtime-note ${cf?'bad':''}">${cf?`충돌 · ${esc(cf.section)} / ${esc(cf.name)}`:'추가 보조 종료 키로 Pause가 항상 예약됩니다. 일반 자동화·키매핑·클립보드·파일작업과 전역 충돌검사를 합니다.'}</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 추가 단축키</strong><p>자동화 편집 화면에서 「동작 추가」 창을 바로 엽니다.</p></div></div><button class="runtime-hotkey" id="addActionHotkey147">${ICONS.keyboard}<span>${esc(formatHotkey(state.runtimeSettings.addActionHotkey))}</span><small>변경</small></button><div class="runtime-note ${addCf?'bad':''}">${addCf?`충돌 · ${esc(addCf.section)} / ${esc(addCf.name)}`:'미지정으로 둘 수도 있습니다. 편집기에서만 작동하며 생성 AHK에는 포함되지 않습니다.'}</div></section>
+        <section class="runtime-card"><div class="runtime-card-head"><div><strong>우클릭 메뉴명 추출 단축키 (UIA)</strong><p>열린 우클릭 메뉴의 모든 항목 이름을 추출해 클립보드에 복사합니다.</p></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="runtime-hotkey" id="ctxInspectHotkey24" style="flex:1;min-width:190px">${ICONS.keyboard}<span>${esc(state.runtimeSettings.ctxMenuInspectHotkey?.key?formatHotkey(state.runtimeSettings.ctxMenuInspectHotkey):'미지정')}</span><small>변경</small></button><button type="button" class="btn" id="ctxInspectClear24" ${state.runtimeSettings.ctxMenuInspectHotkey?.key?'':'disabled'}>해제</button><button type="button" class="btn" id="ctxDownloadUia24">UIA.ahk</button></div><div class="runtime-note">우클릭 메뉴가 열린 상태에서 누르면 항목 이름 목록이 복사됩니다. (<code>Lib\UIA.ahk</code> 필요)</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>동작 후 기본 대기</strong><p>새로 추가하는 동작의 「동작 후 대기」 기본값입니다. 기존 동작의 값은 바뀌지 않습니다.</p></div></div><div class="runtime-delay145"><input id="defaultActionDelay14" type="number" min="0" max="60000" step="10" value="${state.runtimeSettings.defaultActionDelayMs}"><span>ms</span></div><div class="runtime-note">0이면 바로 다음 동작으로 넘어갑니다. 일반적인 자동화는 50~300ms 정도가 안정적입니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>이미지 클릭 설정</strong><p>자동화 「이미지 클릭」 노드의 이미지 폴더명과 .ahk Base64 자동 내장 여부를 설정합니다.</p></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><label style="display:flex;align-items:center;gap:6px;font-size:12px"><span>폴더명</span><input id="imageDir1HK" type="text" value="${esc(state.runtimeSettings.imageDir||'1hk_images')}" placeholder="1hk_images" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:12px;width:160px"></label><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input id="embedImages1HK" type="checkbox" ${state.runtimeSettings.embedImages!==false?'checked':''}>이미지 .ahk 자동 내장 (Base64)</label></div><div class="runtime-note">내장 ON 시 .ahk 파일만 실행해도 스크립트 폴더의 지정 폴더에 없는 PNG 파일이 자동 생성됩니다.</div></section>
         <section class="runtime-card"><div class="runtime-card-head"><div><strong>창 프리셋</strong><p>APP 단계·창 제어·창 대기에서 한 번에 대상 정보를 채웁니다.</p></div></div><div class="preset-list">${state.windowPresets.map(p=>`<div class="preset-row" data-preset-row="${p.id}"><input value="${esc(p.name)}" data-pname><select data-ptype><option value="exe" ${p.targetMode==='exe'?'selected':''}>APP / EXE</option><option value="title" ${p.targetMode==='title'?'selected':''}>창 제목</option></select><input value="${esc(p.target)}" data-ptarget><button data-pdel title="삭제">${ICONS.trash}</button></div>`).join('')}</div><div class="preset-add"><input id="newPresetName14" placeholder="이름"><select id="newPresetType14"><option value="exe">APP / EXE</option><option value="title">창 제목</option></select><input id="newPresetTarget14" placeholder="EXCEL.EXE / 창 제목"><button id="addPreset14">추가</button></div></section>`;
@@ -7152,6 +7165,9 @@ W_CleanTitle(title) {
       });
       o.querySelector('#stopHotkey14').onclick=()=>openHotkeyEditor({title:'긴급 종료 키',value:state.runtimeSettings.stopHotkey,exceptAutoId:'__stop__',allowLeader:false,onApply:v=>{if(!v?.key){toast('긴급 종료 키는 해제할 수 없습니다.','warn');return}commit(()=>state.runtimeSettings.stopHotkey=v,{render:false});draw()}});
       o.querySelector('#addActionHotkey147').onclick=()=>openHotkeyEditor({title:'동작 추가 단축키',value:state.runtimeSettings.addActionHotkey,exceptAutoId:'__addAction__',allowLeader:false,onApply:v=>{commit(()=>state.runtimeSettings.addActionHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});draw()}});
+      o.querySelector('#ctxInspectHotkey24').onclick=()=>openHotkeyEditor({title:'우클릭 메뉴명 추출 단축키',value:state.runtimeSettings.ctxMenuInspectHotkey||{ctrl:'',alt:'',shift:'',win:'',key:''},exceptAutoId:'__ctxInspect__',onApply:v=>{commit(()=>state.runtimeSettings.ctxMenuInspectHotkey=v||{ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});markSaving();draw();if(typeof renderFiles11==='function')renderFiles11();}});
+      o.querySelector('#ctxInspectClear24').onclick=()=>{commit(()=>state.runtimeSettings.ctxMenuInspectHotkey={ctrl:'',alt:'',shift:'',win:'',key:''},{render:false});markSaving();draw();if(typeof renderFiles11==='function')renderFiles11();};
+      o.querySelector('#ctxDownloadUia24').onclick=async ()=>{try{const res=await fetch('./lib/UIA.ahk');if(!res.ok)throw new Error('HTTP '+res.status);const blob=await res.blob();const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='UIA.ahk';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('UIA.ahk를 다운로드했습니다. Lib\\UIA.ahk에 넣어주세요.','good');}catch{window.open('https://raw.githubusercontent.com/yzymekko/1HK/main/lib/UIA.ahk','_blank');}};
       const delayInput=o.querySelector('#defaultActionDelay14');
       delayInput.oninput=()=>{const v=Math.max(0,Math.min(60000,Math.round(Number(delayInput.value)||0)));state.runtimeSettings.defaultActionDelayMs=v;markSaving()};
       delayInput.onblur=()=>{delayInput.value=state.runtimeSettings.defaultActionDelayMs};
@@ -10220,7 +10236,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.3').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.4').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
