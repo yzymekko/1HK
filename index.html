@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>yzy-1HK 2.2</title>
+<title>yzy-1HK 2.3</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%2327272A' stroke-width='2'/%3E%3Crect x='14' y='18' width='36' height='28' rx='6' fill='%2318181C' stroke='%233F3F46' stroke-width='2'/%3E%3Ccircle cx='49' cy='15' r='5' fill='%23FF4F00'/%3E%3Cpath d='M23 28h5M36 28h5M23 36h18' stroke='%23FAFAFA' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.0</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.3.1</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -602,7 +602,7 @@ function E1_applyDefaultDelay145(node){
         <label class="files-search" id="filesSearchWrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="filesSearch" placeholder="작업 검색"></label>
         <div class="files-rule-head" id="filesRuleHead"><span>TASKS</span><button type="button" id="filesJobAdd">+ 새 작업</button></div>
         <div class="files-list" id="filesList"></div>
-        <div class="files-side-foot"><span>2.2</span><span id="filesFootLabel">Custom AHK</span></div>
+        <div class="files-side-foot"><span>2.3</span><span id="filesFootLabel">Custom AHK</span></div>
       </aside>
       <section class="files-main">
         <div class="files-main-inner">
@@ -619,14 +619,11 @@ function E1_applyDefaultDelay145(node){
     <section class="files-layout" id="autoCompleteLayout" hidden aria-live="polite">
       <aside class="files-sidebar" id="ac23Sidebar">
         <div class="files-side-head">
-          <div class="files-side-title"><strong>자동완성</strong><button type="button" class="keymap-group-toggle1510" id="ac23GlobalToggle" title="자동완성 전체 활성/비활성">ON</button><span id="ac23TotalBadge">0</span></div>
-          <div id="ac23NavTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 4px;padding:3px;background:#eef2f7;border-radius:8px">
-            <button type="button" id="ac23TabConfig" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">단기기억 · 설정</button>
-            <button type="button" id="ac23TabLongTerm" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">장기기억 풀</button>
-          </div>
+          <div class="files-side-title"><strong>자동완성</strong><button type="button" class="keymap-group-toggle1510" id="ac23GlobalToggle" title="자동완성 전체 활성/비활성">ON</button><span id="ac23TotalBadge" title="등록된 장기기억 총 항목 수">0</span></div>
         </div>
-        <div class="files-rule-head" id="ac23LtHead"><span>장기기억 창</span><button type="button" id="ac23LtAdd">+ 새 창</button></div>
-        <div class="files-list" id="ac23SideList"></div>
+        <div class="ac23-side-section" id="ac23ShortTermSlot"></div>
+        <div class="files-rule-head" id="ac23LtHead"><span>장기기억 풀</span><button type="button" id="ac23LtAdd">+ 새 창</button></div>
+        <div class="files-list ac23-lt-list" id="ac23SideList"></div>
         <div class="files-side-foot"><span>2.3</span><span>AutoComplete</span></div>
       </aside>
       <section class="files-main">
@@ -1023,7 +1020,7 @@ function closeFloating(){$$('.popover').forEach(x=>x.remove())}
 function nodeMenu(id,anchor){closeFloating();const a=currentAuto(),n=nodeById(id),idx=a.nodes.indexOf(n),r=anchor.getBoundingClientRect(),p=document.createElement('div');p.className='popover';p.style.left=Math.min(r.left,innerWidth-190)+'px';p.style.top=(r.bottom+4)+'px';p.innerHTML=`<button id="nEdit">${ICONS.edit} 설정</button><button id="nDup">${ICONS.duplicate} 복제</button><hr><button class="danger" id="nDel">${ICONS.trash} 삭제</button>`;document.body.append(p);$('#nEdit').onclick=()=>{closeFloating();openInspector(id)};$('#nDup').onclick=()=>{commit(()=>{const cp=clone(n);cp.id=uid('node');a.nodes.splice(idx+1,0,cp)});closeFloating();toast('동작을 복제했습니다.','good')};$('#nDel').onclick=()=>{if(confirm('이 동작을 삭제할까요?')){commit(()=>a.nodes=a.nodes.filter(x=>x.id!==id));closeFloating();closeInspector();toast('동작을 삭제했습니다.')}}}
 function moveNode(id,delta){const a=currentAuto(),idx=a.nodes.findIndex(x=>x.id===id),to=idx+delta;if(idx<0||to<0||to>=a.nodes.length)return;commit(()=>{const [n]=a.nodes.splice(idx,1);a.nodes.splice(to,0,n)})}
 function bindNodeDrag(){let dragId='';$$('.node-row').forEach(row=>{row.ondragstart=e=>{dragId=row.dataset.node;e.dataTransfer.effectAllowed='move';row.style.opacity='.45'};row.ondragend=()=>{row.style.opacity='';dragId=''};row.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move'};row.ondrop=e=>{e.preventDefault();const target=row.dataset.node;if(!dragId||dragId===target)return;const a=currentAuto(),from=a.nodes.findIndex(x=>x.id===dragId),to=a.nodes.findIndex(x=>x.id===target);if(from<0||to<0)return;commit(()=>{const [n]=a.nodes.splice(from,1);a.nodes.splice(to,0,n)})}})}
-function downloadJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yzy-1HK_2.2_project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('프로젝트를 백업했습니다.','good')}
+function downloadJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yzy-1HK_2.3_project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('프로젝트를 백업했습니다.','good')}
 function restoreJSON(file){const rd=new FileReader();rd.onload=()=>{try{const next=JSON.parse(rd.result);if(!next||!Array.isArray(next.groups))throw new Error('invalid');undoStack.push(clone(state));state=next;window.ensureImageAssets1HK?.();redoStack=[];ui.groupId=state.groups[0]?.id||'';ui.autoId=state.groups[0]?.automations?.[0]?.id||'';ui.selectedNodeId='';markSaving();renderAll();updateUndoRedo();toast('프로젝트를 불러왔습니다.','good')}catch{toast('올바른 1.3 프로젝트 파일이 아닙니다.','warn')}};rd.readAsText(file)}
 function setupEvents(){
  $('#topBrand').onclick=$('#railHome').onclick=()=>{ui.focus=false;$('#automationLayout').classList.remove('focus');renderAll()};
@@ -3261,7 +3258,7 @@ body.module-view #addActionTop{display:none}
 
   function helperCode12(){
     return [
-      '; ===== yzy-1HK 2.2 runtime =====',
+      '; ===== yzy-1HK 2.3 runtime =====',
       'global E1_LastCopy := ""',
       'global E1_ClipStore := Map()',
       'global E1_ClipSlots := Map()',
@@ -5230,7 +5227,7 @@ body.module-view #addActionTop{display:none}
     const max=Math.max(8,...mapped.map(x=>x.keys.length));
     const ruleObj=x=>`{keys:${q(x.keys)}, len:${x.len}, text:${q(x.text)}, keep:${x.keep?'true':'false'}, mode:${q(x.mode)}}`;
 
-    out.push('; ===== Korean IME text replacement tracker (2.2) =====');
+    out.push('; ===== Korean IME text replacement tracker (2.3) =====');
     out.push('global E1_KRBuffer := ""');
     out.push('global E1_KRBusy := false');
     out.push('global E1_KRLastHwnd := 0');
@@ -5538,7 +5535,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.0').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.3.1').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -6176,7 +6173,7 @@ body.replace-view .replace-layout,body.keymap-view .keymap-layout,body.clipboard
 
   /* ---------- TEXT REPLACEMENT ---------- */
   const rLayout=$('#replaceLayout');
-  rLayout.innerHTML=`<aside class="replace-sidebar"><div class="replace-side-head"><div class="replace-side-title"><strong>텍스트 대치</strong><button type="button" class="keymap-group-toggle1510" id="r13GroupToggle" title="현재 그룹 활성/비활성">ON</button><span id="r13Count">0</span></div><div class="replace-group-row"><select id="r13Group"></select><button type="button" class="replace-square" id="r13GroupAdd" title="그룹 추가">+</button><button type="button" class="replace-square" id="r13GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="replace-search">${ICONS.search}<input id="r13Search" placeholder="텍스트 대치 검색"></label><div class="bulk-tools"><span class="bulk-label">EXCEL</span><button type="button" id="r13Template">양식 다운로드</button><button type="button" id="r13Import">불러오기</button><input type="file" id="r13File" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><div class="replace-rule-head"><span>RULES</span><div class="replace-head-btns"><button type="button" id="r13SortName" title="메모(이름)순 정렬">이름순</button><button type="button" id="r13Add">+ 새 규칙</button></div></div><div class="replace-list" id="r13List"></div><div class="replace-sidebar-foot"><span>2.2</span><span>Excel ready</span></div></aside><section class="replace-main"><div class="replace-main-inner"><div class="replace-head"><div class="replace-title"><span class="replace-kicker">TEXT REPLACEMENT</span><h1 id="r13Title">텍스트 대치</h1><p>입력 문자열을 지정한 결과로 대치합니다.</p></div><div class="replace-head-actions"><button type="button" class="btn replace-mobile-list" id="r13Mobile">${ICONS.list||'☰'}<span class="txt">목록</span></button><button type="button" class="btn" id="r13Dup">복제</button><button type="button" class="btn danger" id="r13Del">삭제</button></div></div><div id="r13Editor"></div></div></section>`;
+  rLayout.innerHTML=`<aside class="replace-sidebar"><div class="replace-side-head"><div class="replace-side-title"><strong>텍스트 대치</strong><button type="button" class="keymap-group-toggle1510" id="r13GroupToggle" title="현재 그룹 활성/비활성">ON</button><span id="r13Count">0</span></div><div class="replace-group-row"><select id="r13Group"></select><button type="button" class="replace-square" id="r13GroupAdd" title="그룹 추가">+</button><button type="button" class="replace-square" id="r13GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="replace-search">${ICONS.search}<input id="r13Search" placeholder="텍스트 대치 검색"></label><div class="bulk-tools"><span class="bulk-label">EXCEL</span><button type="button" id="r13Template">양식 다운로드</button><button type="button" id="r13Import">불러오기</button><input type="file" id="r13File" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><div class="replace-rule-head"><span>RULES</span><div class="replace-head-btns"><button type="button" id="r13SortName" title="메모(이름)순 정렬">이름순</button><button type="button" id="r13Add">+ 새 규칙</button></div></div><div class="replace-list" id="r13List"></div><div class="replace-sidebar-foot"><span>2.3</span><span>Excel ready</span></div></aside><section class="replace-main"><div class="replace-main-inner"><div class="replace-head"><div class="replace-title"><span class="replace-kicker">TEXT REPLACEMENT</span><h1 id="r13Title">텍스트 대치</h1><p>입력 문자열을 지정한 결과로 대치합니다.</p></div><div class="replace-head-actions"><button type="button" class="btn replace-mobile-list" id="r13Mobile">${ICONS.list||'☰'}<span class="txt">목록</span></button><button type="button" class="btn" id="r13Dup">복제</button><button type="button" class="btn danger" id="r13Del">삭제</button></div></div><div id="r13Editor"></div></div></section>`;
   function rGroup(){ensure13();return state.replaceGroups.find(g=>g.id===ux.replaceGroupId)||state.replaceGroups[0]}
   function rRule(){const g=rGroup();return g?.rules?.find(r=>r.id===ux.replaceRuleId)||g?.rules?.[0]||null}
   function rNormalize(){ensure13();const g=rGroup();ux.replaceGroupId=g?.id||'';saveLastGroup18('replace',ux.replaceGroupId);if(g&&!g.rules.some(r=>r.id===ux.replaceRuleId))ux.replaceRuleId=g.rules[0]?.id||''}
@@ -6301,7 +6298,7 @@ body.replace-view .replace-layout,body.keymap-view .keymap-layout,body.clipboard
 
   /* ---------- CLIPBOARD SLOTS ---------- */
   const cLayout=$('#clipboardLayout');cLayout.className='clipboard-layout clip13';
-  cLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>클립보드 슬롯</strong><button type="button" class="keymap-group-toggle1510" id="c13GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="c13Count">0</span></div><div class="clip13-group-row"><select id="c13Group"></select><button type="button" class="clip13-square" id="c13GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="c13GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search">${ICONS.search}<input id="c13Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head"><span>SLOTS</span><button type="button" id="c13Add">+ 새 슬롯</button></div><div class="clip13-list" id="c13List"></div><div class="clip13-foot"><span>2.2</span><span>Slots + Transform</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker">CLIPBOARD SLOTS</span><h1 id="c13Title">클립보드 슬롯</h1><p>값 보관, 단축키, 변환 규칙을 슬롯 하나에서 관리합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="c13Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="c13Batch">일괄 생성·수정</button><button type="button" class="btn" id="c13Dup">복제</button><button type="button" class="btn danger" id="c13Del">삭제</button></div></div><div id="c13Editor"></div></div></section>`;
+  cLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>클립보드 슬롯</strong><button type="button" class="keymap-group-toggle1510" id="c13GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="c13Count">0</span></div><div class="clip13-group-row"><select id="c13Group"></select><button type="button" class="clip13-square" id="c13GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="c13GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search">${ICONS.search}<input id="c13Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head"><span>SLOTS</span><button type="button" id="c13Add">+ 새 슬롯</button></div><div class="clip13-list" id="c13List"></div><div class="clip13-foot"><span>2.3</span><span>Slots + Transform</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker">CLIPBOARD SLOTS</span><h1 id="c13Title">클립보드 슬롯</h1><p>값 보관, 단축키, 변환 규칙을 슬롯 하나에서 관리합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="c13Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="c13Batch">일괄 생성·수정</button><button type="button" class="btn" id="c13Dup">복제</button><button type="button" class="btn danger" id="c13Del">삭제</button></div></div><div id="c13Editor"></div></div></section>`;
   const T_LABEL={
     none:'변환 없음',
     remove:'문자 삭제',
@@ -7365,7 +7362,7 @@ W_CleanTitle(title) {
   /* Guide screen + nav */
   const rail=$('.rail'),spacer=$('.nav-spacer');
   if(rail&&spacer&&!$('#guideNavBtn')){const b=document.createElement('button');b.className='nav-btn';b.id='guideNavBtn';b.title='사용 안내';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2.1-2.4 4M12 17h.01"/></svg>';rail.insertBefore(b,spacer)}
-  const guide=document.createElement('section');guide.className='guide14';guide.id='guideLayout14';guide.hidden=true;guide.innerHTML=`<div class="guide14-inner"><div class="guide14-hero"><div class="guide14-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2.1-2.4 4M12 17h.01"/></svg></div><div><h1>사용 안내</h1><p>yzy-1HK 2.2에서 자주 쓰는 핵심 기능과 단축키를 빠르게 확인합니다.</p></div></div><div class="guide14-grid">
+  const guide=document.createElement('section');guide.className='guide14';guide.id='guideLayout14';guide.hidden=true;guide.innerHTML=`<div class="guide14-inner"><div class="guide14-hero"><div class="guide14-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2.1-2.4 4M12 17h.01"/></svg></div><div><h1>사용 안내</h1><p>yzy-1HK 2.3에서 자주 쓰는 핵심 기능과 단축키를 빠르게 확인합니다.</p></div></div><div class="guide14-grid">
     <article class="guide14-card"><span class="no">01 · EMERGENCY</span><h2>긴급 종료와 충돌검사</h2><p>상단 <b>실행 설정</b>에서 긴급 종료 키를 정합니다. 모든 단축키는 자동화·키매핑·클립보드·파일작업과 서로 검사되며 <b>Pause</b>는 보조 종료 키로 예약됩니다.</p><div class="guide14-warning">AHK 실행 중 문제가 생기면 설정한 긴급 종료 키 또는 Pause를 누르면 스크립트를 즉시 종료합니다.</div></article>
     <article class="guide14-card"><span class="no">02 · MEASUREMENT</span><h2>측정기 AHK</h2><p>상단 <b>측정기</b>를 눌러 별도 AHK를 저장하고 실행합니다. 측정 결과는 동작 Inspector의 「클립보드 가져오기」로 바로 불러올 수 있습니다.</p><div class="guide14-keys"><div class="guide14-key"><kbd>Ctrl+Shift+F8</kbd><span>현재 창 클릭 좌표 측정</span></div><div class="guide14-key"><kbd>Ctrl+Shift+F9</kbd><span>전체 화면 좌표 복사</span></div><div class="guide14-key"><kbd>Ctrl+Shift+F10</kbd><span>창 이름·위치·크기 복사</span></div></div><div class="guide14-actions" style="margin-top:12px"><button class="btn" id="guideMeasure14">측정기 AHK 저장</button></div></article>
     <article class="guide14-card"><span class="no">03 · WINDOW PRESET</span><h2>창 프리셋</h2><p>APP 단계·창 제어·창 대기 Inspector에서 Excel·이호조 같은 프리셋을 누르면 대상이 즉시 입력됩니다. 프리셋 자체는 상단 <b>실행 설정</b>에서 자유롭게 편집할 수 있습니다.</p></article>
@@ -7375,7 +7372,7 @@ W_CleanTitle(title) {
   const winUtilLayout=$('#winUtilLayout');
   function hideWinUtil14(){if(winUtilLayout)winUtilLayout.hidden=true;document.body.classList.remove('winutil-view')}
   function hideAllPrimary14(){['automationLayout','collectionsLayout','modulePlaceholder','clipboardLayout','winUtilLayout','replaceLayout','keymapLayout','filesLayout','autoCompleteLayout'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=true});document.body.classList.remove('module-view','collection-view','clipboard-view','winutil-view','replace-view','keymap-view','files-view','autocomplete-view');hideGuide14()}
-  function showGuide14(){hideAllPrimary14();guide.hidden=false;document.body.classList.add('guide14-view');$$('.rail .nav-btn').forEach(x=>x.classList.toggle('active',x.id==='guideNavBtn'));$('#crumbGroup').textContent='사용 안내';$('#crumbAuto').textContent='2.2';$('#statusGroup').textContent='사용 안내';$('#statusAuto').textContent='Guide';$('#statusNodes').textContent='2.2'}
+  function showGuide14(){hideAllPrimary14();guide.hidden=false;document.body.classList.add('guide14-view');$$('.rail .nav-btn').forEach(x=>x.classList.toggle('active',x.id==='guideNavBtn'));$('#crumbGroup').textContent='사용 안내';$('#crumbAuto').textContent='2.3';$('#statusGroup').textContent='사용 안내';$('#statusAuto').textContent='Guide';$('#statusNodes').textContent='2.3'}
   $('#guideNavBtn').onclick=showGuide14;
   ['automationNavBtn','replaceNavBtn','keymapNavBtn','clipboardNavBtn','winUtilNavBtn','filesNavBtn','collectionNavBtn','railHome','topBrand'].forEach(id=>$('#'+id)?.addEventListener('click',hideGuide14,true));
 
@@ -7395,7 +7392,7 @@ W_CleanTitle(title) {
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
   const WIN_LAYOUT_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>';
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창핫키</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">고정기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.2</span><span id="wu14FootLabel">Window Custom</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창핫키</h1><p id="wu14Desc">창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창핫키</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 6px;padding:3px;background:#eef2f7;border-radius:8px"><button type="button" id="wu19TabSlots" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">설정기능</button><button type="button" id="wu19TabLayout" style="border:0;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">고정기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.3</span><span id="wu14FootLabel">Window Custom</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창핫키</h1><p id="wu14Desc">창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
   }
   function renderWinLayout19(){
     ensure14();
@@ -9057,7 +9054,7 @@ W_CleanTitle(title) {
   function fileName14(scope){const base=scope==='current'?(currentAuto()?.name||'automation'):'yzy-1HK';const ver=(document.getElementById('buildVerBadge')?.textContent||'').trim().replace(/[\\/:*?"<>|\s]+/g,'');return String(base).replace(/[\\/:*?"<>|]+/g,'_').trim()+(ver?`_${ver}`:'')+'.ahk'}
   function saveAHK14(scope){const issues=issues14(scope),errors=issues.filter(x=>x.level==='error');if(errors.length){toast(`AHK 생성 전 확인할 오류가 ${errors.length}개 있습니다.`,'warn');openBuilder14(scope);return}downloadText14(fileName14(scope),buildAHK14(scope));toast('AHK v2 파일을 생성했습니다.','good')}
   function openBuilder14(initial='all'){
-    document.querySelector('.ahk-overlay')?.remove();let scope=initial;const o=document.createElement('div');o.className='ahk-overlay';o.innerHTML=`<section class="ahk-dialog" role="dialog" aria-modal="true"><div class="ahk-head"><span class="ahk-head-icon">A1</span><div class="ahk-head-copy"><strong>AHK v2 빌드</strong><small>긴급 종료 · 전역 충돌검사 · 2.2 Native</small></div><button class="ahk-close">×</button></div><div class="ahk-body"><div class="ahk-summary" id="ahkSummary14"></div><div id="ahkHealth14"></div><div class="ahk-tabs"><button class="ahk-tab" data-scope="current">현재 자동화</button><button class="ahk-tab" data-scope="all">전체 프로젝트</button></div><div class="ahk-code-wrap"><div class="ahk-code-head"><strong id="ahkCodeName14"></strong><span id="ahkCodeSize14"></span></div><pre class="ahk-code" id="ahkCode14"></pre></div></div><div class="ahk-foot"><button class="btn" id="ahkRuntime14">실행 설정</button><span class="push"></span><button class="btn" id="ahkCopy14">코드 복사</button><button class="btn primary" id="ahkSave14">AHK 저장</button></div></section>`;document.body.append(o);
+    document.querySelector('.ahk-overlay')?.remove();let scope=initial;const o=document.createElement('div');o.className='ahk-overlay';o.innerHTML=`<section class="ahk-dialog" role="dialog" aria-modal="true"><div class="ahk-head"><span class="ahk-head-icon">A1</span><div class="ahk-head-copy"><strong>AHK v2 빌드</strong><small>긴급 종료 · 전역 충돌검사 · 2.3 Native</small></div><button class="ahk-close">×</button></div><div class="ahk-body"><div class="ahk-summary" id="ahkSummary14"></div><div id="ahkHealth14"></div><div class="ahk-tabs"><button class="ahk-tab" data-scope="current">현재 자동화</button><button class="ahk-tab" data-scope="all">전체 프로젝트</button></div><div class="ahk-code-wrap"><div class="ahk-code-head"><strong id="ahkCodeName14"></strong><span id="ahkCodeSize14"></span></div><pre class="ahk-code" id="ahkCode14"></pre></div></div><div class="ahk-foot"><button class="btn" id="ahkRuntime14">실행 설정</button><span class="push"></span><button class="btn" id="ahkCopy14">코드 복사</button><button class="btn primary" id="ahkSave14">AHK 저장</button></div></section>`;document.body.append(o);
     const draw=()=>{const code=buildAHK14(scope),issues=issues14(scope),errors=issues.filter(x=>x.level==='error'),warns=issues.filter(x=>x.level==='warn'),autos=scope==='current'?(currentAuto()?1:0):(state.groups||[]).reduce((n,g)=>n+(g.automations?.filter(a=>a.enabled!==false).length||0),0);o.querySelector('#ahkSummary14').innerHTML=`<div class="ahk-stat"><span>범위</span><b>${scope==='current'?'현재 자동화':'전체 프로젝트'}</b></div><div class="ahk-stat"><span>자동화</span><b>${autos}</b></div><div class="ahk-stat"><span>긴급 종료</span><b>${esc(formatHotkey(state.runtimeSettings.stopHotkey))}</b></div><div class="ahk-stat"><span>코드</span><b>${code.split(/\r?\n/).length} lines</b></div>`;const cls=errors.length?'bad':warns.length?'warn':'good',title=errors.length?`오류 ${errors.length}개${warns.length?` · 경고 ${warns.length}개`:''}`:warns.length?`경고 ${warns.length}개`:'빌드 준비 완료',list=errors.length?[...errors,...warns]:warns,detailHtml=list.length?list.slice(0,12).map(x=>`<div style="margin-top:2px">• <b>${esc(x.where)}</b>: ${esc(x.msg)}</div>`).join('')+(list.length>12?`<div style="margin-top:2px">… 외 ${list.length-12}건</div>`:''):'전역 단축키 충돌검사를 통과했습니다.';o.querySelector('#ahkHealth14').innerHTML=`<div class="ahk-health ${cls}"><span class="ahk-health-dot"></span><div><strong>${esc(title)}</strong><div style="font-size:10px;line-height:1.5;margin-top:2px">${detailHtml}</div></div></div>`;o.querySelectorAll('[data-scope]').forEach(b=>b.classList.toggle('active',b.dataset.scope===scope));o.querySelector('#ahkCodeName14').textContent=fileName14(scope);o.querySelector('#ahkCodeSize14').textContent=(new Blob([code]).size/1024).toFixed(1)+' KB';o.querySelector('#ahkCode14').textContent=code;o.querySelector('#ahkSave14').disabled=!!errors.length};
     o.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;draw()});o.querySelector('.ahk-close').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#ahkSave14').onclick=()=>saveAHK14(scope);o.querySelector('#ahkRuntime14').onclick=openRuntimeSettings14;o.querySelector('#ahkCopy14').onclick=async()=>{try{await navigator.clipboard.writeText(buildAHK14(scope));toast('AHK 코드를 복사했습니다.','good')}catch{toast('브라우저에서 복사를 허용해주세요.','warn')}};draw();
   }
@@ -10167,7 +10164,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.0').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.3.1').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -12084,10 +12081,10 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     const titleEl=brand.querySelector('.brand-copy strong');
     const subEl=brand.querySelector('.brand-copy small');
     if(titleEl)titleEl.textContent='yzy-1HK';
-    if(subEl)subEl.textContent='v2.2';
-    document.title='yzy-1HK 2.2';
-    document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent='2.2');
-    const st=document.querySelector('.statusbar .status-pill.good b');if(st)st.textContent='2.2';
+    if(subEl)subEl.textContent='v2.3';
+    document.title='yzy-1HK 2.3';
+    document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent='2.3');
+    const st=document.querySelector('.statusbar .status-pill.good b');if(st)st.textContent='2.3';
   }
 
   function mountControls(){
@@ -13734,28 +13731,88 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 
 
 <style id="easy1hk-230-ac-style">
-.ac23-lt-textarea{width:100%;min-height:360px;resize:vertical;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface, #fff);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.65;outline:none;transition:border-color .15s,box-shadow .15s}
-.ac23-lt-textarea:focus{border-color:var(--primary, #3b82f6);box-shadow:0 0 0 3px rgba(59,130,246,.14)}
-.ac23-unit-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.ac23-unit-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
-.ac23-unit-btn:hover{border-color:var(--primary, #3b82f6)}
-.ac23-unit-btn.active{border-color:var(--primary, #3b82f6);background:rgba(59,130,246,.08);box-shadow:0 0 0 1px rgba(59,130,246,.2)}
-.ac23-unit-btn b{font-size:13px}
-.ac23-unit-btn span{font-size:11.5px;color:var(--muted)}
-.ac23-preview-wrap{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2, #f8fafc);border:1px dashed var(--border)}
-.ac23-preview-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+/* Sidebar: distinct Short-Term card + clean 2-line Long-Term items */
+.ac23-side-section{padding:10px 10px 6px}
+.ac23-side-shortterm{width:100%;display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:11px;border:1.5px solid rgba(59,130,246,.28);background:linear-gradient(135deg,rgba(59,130,246,.09),rgba(99,102,241,.07));color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
+.ac23-side-shortterm:hover{border-color:rgba(59,130,246,.55);background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(99,102,241,.11))}
+.ac23-side-shortterm.active{border-color:#2563eb;background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(79,70,229,.12));box-shadow:0 2px 8px rgba(37,99,235,.14)}
+.ac23-side-shortterm-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.ac23-side-shortterm-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1d4ed8}
+.ac23-side-shortterm-sub{font-size:11px;color:var(--muted);line-height:1.35}
+.ac23-lt-list{display:flex;flex-direction:column;gap:4px;padding:6px 10px 12px}
+.ac23-side-item{width:100%;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;text-align:left;transition:all .14s}
+.ac23-side-item:hover{background:var(--surface-2, #f1f5f9);border-color:var(--border)}
+.ac23-side-item.active{background:var(--surface, #fff);border-color:var(--primary, #3b82f6);box-shadow:0 1px 4px rgba(15,23,42,.06)}
+.ac23-side-item.off{opacity:.58}
+.ac23-side-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.ac23-side-item-top strong{font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac23-side-item-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Main cards & hero */
+.ac23-hero{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(59,130,246,.22);background:linear-gradient(135deg,rgba(59,130,246,.07),rgba(99,102,241,.04));margin-bottom:14px}
+.ac23-hero-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#2563eb;color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.22)}
+.ac23-hero-meta{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.ac23-hero-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ac23-hero-title b{font-size:15px;font-weight:750;color:var(--text)}
+.ac23-ver-pill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(37,99,235,.14);color:#1d4ed8}
+.ac23-hero-sub{font-size:12px;color:var(--muted)}
+.ac23-card{padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface, #fff);margin-bottom:14px}
+.ac23-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.ac23-card-head-l{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.ac23-card-head-txt{display:flex;flex-direction:column;gap:2px}
+.ac23-card-head-txt h3{margin:0;font-size:14.5px;font-weight:750;line-height:1.3}
+.ac23-card-head-txt p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+
+/* 2x2 balanced hotkey grid */
+.ac23-hk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:780px){.ac23-hk-grid{grid-template-columns:1fr}}
+.ac23-hk-item{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:11px;border:1px solid var(--border);border-left:3px solid #3b82f6;background:var(--surface-2, #f8fafc)}
+.ac23-hk-item-head{display:flex;flex-direction:column;gap:3px}
+.ac23-hk-item-head b{font-size:13px;font-weight:700;color:var(--text)}
+.ac23-hk-item-head span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ac23-hk-row{display:flex;gap:6px;align-items:center}
+
+/* 2x3 balanced option grid */
+.ac23-opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media (max-width:680px){.ac23-opt-grid{grid-template-columns:1fr}}
+.ac23-opt-field{display:flex;flex-direction:column;gap:5px}
+.ac23-opt-field label{font-size:12px;font-weight:650;color:var(--muted)}
+.ac23-opt-field select,.ac23-opt-field input{height:38px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-size:13px;outline:none}
+.ac23-opt-field select:focus,.ac23-opt-field input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.ac23-guide-box{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);font-size:12px;line-height:1.7;color:var(--text)}
+.ac23-guide-box kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--border);background:var(--surface, #fff);font-size:11px;font-weight:700;font-family:inherit;box-shadow:0 1px 0 rgba(15,23,42,.08)}
+
+/* Long-term memory editor */
+.ac23-lt-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ac23-lt-textarea{width:100%;min-height:360px;resize:vertical;padding:13px 15px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.68;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.ac23-lt-textarea:focus{border-color:#3b82f6;background:var(--surface, #fff);box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+.ac23-unit-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:7px}
+@media (max-width:640px){.ac23-unit-seg{grid-template-columns:1fr}}
+.ac23-unit-btn{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface-2, #f8fafc);color:var(--text);cursor:pointer;text-align:left;transition:all .15s}
+.ac23-unit-btn:hover{border-color:#3b82f6}
+.ac23-unit-btn.active{border-color:#2563eb;background:rgba(59,130,246,.08);box-shadow:0 0 0 1px rgba(37,99,235,.18)}
+.ac23-radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);margin-top:2px;flex-shrink:0;position:relative;transition:all .15s}
+.ac23-unit-btn.active .ac23-radio-dot{border-color:#2563eb}
+.ac23-unit-btn.active .ac23-radio-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#2563eb}
+.ac23-unit-copy{display:flex;flex-direction:column;gap:2px}
+.ac23-unit-copy b{font-size:13px}
+.ac23-unit-copy span{font-size:11.5px;color:var(--muted)}
+.ac23-preview-wrap{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--surface-2, #f8fafc);border:1px dashed var(--border)}
+.ac23-preview-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:7px}
 .ac23-preview-chips{display:flex;flex-wrap:wrap;gap:5px}
-.ac23-chip{display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--surface, #fff);border:1px solid var(--border);font-size:11.5px;color:var(--text)}
-.ac23-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;background:rgba(59,130,246,.12);color:#2563eb}
-.ac23-badge.phrase{background:rgba(139,92,246,.12);color:#7c3aed}
-.ac23-hk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
-.ac23-hk-item{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2, #f8fafc)}
-.ac23-hk-item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.ac23-hk-item-head b{font-size:12.5px}
-.ac23-hk-item-head span{font-size:11px;color:var(--muted)}
-[data-theme="dark"] .ac23-lt-textarea,[data-theme="dark"] .ac23-chip{background:#181c24}
-[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-hk-item{background:#131720}
-[data-theme="dark"] #ac23NavTabs{background:#1a1f2b!important}
+.ac23-chip{display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:6px;background:var(--surface, #fff);border:1px solid var(--border);font-size:11.5px;color:var(--text)}
+.ac23-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:750;flex-shrink:0;background:rgba(59,130,246,.13);color:#1d4ed8}
+.ac23-badge.phrase{background:rgba(139,92,246,.13);color:#6d28d9}
+.ac23-badge.off{background:rgba(100,116,139,.15);color:var(--muted)}
+.ac23-badge.green{background:rgba(16,185,129,.13);color:#047857}
+
+/* Dark theme overrides */
+[data-theme="dark"] .ac23-card,[data-theme="dark"] .ac23-side-item.active,[data-theme="dark"] .ac23-chip,[data-theme="dark"] .ac23-guide-box kbd{background:#181c24}
+[data-theme="dark"] .ac23-hk-item,[data-theme="dark"] .ac23-opt-field select,[data-theme="dark"] .ac23-opt-field input,[data-theme="dark"] .ac23-unit-btn,[data-theme="dark"] .ac23-preview-wrap,[data-theme="dark"] .ac23-lt-textarea{background:#131720}
+[data-theme="dark"] .ac23-lt-textarea:focus{background:#181c24}
+[data-theme="dark"] .ac23-side-shortterm-title,[data-theme="dark"] .ac23-ver-pill,[data-theme="dark"] .ac23-badge{color:#93c5fd}
+[data-theme="dark"] .ac23-badge.phrase{color:#c4b5fd}
+[data-theme="dark"] .ac23-badge.green{color:#6ee7b7}
 </style>
 
 <script type="text/plain" id="autoCompleteAhkSource23">
@@ -15213,42 +15270,37 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
       $('#statusNodes').textContent=`장기기억 ${allLt.length}개`;
     }
 
-    const tCfg=$('#ac23TabConfig'),tLt=$('#ac23TabLongTerm');
-    const isDark=document.documentElement.getAttribute('data-theme')==='dark';
-    const styleTab=(btn,active)=>{
-      if(!btn)return;
-      btn.style.background=active?(isDark?'#2b3344':'#fff'):'transparent';
-      btn.style.color=active?(isDark?'#f8fafc':'#0f172a'):'var(--muted)';
-      btn.style.boxShadow=active?'0 1px 2px rgba(15,23,42,.08)':'none';
-    };
-    styleTab(tCfg,acUI.tab==='config');
-    styleTab(tLt,acUI.tab==='longterm');
+    // Short-term distinct button at top of sidebar
+    const stSlot=$('#ac23ShortTermSlot');
+    if(stSlot){
+      const cfgActive=acUI.tab==='config';
+      stSlot.innerHTML=`<button type="button" class="ac23-side-shortterm${cfgActive?' active':''}" id="ac23ShortTermBtn">
+        <div class="ac23-side-shortterm-top">
+          <span class="ac23-side-shortterm-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>단기기억 · 설정</span>
+          <span class="ac23-badge${isOn?'':' off'}">${isOn?'ON':'OFF'}</span>
+        </div>
+        <div class="ac23-side-shortterm-sub">단축키 4종 · 화면 OCR · 팝업 옵션</div>
+      </button>`;
+      $('#ac23ShortTermBtn')?.addEventListener('click',()=>{
+        acUI.tab='config';layout.classList.remove('list-open');renderAutoComplete23();
+      });
+    }
 
+    // Long-term items list (clean 2-line layout)
     const sideList=$('#ac23SideList');
     if(sideList){
-      const cfgActive=acUI.tab==='config';
-      const ltHtml=ac.longTerm.map(lt=>{
+      sideList.innerHTML=ac.longTerm.map(lt=>{
         const cnt=extractLongTermItems23(lt,ac.options.minTokenLen).length;
         const active=acUI.tab==='longterm'&&acUI.ltId===lt.id;
         const unitLbl=lt.unit==='phrase'?'구':'어절';
-        return `<button type="button" class="files-item${active?' active':''}${lt.enabled===false?' off':''}" data-ac-lt="${esc(lt.id)}">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%">
-            <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lt.name)}</strong>
+        return `<button type="button" class="ac23-side-item${active?' active':''}${lt.enabled===false?' off':''}" data-ac-lt="${esc(lt.id)}">
+          <div class="ac23-side-item-top">
+            <strong>${esc(lt.name)}</strong>
             <span class="ac23-badge${lt.unit==='phrase'?' phrase':''}">${unitLbl}</span>
           </div>
-          <small>${cnt}개 항목${lt.enabled===false?' · OFF':''}</small>
+          <div class="ac23-side-item-sub">${cnt}개 항목${lt.enabled===false?' · OFF':''}</div>
         </button>`;
       }).join('');
-      sideList.innerHTML=`<button type="button" class="files-item${cfgActive?' active':''}" data-ac-cfg="1" style="margin-bottom:8px">
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
-          <strong>단기기억 · 동작 설정</strong>
-          <span class="ac23-badge">${isOn?'ON':'OFF'}</span>
-        </div>
-        <small>단축키 4종 · OCR · 팝업 옵션</small>
-      </button>${ltHtml}`;
-      sideList.querySelector('[data-ac-cfg]')?.addEventListener('click',()=>{
-        acUI.tab='config';layout.classList.remove('list-open');renderAutoComplete23();
-      });
       $$('[data-ac-lt]',sideList).forEach(b=>b.onclick=()=>{
         acUI.tab='longterm';acUI.ltId=b.dataset.acLt;layout.classList.remove('list-open');renderAutoComplete23();
       });
@@ -15262,30 +15314,32 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     if(!ed)return;
 
     if(acUI.tab==='config'){
-      $('#ac23Kicker').textContent='AUTO COMPLETE · SHORT-TERM & OPTIONS';
-      $('#ac23PageTitle').textContent='자동완성 · 단기기억 & 설정';
+      $('#ac23Kicker').textContent='AUTO COMPLETE · SHORT-TERM & SETTINGS';
+      $('#ac23PageTitle').textContent='단기기억 · 동작 설정';
       $('#ac23PageDesc').textContent='선택 텍스트 복사나 화면 드래그 OCR로 단기기억 풀을 채우고, 장기기억 풀과 함께 실시간 자동완성합니다.';
       const o=ac.options;
       ed.innerHTML=`
-        ${!isOn?`<div class="files-warning">현재 <b>자동완성</b>이 <b>OFF</b> 상태입니다. ON으로 켜면 생성되는 AHK 스크립트에 자동완성이 포함됩니다.</div>`:''}
-        <section class="files-hero-card wf23-hero">
-          <span class="files-hero-icon wf23-hero-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-          <div class="files-hero-meta" style="flex:1">
-            <b>실시간 한글·영문 자동완성 (v2.3)</b>
-            <span>장기기억 ${ac.longTerm.filter(x=>x.enabled!==false).length}개 창 · ${allLt.length}개 항목 등록됨</span>
+        ${!isOn?`<div class="files-warning" style="margin-bottom:12px">현재 <b>자동완성</b>이 <b>OFF</b> 상태입니다. ON으로 켜면 생성되는 AHK 스크립트에 자동완성이 포함됩니다.</div>`:''}
+        <section class="ac23-hero">
+          <span class="ac23-hero-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <div class="ac23-hero-meta">
+            <div class="ac23-hero-title"><b>실시간 한글·영문 자동완성</b><span class="ac23-ver-pill">v2.3</span></div>
+            <div class="ac23-hero-sub">장기기억 ${ac.longTerm.filter(x=>x.enabled!==false).length}개 창 · 총 ${allLt.length}개 항목 등록됨</div>
           </div>
           <label class="files-switch"><input type="checkbox" id="ac23EnabledChk" ${isOn?'checked':''}>${isOn?'사용 중':'꺼짐'}</label>
         </section>
 
-        <section class="files-card wf23-card">
-          <div class="wf23-head">
-            <span class="wf23-badge blue">단기기억</span>
-            <div class="wf23-head-txt">
-              <h3>단기기억 단축키</h3>
-              <span>작업 중 필요한 텍스트나 화면 글자를 임시 기억해 자동완성합니다. 리더키도 지정할 수 있습니다.</span>
+        <section class="ac23-card">
+          <div class="ac23-card-head">
+            <div class="ac23-card-head-l">
+              <span class="ac23-badge" style="margin-top:2px">단기기억</span>
+              <div class="ac23-card-head-txt">
+                <h3>단기기억 단축키</h3>
+                <p>작업 중 필요한 텍스트나 화면 글자를 임시 기억해 자동완성합니다. 보조 단축키·리더키도 지정할 수 있습니다.</p>
+              </div>
             </div>
           </div>
-          <div class="ac23-hk-grid" style="margin-top:10px">
+          <div class="ac23-hk-grid">
             ${AC_HK_DEFS.map(d=>{
               const hk=ac.hotkeys[d.id]||EMPTY_HK(),hk2=ac.hotkeys2[d.id]||EMPTY_HK();
               const set=hasHk23(hk),set2=hasHk23(hk2);
@@ -15294,63 +15348,65 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               const cf2=isOn&&set2?findHotkeyConflict(hk2,`__ac23_2_${d.id}__`):null;
               return `<div class="ac23-hk-item">
                 <div class="ac23-hk-item-head"><b>${esc(d.label)}</b><span>${esc(d.desc)}</span></div>
-                <div style="display:flex;gap:6px;align-items:center">
-                  <button type="button" class="files-shortcut-button" style="flex:1" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>설정</em></button>
-                  <button type="button" class="btn" data-ac-clear="${d.id}" ${set?'':'disabled'}>해제</button>
-                  ${!set2?`<button type="button" class="btn" data-ac-add2="${d.id}" title="보조 단축키 추가" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
+                <div>
+                  <div class="ac23-hk-row">
+                    <button type="button" class="files-shortcut-button" style="flex:1" data-ac-pick="${d.id}">${ICONS.keyboard}<b>${esc(txt)}</b><em>설정</em></button>
+                    <button type="button" class="btn" data-ac-clear="${d.id}" ${set?'':'disabled'}>해제</button>
+                    ${!set2?`<button type="button" class="btn" data-ac-add2="${d.id}" title="보조 단축키 추가" style="padding:0 9px;font-weight:700;min-width:30px">+</button>`:''}
+                  </div>
+                  ${set2?`<div class="ac23-hk-row" style="margin-top:6px">
+                    <span style="font-size:10px;font-weight:700;color:var(--muted);padding:0 4px">보조</span>
+                    <button type="button" class="files-shortcut-button" style="flex:1;min-height:32px;padding:4px 10px" data-ac-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>설정</em></button>
+                    <button type="button" class="btn" data-ac-clear2="${d.id}" style="padding:0 9px;min-width:30px">×</button>
+                  </div>`:''}
+                  ${cf?`<div class="files-warning" style="margin-top:6px">충돌 · ${esc(cf.g?.name||'')} / ${esc(cf.a?.name||'')}</div>`:''}
+                  ${cf2?`<div class="files-warning" style="margin-top:6px">보조 충돌 · ${esc(cf2.g?.name||'')} / ${esc(cf2.a?.name||'')}</div>`:''}
                 </div>
-                ${set2?`<div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-                  <span style="font-size:10px;font-weight:700;color:var(--muted);padding:0 4px">보조</span>
-                  <button type="button" class="files-shortcut-button" style="flex:1;min-height:32px;padding:4px 10px" data-ac-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>설정</em></button>
-                  <button type="button" class="btn" data-ac-clear2="${d.id}" style="padding:0 9px;min-width:30px">×</button>
-                </div>`:''}
-                ${cf?`<div class="files-warning" style="margin-top:6px">충돌 · ${esc(cf.g?.name||'')} / ${esc(cf.a?.name||'')}</div>`:''}
-                ${cf2?`<div class="files-warning" style="margin-top:6px">보조 충돌 · ${esc(cf2.g?.name||'')} / ${esc(cf2.a?.name||'')}</div>`:''}
               </div>`;
             }).join('')}
           </div>
         </section>
 
-        <section class="files-card wf23-card">
-          <div class="wf23-head" style="justify-content:space-between">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span class="wf23-badge green">옵션</span>
-              <div class="wf23-head-txt">
+        <section class="ac23-card">
+          <div class="ac23-card-head">
+            <div class="ac23-card-head-l">
+              <span class="ac23-badge green" style="margin-top:2px">옵션</span>
+              <div class="ac23-card-head-txt">
                 <h3>인출 · 매칭 · 팝업 설정</h3>
-                <span>단기기억 인출 단위, 검색 방식, 팝업 크기 및 OCR 언어를 조정합니다.</span>
+                <p>단기기억 인출 단위, 검색 방식, 팝업 크기 및 WinRT OCR 언어를 조정합니다.</p>
               </div>
             </div>
-            <button type="button" class="btn" id="ac23ResetOpts">기본값 복원</button>
+            <button type="button" class="btn" id="ac23ResetOpts" style="flex-shrink:0">기본값 복원</button>
           </div>
-          <div class="files-grid" style="margin-top:10px">
-            <div class="files-field">
-              <span>단기기억 인출 단위</span>
+          <div class="ac23-opt-grid">
+            <div class="ac23-opt-field">
+              <label for="ac23OptRecallUnit">단기기억 인출 단위</label>
               <select id="ac23OptRecallUnit">
                 <option value="word" ${o.recallUnit==='word'?'selected':''}>어절 단위 (공백 분리 · 기본)</option>
                 <option value="full" ${o.recallUnit==='full'?'selected':''}>통째 항목 (저장한 문장 그대로)</option>
               </select>
             </div>
-            <div class="files-field">
-              <span>매칭 방식</span>
+            <div class="ac23-opt-field">
+              <label for="ac23OptMatchMode">매칭 방식</label>
               <select id="ac23OptMatchMode">
                 <option value="contains" ${o.matchMode==='contains'?'selected':''}>중간글자 포함 (첫글자 우선 · 기본)</option>
                 <option value="prefix" ${o.matchMode==='prefix'?'selected':''}>앞글자 일치만</option>
               </select>
             </div>
-            <div class="files-field">
-              <span>최소 인출 글자 수 (1~5)</span>
+            <div class="ac23-opt-field">
+              <label for="ac23OptMinLen">최소 인출 글자 수 (1~5)</label>
               <input type="number" id="ac23OptMinLen" min="1" max="5" value="${o.minTokenLen}">
             </div>
-            <div class="files-field">
-              <span>팝업 최대 표시 개수 (3~20)</span>
+            <div class="ac23-opt-field">
+              <label for="ac23OptMaxRes">팝업 최대 표시 개수 (3~20)</label>
               <input type="number" id="ac23OptMaxRes" min="3" max="20" value="${o.maxResults}">
             </div>
-            <div class="files-field">
-              <span>팝업 너비 (px · 96 DPI 기준)</span>
+            <div class="ac23-opt-field">
+              <label for="ac23OptWidth">팝업 너비 (px · 96 DPI 기준)</label>
               <input type="number" id="ac23OptWidth" min="200" max="600" step="10" value="${o.popupWidth}">
             </div>
-            <div class="files-field">
-              <span>WinRT OCR 언어</span>
+            <div class="ac23-opt-field">
+              <label for="ac23OptOcrLang">WinRT OCR 언어</label>
               <select id="ac23OptOcrLang">
                 <option value="ko" ${o.ocrLang==='ko'?'selected':''}>한국어 (ko)</option>
                 <option value="en" ${o.ocrLang==='en'?'selected':''}>영어 (en)</option>
@@ -15359,9 +15415,9 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
               </select>
             </div>
           </div>
-          <div class="wf23-solo-guide" style="margin-top:12px">
-            <b>사용법</b> · 입력 중 후보 팝업이 뜨면 <b>↑ / ↓</b>로 이동, <b>Tab / Enter / 클릭</b>으로 확정, <b>Esc</b>로 닫습니다.<br>
-            <b>장기기억 보호</b> · <b>단기기억 초기화</b>를 눌러도 yzy-1HK에서 입력한 <b>장기기억 풀</b>은 유지됩니다.
+          <div class="ac23-guide-box">
+            <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, <kbd>Tab</kbd> <kbd>Enter</kbd> 클릭 확정, <kbd>Esc</kbd> 닫기<br>
+            <b>장기기억 보호</b> · 단기기억 초기화를 실행해도 yzy-1HK에 저장한 <b>장기기억 풀</b>은 그대로 유지됩니다.
           </div>
         </section>`;
 
@@ -15427,38 +15483,42 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     };
 
     ed.innerHTML=`
-      <section class="files-card wf23-card">
-        <div class="files-grid">
-          <div class="files-field">
-            <span>장기기억 창 이름</span>
+      <section class="ac23-card">
+        <div class="ac23-lt-top-row">
+          <div class="ac23-opt-field" style="flex:1;min-width:220px">
+            <label for="ac23LtName">장기기억 창 이름</label>
             <input type="text" id="ac23LtName" value="${esc(lt.name)}" placeholder="예: 업무 용어, 자주 쓰는 문장">
           </div>
-          <div class="files-field" style="display:flex;align-items:flex-end;justify-content:flex-end">
-            <label class="files-switch"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}>${lt.enabled!==false?'사용 중':'꺼짐'}</label>
-          </div>
+          <label class="files-switch" style="height:38px;display:inline-flex;align-items:center"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}>${lt.enabled!==false?'사용 중':'꺼짐'}</label>
         </div>
-        <div style="margin-top:12px">
-          <span style="font-size:12px;font-weight:700;color:var(--muted)">구분 단위 선택</span>
+        <div style="margin-top:14px">
+          <span style="font-size:12px;font-weight:650;color:var(--muted)">구분 단위 선택</span>
           <div class="ac23-unit-seg">
             <button type="button" class="ac23-unit-btn${lt.unit==='word'?' active':''}" data-ac-unit="word">
-              <b>어절 단위 (기본값)</b>
-              <span>스페이스 · 줄바꿈으로 구분해 단어별로 자동완성</span>
+              <span class="ac23-radio-dot"></span>
+              <div class="ac23-unit-copy">
+                <b>어절 단위 (기본값)</b>
+                <span>스페이스 · 줄바꿈으로 구분해 단어별로 자동완성</span>
+              </div>
             </button>
             <button type="button" class="ac23-unit-btn${lt.unit==='phrase'?' active':''}" data-ac-unit="phrase">
-              <b>구 단위 (줄바꿈 구분)</b>
-              <span>한 줄 전체를 하나의 구/문장으로 자동완성</span>
+              <span class="ac23-radio-dot"></span>
+              <div class="ac23-unit-copy">
+                <b>구 단위 (줄바꿈 구분)</b>
+                <span>한 줄 전체를 하나의 구/문장으로 자동완성</span>
+              </div>
             </button>
           </div>
         </div>
       </section>
 
-      <section class="files-card wf23-card">
-        <div class="wf23-head" style="justify-content:space-between;margin-bottom:8px">
-          <div>
-            <h3 style="margin:0;font-size:14px">장기기억 텍스트 입력</h3>
-            <span style="font-size:12px;color:var(--muted)">${lt.unit==='phrase'?'한 줄에 하나씩 구·문장을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</span>
+      <section class="ac23-card">
+        <div class="ac23-card-head" style="margin-bottom:12px">
+          <div class="ac23-card-head-txt">
+            <h3>장기기억 텍스트 입력</h3>
+            <p>${lt.unit==='phrase'?'한 줄에 하나씩 구·문장을 입력하세요. 빈 줄은 자동으로 무시됩니다.':'문서나 용어 목록을 자유롭게 붙여넣으세요. 공백/줄바꿈 단위로 어절이 자동 추출됩니다.'}</p>
           </div>
-          <button type="button" class="btn" id="ac23LtClearText">내용 비우기</button>
+          <button type="button" class="btn" id="ac23LtClearText" style="flex-shrink:0">내용 비우기</button>
         </div>
         <textarea class="ac23-lt-textarea" id="ac23LtText" placeholder="${lt.unit==='phrase'?'예:\n확인 후 회신드리겠습니다.\n첨부파일 확인 부탁드립니다.\n감사합니다.':'예: 예산결산특별위원회 지방재정법 추경예산안 세출예산 ...'}">${esc(lt.text)}</textarea>
         <div class="ac23-preview-wrap" id="ac23LtPreview">${renderPreviewHtml(items)}</div>
@@ -15478,18 +15538,20 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     });
     const ta=$('#ac23LtText');
     let saveT=0;
+    const flushText=()=>{clearTimeout(saveT);commit(()=>{lt.text=ta.value},{render:false});markSaving();};
     ta.oninput=()=>{
       lt.text=ta.value;
       const curItems=extractLongTermItems23(lt,ac.options.minTokenLen);
       const pv=$('#ac23LtPreview');if(pv)pv.innerHTML=renderPreviewHtml(curItems);
-      const sideBtn=$(`[data-ac-lt="${CSS.escape(lt.id)}"] small`,layout);
-      if(sideBtn)sideBtn.textContent=`${curItems.length}개 항목${lt.enabled===false?' · OFF':''}`;
+      const sideSub=$(`[data-ac-lt="${CSS.escape(lt.id)}"] .ac23-side-item-sub`,layout);
+      if(sideSub)sideSub.textContent=`${curItems.length}개 항목${lt.enabled===false?' · OFF':''}`;
       const tot=collectAllLongTermItems23(ac).length;
       if(totBadge)totBadge.textContent=String(tot);
       if($('#statusNodes'))$('#statusNodes').textContent=`장기기억 ${tot}개`;
       clearTimeout(saveT);
-      saveT=setTimeout(()=>{commit(()=>{lt.text=ta.value},{render:false});markSaving();},350);
+      saveT=setTimeout(flushText,350);
     };
+    ta.onblur=flushText;
     $('#ac23LtClearText').onclick=()=>{
       if(!lt.text.trim())return;
       if(!confirm('이 장기기억 창의 텍스트를 모두 비울까요?'))return;
@@ -15507,8 +15569,6 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     commit(()=>{ac.enabled=next},{render:false});markSaving();renderAutoComplete23();
     toast(next?'자동완성 기능을 켰습니다.':'자동완성 기능을 껐습니다.',next?'good':'');
   });
-  $('#ac23TabConfig')?.addEventListener('click',()=>{acUI.tab='config';renderAutoComplete23();});
-  $('#ac23TabLongTerm')?.addEventListener('click',()=>{acUI.tab='longterm';renderAutoComplete23();});
   $('#ac23MobileList')?.addEventListener('click',()=>layout?.classList.toggle('list-open'));
   $('#ac23LtAdd')?.addEventListener('click',()=>{
     const ac=ensureAutoComplete23();
@@ -15610,6 +15670,30 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     ].join('\r\n');
     return code+initBlock;
   };
+
+  // Extend AHK generation issues check for AutoComplete hotkeys
+  const api23=window.easy1HK13;
+  if(api23&&typeof api23.generationIssues==='function'){
+    const baseGenIssues23=api23.generationIssues;
+    api23.generationIssues=function(scope='all'){
+      const list=baseGenIssues23(scope).slice();
+      if(scope!=='all')return list;
+      const ac=ensureAutoComplete23();
+      if(ac.enabled===false)return list;
+      const stop=state.runtimeSettings?.stopHotkey;
+      for(const d of AC_HK_DEFS){
+        for(const [idx,hk] of [[1,ac.hotkeys?.[d.id]],[2,ac.hotkeys2?.[d.id]]]){
+          if(!hasHk23(hk))continue;
+          const where=`자동완성 · ${d.label}${idx===2?' (보조)':''}`;
+          if(typeof hotkeysConflict15==='function'&&stop&&hotkeysConflict15(hk,stop))
+            list.push({level:'error',where,msg:'긴급 종료 키와 겹칩니다.'});
+          if(typeof isBarePause14==='function'&&isBarePause14(hk))
+            list.push({level:'error',where,msg:'Pause는 보조 긴급 종료 키로 이미 예약되어 있습니다.'});
+        }
+      }
+      return list;
+    };
+  }
 
   window.ensureAutoComplete23=ensureAutoComplete23;
   ensureAutoComplete23();
