@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.12</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.13</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5592,7 +5592,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.12').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.13').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10255,7 +10255,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.12').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.13').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14654,11 +14654,12 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         tier2 := []  ; 중간 어절의 글자 시작 위치 일치
         tier3 := []  ; 기타 자모 부분 일치
 
+        qStroke := StrLen(query)
         qSylls := this.BuildSyllables(query)
         qLen := qSylls.Length
         isPrefixOnly := (this.Config.MatchMode == "prefix")
         for item in this.RecallItems {
-            if (item.HasOwnProp("minQ") && qLen < item.minQ)
+            if (item.HasOwnProp("minQ") && qStroke < item.minQ)
                 continue
             if isPrefixOnly {
                 if (InStr(item.jamo, query) == 1 || (item.cjamo != "" && InStr(item.cjamo, query) == 1))
@@ -14734,7 +14735,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
                     qJamos.Push(StrLower(qs.raw))
                 tier4 := []
                 for item in this.RecallItems {
-                    if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen || (item.HasOwnProp("minQ") && qLen < item.minQ))
+                    if (seenOut.Has(item.text) || !IsObject(item.syls) || item.syls.Length < qLen || (item.HasOwnProp("minQ") && qStroke < item.minQ))
                         continue
                     sArr := item.syls
                     sLen := sArr.Length
@@ -15993,14 +15994,14 @@ $Esc::E1_AutoComplete.HidePopup()
             <label for="ac23LtName">장기기억 창 이름</label>
             <input type="text" id="ac23LtName" value="${esc(lt.name)}" placeholder="예: 업무 용어, 자주 쓰는 문장">
           </div>
-          <div class="ac23-opt-field" style="width:165px;flex-shrink:0">
-            <label for="ac23LtMinLen">최소 인출 글자 수</label>
+          <div class="ac23-opt-field" style="width:185px;flex-shrink:0">
+            <label for="ac23LtMinLen">최소 인출 입력 (타수)</label>
             <select id="ac23LtMinLen">
-              <option value="1" ${(lt.minTriggerLen||2)===1?'selected':''}>1글자부터</option>
-              <option value="2" ${(lt.minTriggerLen||2)===2?'selected':''}>2글자부터 (권장)</option>
-              <option value="3" ${(lt.minTriggerLen||2)===3?'selected':''}>3글자부터</option>
-              <option value="4" ${(lt.minTriggerLen||2)===4?'selected':''}>4글자부터</option>
-              <option value="5" ${(lt.minTriggerLen||2)===5?'selected':''}>5글자부터</option>
+              <option value="1" ${(lt.minTriggerLen||2)===1?'selected':''}>1타부터 (예: ㅇ)</option>
+              <option value="2" ${(lt.minTriggerLen||2)===2?'selected':''}>2타부터 · 권장 (예: 이)</option>
+              <option value="3" ${(lt.minTriggerLen||2)===3?'selected':''}>3타부터 (예: 잊)</option>
+              <option value="4" ${(lt.minTriggerLen||2)===4?'selected':''}>4타부터 (예: 이기)</option>
+              <option value="5" ${(lt.minTriggerLen||2)===5?'selected':''}>5타부터 (예: 이긴)</option>
             </select>
           </div>
           <label class="ac23-switch" style="height:38px"><input type="checkbox" id="ac23LtEnabled" ${lt.enabled!==false?'checked':''}><span class="ac23-switch-track"></span><span>${lt.enabled!==false?'사용 중':'꺼짐'}</span></label>
