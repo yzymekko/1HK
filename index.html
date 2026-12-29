@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.6</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.7</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -1146,7 +1146,7 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
     const grid=o.querySelector('#actionGrid'),inp=o.querySelector('#actionSearch');
     const ACTION_GROUPS=[
       {title:'화면 · 이미지',tone:'blue',keys:['imageClick','imageWait']},
-      {title:'마우스 · 키보드',tone:'slate',keys:['click','dblclick','move','scroll','text','key']},
+      {title:'마우스 · 키보드',tone:'slate',keys:['click','dblclick','move','scroll','contextMenu','text','key']},
       {title:'창 · 실행',tone:'indigo',keys:['run','stage','window','folderOpen','link']},
       {title:'클립보드',tone:'emerald',keys:['clipCopy','clipPaste','clipSave','clipRestore']},
       {title:'대기 · 메모',tone:'amber',keys:['wait','pageWait','comment']}
@@ -1158,6 +1158,7 @@ if(!localStorageOk){idbLoad().then(saved=>{if(saved&&Array.isArray(saved.groups)
       dblclick:'좌표를 두 번 클릭',
       move:'포인터를 좌표로 이동',
       scroll:'휠을 지정 방향으로 이동',
+      contextMenu:'우클릭 메뉴 항목 이름으로 클릭 (기타핫키 불러오기 지원)',
       text:'문자열을 그대로 입력',
       key:'키 또는 조합키 입력',
       run:'프로그램 또는 파일 실행',
@@ -1614,11 +1615,13 @@ body.module-view #addActionTop{display:none}
   ICONS.image='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m5 18 5-5 3 3 2-2 4 4"/></svg>';
   ICONS.link='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>';
   ICONS.target='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  ICONS.ctxMenu='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
 
   ACTIONS.window={name:'창 제어',icon:'window',desc:'창 활성화·최소화·이동·닫기',defaults:{action:'activate',targetMode:'active',target:'',x:0,y:0,w:1000,h:700,delay:150}};
   ACTIONS.pageWait={name:'페이지 준비 대기',icon:'page',desc:'대상 창이 준비될 때까지 기다림',defaults:{targetMode:'active',target:'',condition:'exist',timeout:10,interval:250,delay:0}};
   ACTIONS.imageWait={name:'화면 인식 대기',icon:'image',desc:'기준 이미지가 나타나거나 사라질 때까지 대기',defaults:{image:'',condition:'appear',timeout:15,variation:35,delay:0}};
   ACTIONS.imageClick={name:'이미지 클릭',icon:'target',desc:'화면에서 이미지를 찾아 정중앙 또는 지정 좌표를 클릭',defaults:{name:'이미지 클릭',assetId:'',filename:'',clickType:'left',clickMode:'center',offsetX:0,offsetY:0,variation:25,scope:'screen',region:{x1:0,y1:0,x2:1920,y2:1080},restoreMouse:true,retries:3,retryDelay:150,onNotFound:'stop',delay:100}};
+  ACTIONS.contextMenu={name:'우클릭 메뉴 선택',icon:'ctxMenu',desc:'기타핫키의 우클릭 메뉴 항목을 불러오거나 직접 지정해 클릭',defaults:{name:'우클릭 메뉴 선택',presetJobId:'',ctxTarget:'',ctxMatchMode:'partial',ctxUseSelection:true,ctxShiftRight:true,ctxDelayMs:250,onNotFound:'continue',delay:150}};
   ACTIONS.folderOpen={name:'파일·폴더 열기',icon:'folder',desc:'특정 파일이나 폴더를 열거나 기존 창 활성화',defaults:{targetKind:'folder',path:'',behavior:'reuse',delay:200}};
   ACTIONS.link={name:'링크 열기',icon:'link',desc:'URL을 지정 브라우저로 열기',defaults:{url:'',browser:'default',delay:300}};
 
@@ -1757,7 +1760,7 @@ body.module-view #addActionTop{display:none}
     o.onclick=e=>{if(e.target===o)o.remove()};
   }
 
-  const ADV=new Set(['window','pageWait','imageWait','imageClick','folderOpen','link']);
+  const ADV=new Set(['window','pageWait','imageWait','imageClick','contextMenu','folderOpen','link']);
   const oldDescribeV06=describeNode;
   describeNode=function(n){
     switch(n.type){
@@ -1765,6 +1768,31 @@ body.module-view #addActionTop{display:none}
       case'pageWait':{const t=n.targetMode==='active'?'현재 창':n.targetMode==='exe'?`APP ${n.target||'미지정'}`:`창 ${n.target||'미지정'}`;return`${t} · 최대 ${n.timeout||0}초`}
       case'imageWait':return`${n.image||'이미지 미지정'} · ${n.condition==='disappear'?'사라질 때':'나타날 때'}`;
       case'imageClick':{const a=findImageAsset1HK(n.assetId,n.filename);const fn=n.filename||a?.filename||'이미지 미지정';const ct={left:'좌클릭',double:'더블클릭',right:'우클릭',move:'이동'}[n.clickType]||'좌클릭';const cm=n.clickMode==='custom'?`(${n.offsetX||0},${n.offsetY||0})`:'정중앙';return`${fn} · ${ct} · ${cm}`}
+      case'contextMenu':{const ps=String(n.ctxTarget||'').split(/[>→]/).map(s=>s.trim()).filter(Boolean);const tgt=ps.length?ps.join(' → '):'메뉴 항목 미지정';const mm=n.ctxMatchMode==='regex'?'정규식일치':n.ctxMatchMode==='exact'?'완전일치':'부분일치';const md=n.ctxUseSelection!==false?'선택파일':'마우스';return`${tgt} · ${mm} · ${md}`}
+      case'contextMenu':{
+        const presets=[];
+        for(const fg of state.fileJobGroups||[]){
+          for(const j of fg.jobs||[]){
+            if(j.operation==='contextMenu'){
+              presets.push({id:j.id,groupName:fg.name||'기타핫키',job:j});
+            }
+          }
+        }
+        const presetOpts=[['','직접 입력 (또는 아래에서 기타핫키 불러오기)'],...presets.map(p=>[p.id,`[${p.groupName}] ${p.job.name||'우클릭 메뉴'} — ${p.job.ctxTarget||'미지정'}`])];
+        const mm=d.ctxMatchMode||'partial';
+        return `${field('동작 이름','name',d.name||'우클릭 메뉴 선택')}
+        ${selectField('기타핫키에서 불러오기','presetJobId',presetOpts,d.presetJobId||'')}
+        ${presets.length?'':'<div class="inspector-note" style="margin-top:-2px"><span>기타핫키에 등록된 「우클릭 메뉴 항목 선택」 작업이 없어도 아래에 직접 입력해 바로 쓸 수 있습니다.</span></div>'}
+        <div class="field"><label>${mm==='regex'?'대상 메뉴 정규식 패턴 (서브메뉴는 > 로 구분)':'대상 메뉴 항목 이름 (서브메뉴는 > 로 구분)'}</label><input class="input" data-field="ctxTarget" value="${esc(d.ctxTarget||'')}" placeholder="${mm==='regex'?'예: 에 압축 풀기$  또는  반디집 > 에 압축 풀기$':'예: 경로로 복사  또는  보안문서 관리 > 암호화 해제'}"></div>
+        <div class="grid2">
+          ${selectField('일치방식','ctxMatchMode',[['partial','부분일치 (권장)'],['regex','정규식일치'],['exact','완전일치']],mm)}
+          ${field('메뉴 열림 대기 (ms)','ctxDelayMs',d.ctxDelayMs??250,'number')}
+        </div>
+        ${mm==='regex'?`<div style="padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#f8fafc;font-size:11.5px;line-height:1.6;margin:4px 0 8px"><div style="font-weight:700;margin-bottom:3px">자주 쓰는 정규식 기호 3개만 알면 충분합니다</div><div><code>^</code> : 문장의 시작 (<code>^복사</code>)</div><div><code>$</code> : 문장의 끝 (<code>풀기$</code>)</div><div><code>.*</code> : 아무 글자나 여러 개</div></div>`:''}
+        <div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>선택한 파일·항목 기준 열기</b><span>마우스 위치와 무관하게 선택된 파일 위로 자동 이동해 클래식 상세 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmUseSelection" ${d.ctxUseSelection!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>
+        ${d.ctxUseSelection===false?`<div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>Shift + 우클릭 (상세 메뉴)</b><span>Win11 간소화 메뉴 대신 클래식 전체 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmShiftRight" ${d.ctxShiftRight!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>`:''}
+        ${selectField('못 찾았을 때','onNotFound',[['continue','계속 진행'],['stop','자동화 중단']],d.onNotFound||'continue')}`;
+      }
       case'folderOpen':{const k=n.targetKind==='file'?'파일':'폴더',m=n.behavior==='new'?'새 창':'창 활성화';return`${k} · ${n.path||'경로 미지정'} · ${m}`}
       case'link':return`${n.browser==='default'?'기본':n.browser} · ${n.url||'URL 미지정'}`;
       default:return oldDescribeV06(n);
@@ -1866,7 +1894,26 @@ body.module-view #addActionTop{display:none}
           if(a){d.filename=a.filename||d.filename;}
           openInspector(id,false);return;
         }
-        if(['targetMode','action','clickMode','scope'].includes(k))openInspector(id,false);
+        if(d.type==='contextMenu'&&k==='presetJobId'){
+          if(v){
+            let hit=null;
+            for(const fg of state.fileJobGroups||[]){
+              const f=(fg.jobs||[]).find(j=>j.id===v&&j.operation==='contextMenu');
+              if(f){hit=f;break;}
+            }
+            if(hit){
+              d.ctxTarget=hit.ctxTarget||'';
+              d.ctxMatchMode=hit.ctxMatchMode||(hit.ctxExact?'exact':'partial');
+              d.ctxUseSelection=hit.ctxUseSelection!==false;
+              d.ctxShiftRight=hit.ctxShiftRight!==false;
+              d.ctxDelayMs=Math.max(50,Math.min(3000,Number(hit.ctxDelayMs)||250));
+              if(!d.name||d.name==='우클릭 메뉴 선택'||d._presetSynced)d.name=hit.name||'우클릭 메뉴 선택';
+              d._presetSynced=true;
+            }
+          }
+          openInspector(id,false);return;
+        }
+        if(['targetMode','action','clickMode','scope','ctxMatchMode'].includes(k))openInspector(id,false);
       });
     });
     $$('[data-seg-field]',$('#inspectorBody')).forEach(btn=>btn.addEventListener('click',()=>{ui.inspectorDraft[btn.dataset.segField]=btn.dataset.segVal;openInspector(id,false)}));
@@ -1935,6 +1982,11 @@ body.module-view #addActionTop{display:none}
         if(a?.dataUrl)openImageCoordModal1HK(a,d,r=>{Object.assign(d,r);openInspector(id,false)});
       };
       if(rmChk)rmChk.onchange=()=>{d.restoreMouse=rmChk.checked};
+    }
+    if(d.type==='contextMenu'){
+      const uChk=$('#cmUseSelection'),sChk=$('#cmShiftRight');
+      if(uChk)uChk.onchange=()=>{d.ctxUseSelection=uChk.checked;openInspector(id,false);};
+      if(sChk)sChk.onchange=()=>{d.ctxShiftRight=sChk.checked;};
     }
     $('#inspectorSave').onclick=()=>{const draft=clone(ui.inspectorDraft);commit(()=>{const x=locate6(id);if(x)x.array[x.index]=draft});closeInspector();toast(`${ACTIONS[d.type].name} 설정을 저장했습니다.`,'good')};
     $('#inspectorDelete').onclick=()=>{if(confirm(`이 「${ACTIONS[d.type].name}」 동작을 삭제할까요?`)){commit(()=>{const x=locate6(id);if(x)x.array.splice(x.index,1);ui.selectedNodeIds?.delete(id)});closeInspector();toast('삭제했습니다.')}};
@@ -3102,7 +3154,9 @@ body.module-view #addActionTop{display:none}
         if(n.type==='folderOpen'&&!String(n.path||'').trim())add('error',p,`${n.targetKind==='file'?'파일':'폴더'} 경로가 비어 있습니다.`);
         if(n.type==='link'&&!String(n.url||'').trim())add('error',p,'URL이 비어 있습니다.');
         if(n.type==='imageWait'&&!String(n.image||'').trim())add('error',p,'기준 이미지가 비어 있습니다.');
+        if(n.type==='contextMenu')hasCtxMenuNode=true;
         if(n.type==='imageClick'){const a=window.findImageAsset1HK?.(n.assetId,n.filename);if(!String(n.filename||a?.filename||'').trim())add('error',p,'이미지 파일이 지정되지 않았습니다.');}
+        if(n.type==='contextMenu'&&!String(n.ctxTarget||'').trim())add('error',p,'대상 메뉴 항목 이름이 비어 있습니다.');
         if(['clipSave','clipRestore'].includes(n.type)&&!String(n.varName||'').trim())add('error',p,'클립보드 보관 이름이 비어 있습니다.');
       });
     }
@@ -3275,6 +3329,16 @@ body.module-view #addActionTop{display:none}
         const call=`E1_ImageClick({ ${props.join(', ')} })`;
         if(n.onNotFound==='continue')out.push(I+call);
         else{out.push(I+`if !${call}`);out.push(I+'    return');}
+        emitDelay12(n,depth,out);
+        break;
+      }
+      case'contextMenu':{
+        const cm=n.ctxMatchMode||'partial';
+        const om=n.ctxUseSelection!==false?'Key':(n.ctxShiftRight===false?'Right':'ShiftRight');
+        const dms=Math.max(50,Math.min(3000,Number(n.ctxDelayMs)||250));
+        const call=`E1_CtxMenuClick(${q(n.ctxTarget||'')}, ${q(om)}, ${q(cm)}, ${dms})`;
+        if(n.onNotFound==='stop'){out.push(I+`if !${call}`);out.push(I+'    return');}
+        else out.push(I+call);
         emitDelay12(n,depth,out);
         break;
       }
@@ -5593,12 +5657,12 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.6').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.7').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
     const usedImgAssets=new Map();
-    let hasImageClick=false;
+    let hasImageClick=false,hasCtxMenuNode=false;
     const collectImgNodes=(nodes)=>{
       for(const n of nodes||[]){
         if(!n)continue;
@@ -5627,7 +5691,7 @@ body.module-view #addActionTop{display:none}
     out.push('SetWorkingDir A_ScriptDir');
     const ctxInspectHk24=state.runtimeSettings?.ctxMenuInspectHotkey;
     const hasCtxInspect24=(scope==='all')&&Boolean(ctxInspectHk24?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(ctxInspectHk24)));
-    const hasCtxMenu24=hasCtxInspect24||((scope==='all')&&(state.fileJobGroups||[]).some(fg=>fg.enabled!==false&&(fg.jobs||[]).some(j=>j.enabled!==false&&j.operation==='contextMenu'&&j.shortcut?.key)));
+    const hasCtxMenu24=hasCtxMenuNode||hasCtxInspect24||((scope==='all')&&(state.fileJobGroups||[]).some(fg=>fg.enabled!==false&&(fg.jobs||[]).some(j=>j.enabled!==false&&j.operation==='contextMenu'&&j.shortcut?.key)));
     if(hasCtxMenu24){out.push('#Include *i UIA.ahk');out.push('#Include *i <UIA>');}
     out.push('Hotstring("EndChars", " ")');
     out.push(`global E1_ImageDir := A_ScriptDir "\\${imgDirRaw}\\"`);
@@ -10256,7 +10320,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.6').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.7').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
