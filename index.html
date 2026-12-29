@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.10</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.11</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -1769,47 +1769,6 @@ body.module-view #addActionTop{display:none}
       case'imageWait':return`${n.image||'이미지 미지정'} · ${n.condition==='disappear'?'사라질 때':'나타날 때'}`;
       case'imageClick':{const a=findImageAsset1HK(n.assetId,n.filename);const fn=n.filename||a?.filename||'이미지 미지정';const ct={left:'좌클릭',double:'더블클릭',right:'우클릭',move:'이동'}[n.clickType]||'좌클릭';const cm=n.clickMode==='custom'?`(${n.offsetX||0},${n.offsetY||0})`:'정중앙';return`${fn} · ${ct} · ${cm}`}
       case'contextMenu':{let pj=null;if(n.presetJobId){for(const fg of state.fileJobGroups||[]){const f=(fg.jobs||[]).find(j=>j.id===n.presetJobId&&j.operation==='contextMenu');if(f){pj=f;break;}}}const rawTgt=pj?pj.ctxTarget:n.ctxTarget;const rawMm=pj?(pj.ctxMatchMode||(pj.ctxExact?'exact':'partial')):n.ctxMatchMode;const rawSel=pj?(pj.ctxUseSelection!==false):(n.ctxUseSelection!==false);const ps=String(rawTgt||'').split(/[>→]/).map(s=>s.trim()).filter(Boolean);const tgt=ps.length?ps.join(' → '):'메뉴 항목 미지정';const mm=rawMm==='regex'?'정규식일치':rawMm==='exact'?'완전일치':'부분일치';const md=rawSel?'선택파일':'마우스';return`${pj?`[${pj.name}] `:''}${tgt} · ${mm} · ${md}`}
-      case'contextMenu':{
-        const presets=[];
-        for(const fg of state.fileJobGroups||[]){
-          for(const j of fg.jobs||[]){
-            if(j.operation==='contextMenu'){
-              presets.push({id:j.id,groupName:fg.name||'기타핫키',job:j});
-            }
-          }
-        }
-        const linked=d.presetJobId?presets.find(p=>p.id===d.presetJobId):null;
-        const presetOpts=[
-          ...presets.map(p=>[p.id,`${p.job.name||'우클릭 메뉴'} (${p.job.ctxTarget||'미지정'})`]),
-          ['','직접 입력 (새로 지정)']
-        ];
-        if(!presets.length)presetOpts.unshift(['__none__','등록된 기타핫키 우클릭 메뉴 없음']);
-        const mm=d.ctxMatchMode||'partial';
-        const linkedSummary=linked?(()=>{
-          const j=linked.job;
-          const ps=String(j.ctxTarget||'').split(/[>→]/).map(s=>s.trim()).filter(Boolean);
-          const mLabel=j.ctxMatchMode==='regex'?'정규식일치':(j.ctxMatchMode==='exact'||j.ctxExact)?'완전일치':'부분일치';
-          const oLabel=j.ctxUseSelection!==false?'선택한 파일 기준 (마우스 무관)':(j.ctxShiftRight!==false?'마우스 Shift+우클릭':'마우스 우클릭');
-          return `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.06);font-size:12px;line-height:1.65;margin:2px 0 10px">
-            <div style="font-weight:700;color:var(--text);margin-bottom:2px">연결된 기타핫키: ${esc(j.name||'우클릭 메뉴')}</div>
-            <div style="color:var(--muted)">경로: <b style="color:var(--text)">${esc(ps.join(' → ')||'미지정')}</b></div>
-            <div style="color:var(--muted)">방식: ${esc(mLabel)} · ${esc(oLabel)} · 대기 ${esc(j.ctxDelayMs??250)}ms</div>
-          </div>`;
-        })():'';
-        return `${selectField('실행할 우클릭 메뉴 선택','presetJobId',presets.length?[['__pick__','— 기타핫키에서 선택하세요 —'],...presetOpts]:[['','직접 입력']],linked?linked.id:(d.presetJobId===''&&d.ctxTarget?'':(presets.length?'__pick__':'')))}
-        ${linked?linkedSummary:`
-        ${field('동작 이름','name',d.name||'우클릭 메뉴 선택')}
-        <div class="field"><label>${mm==='regex'?'대상 메뉴 정규식 패턴 (서브메뉴는 > 로 구분)':'대상 메뉴 항목 이름 (서브메뉴는 > 로 구분)'}</label><input class="input" data-field="ctxTarget" value="${esc(d.ctxTarget||'')}" placeholder="${mm==='regex'?'예: 에 압축 풀기$  또는  반디집 > 에 압축 풀기$':'예: 경로로 복사  또는  보안문서 관리 > 암호화 해제'}"></div>
-        <div class="grid2">
-          ${selectField('일치방식','ctxMatchMode',[['partial','부분일치 (권장)'],['regex','정규식일치'],['exact','완전일치']],mm)}
-          ${field('메뉴 열림 대기 (ms)','ctxDelayMs',d.ctxDelayMs??250,'number')}
-        </div>
-        ${mm==='regex'?`<div style="padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#f8fafc;font-size:11.5px;line-height:1.6;margin:4px 0 8px"><div style="font-weight:700;margin-bottom:3px">자주 쓰는 정규식 기호 3개만 알면 충분합니다</div><div><code>^</code> : 문장의 시작 (<code>^복사</code>)</div><div><code>$</code> : 문장의 끝 (<code>풀기$</code>)</div><div><code>.*</code> : 아무 글자나 여러 개</div></div>`:''}
-        <div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>선택한 파일·항목 기준 열기</b><span>마우스 위치와 무관하게 선택된 파일 위로 자동 이동해 클래식 상세 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmUseSelection" ${d.ctxUseSelection!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>
-        ${d.ctxUseSelection===false?`<div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>Shift + 우클릭 (상세 메뉴)</b><span>Win11 간소화 메뉴 대신 클래식 전체 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmShiftRight" ${d.ctxShiftRight!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>`:''}`}
-        ${selectField('실패 시 동작','onNotFound',[['stop','자동화 중단 (메뉴 클릭 성공 시에만 다음 동작 실행)'],['continue','무시하고 다음 동작 계속 진행']],d.onNotFound||'stop')}
-        <div class="inspector-note"><span>우클릭 메뉴 클릭이 완료되고 메뉴가 닫힌 뒤, 아래 「동작 후 대기(ms)」만큼 기다린 후 다음 동작이 자동으로 실행됩니다.</span></div>`;
-      }
       case'folderOpen':{const k=n.targetKind==='file'?'파일':'폴더',m=n.behavior==='new'?'새 창':'창 활성화';return`${k} · ${n.path||'경로 미지정'} · ${m}`}
       case'link':return`${n.browser==='default'?'기본':n.browser} · ${n.url||'URL 미지정'}`;
       default:return oldDescribeV06(n);
@@ -1871,6 +1830,47 @@ body.module-view #addActionTop{display:none}
         </div>
         ${selectField('못 찾았을 때','onNotFound',[['stop','자동화 중단'],['continue','계속 진행']],d.onNotFound||'stop')}
         <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:4px 0 8px"><input type="checkbox" id="icRestoreMouse" ${d.restoreMouse!==false?'checked':''}>클릭 후 원래 마우스 위치로 복귀</label>`;
+      }
+      case'contextMenu':{
+        const presets=[];
+        for(const fg of state.fileJobGroups||[]){
+          for(const j of fg.jobs||[]){
+            if(j.operation==='contextMenu'){
+              presets.push({id:j.id,groupName:fg.name||'기타핫키',job:j});
+            }
+          }
+        }
+        const linked=d.presetJobId?presets.find(p=>p.id===d.presetJobId):null;
+        const presetOpts=[
+          ...presets.map(p=>[p.id,`${p.job.name||'우클릭 메뉴'} (${p.job.ctxTarget||'미지정'})`]),
+          ['','직접 입력 (새로 지정)']
+        ];
+        if(!presets.length)presetOpts.unshift(['__none__','등록된 기타핫키 우클릭 메뉴 없음']);
+        const mm=d.ctxMatchMode||'partial';
+        const linkedSummary=linked?(()=>{
+          const j=linked.job;
+          const ps=String(j.ctxTarget||'').split(/[>→]/).map(s=>s.trim()).filter(Boolean);
+          const mLabel=j.ctxMatchMode==='regex'?'정규식일치':(j.ctxMatchMode==='exact'||j.ctxExact)?'완전일치':'부분일치';
+          const oLabel=j.ctxUseSelection!==false?'선택한 파일 기준 (마우스 무관)':(j.ctxShiftRight!==false?'마우스 Shift+우클릭':'마우스 우클릭');
+          return `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.06);font-size:12px;line-height:1.65;margin:2px 0 10px">
+            <div style="font-weight:700;color:var(--text);margin-bottom:2px">연결된 기타핫키: ${esc(j.name||'우클릭 메뉴')}</div>
+            <div style="color:var(--muted)">경로: <b style="color:var(--text)">${esc(ps.join(' → ')||'미지정')}</b></div>
+            <div style="color:var(--muted)">방식: ${esc(mLabel)} · ${esc(oLabel)} · 대기 ${esc(j.ctxDelayMs??250)}ms</div>
+          </div>`;
+        })():'';
+        return `${selectField('실행할 우클릭 메뉴 선택','presetJobId',presets.length?[['__pick__','— 기타핫키에서 선택하세요 —'],...presetOpts]:[['','직접 입력']],linked?linked.id:(d.presetJobId===''&&d.ctxTarget?'':(presets.length?'__pick__':'')))}
+        ${linked?linkedSummary:`
+        ${field('동작 이름','name',d.name||'우클릭 메뉴 선택')}
+        <div class="field"><label>${mm==='regex'?'대상 메뉴 정규식 패턴 (서브메뉴는 > 로 구분)':'대상 메뉴 항목 이름 (서브메뉴는 > 로 구분)'}</label><input class="input" data-field="ctxTarget" value="${esc(d.ctxTarget||'')}" placeholder="${mm==='regex'?'예: 에 압축 풀기$  또는  반디집 > 에 압축 풀기$':'예: 경로로 복사  또는  보안문서 관리 > 암호화 해제'}"></div>
+        <div class="grid2">
+          ${selectField('일치방식','ctxMatchMode',[['partial','부분일치 (권장)'],['regex','정규식일치'],['exact','완전일치']],mm)}
+          ${field('메뉴 열림 대기 (ms)','ctxDelayMs',d.ctxDelayMs??250,'number')}
+        </div>
+        ${mm==='regex'?`<div style="padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#f8fafc;font-size:11.5px;line-height:1.6;margin:4px 0 8px"><div style="font-weight:700;margin-bottom:3px">자주 쓰는 정규식 기호 3개만 알면 충분합니다</div><div><code>^</code> : 문장의 시작 (<code>^복사</code>)</div><div><code>$</code> : 문장의 끝 (<code>풀기$</code>)</div><div><code>.*</code> : 아무 글자나 여러 개</div></div>`:''}
+        <div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>선택한 파일·항목 기준 열기</b><span>마우스 위치와 무관하게 선택된 파일 위로 자동 이동해 클래식 상세 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmUseSelection" ${d.ctxUseSelection!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>
+        ${d.ctxUseSelection===false?`<div class="ac23-toggle-row" style="margin:6px 0"><div class="ac23-toggle-copy"><b>Shift + 우클릭 (상세 메뉴)</b><span>Win11 간소화 메뉴 대신 클래식 전체 메뉴를 엽니다</span></div><label class="ac23-switch"><input type="checkbox" id="cmShiftRight" ${d.ctxShiftRight!==false?'checked':''}><span class="ac23-switch-track"></span></label></div>`:''}`}
+        ${selectField('실패 시 동작','onNotFound',[['stop','자동화 중단 (메뉴 클릭 성공 시에만 다음 동작 실행)'],['continue','무시하고 다음 동작 계속 진행']],d.onNotFound||'stop')}
+        <div class="inspector-note"><span>우클릭 메뉴 클릭이 완료되고 메뉴가 닫힌 뒤, 아래 「동작 후 대기(ms)」만큼 기다린 후 다음 동작이 자동으로 실행됩니다.</span></div>`;
       }
       case'folderOpen':{
         const kind=d.targetKind==='file'?'file':'folder';
@@ -5687,7 +5687,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.10').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.11').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10350,7 +10350,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.10').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.11').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
