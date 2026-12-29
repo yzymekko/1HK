@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.14</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.15</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5592,7 +5592,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.14').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.15').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -5660,7 +5660,7 @@ body.module-view #addActionTop{display:none}
           out.push('');
         }
       }
-      if(hasCtxMenu24)out.push("\r\n; ===== UIA context menu helpers (v2.4) =====\r\nE1_CtxMenuTip(msg, ms := 1500) {\r\n    ToolTip(msg)\r\n    SetTimer(() => ToolTip(), -ms)\r\n}\r\n\r\nE1_CtxMenuFind(timeoutMs := 1000) {\r\n    if !IsSet(UIA) {\r\n        E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n        return 0\r\n    }\r\n    try {\r\n        if WinExist(\"ahk_class #32768\")\r\n            return UIA.ElementFromHandle(\"ahk_class #32768\")\r\n        return UIA.GetRootElement().WaitElement({Type: \"Menu\"}, timeoutMs)\r\n    } catch {\r\n        return 0\r\n    }\r\n}\r\n\r\nE1_CtxMenuMatchInContainer(menuEl, targetName, matchMode := \"partial\") {\r\n    try {\r\n        if (matchMode = \"regex\") {\r\n            for cand in menuEl.FindAll({Type: \"MenuItem\"}) {\r\n                if (cand.Name != \"\" && RegExMatch(cand.Name, targetName))\r\n                    return cand\r\n            }\r\n            return 0\r\n        }\r\n        mm := (matchMode = \"exact\" || matchMode = true || matchMode = 3) ? 3 : 2\r\n        return menuEl.FindElement({Name: targetName, Type: \"MenuItem\"}, mm)\r\n    } catch {\r\n        return 0\r\n    }\r\n}\r\n\r\nE1_CtxMenuFindItem(targetName, matchMode := \"partial\", timeoutMs := 1000) {\r\n    if !IsSet(UIA) {\r\n        E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n        return 0\r\n    }\r\n    deadline := A_TickCount + timeoutMs\r\n    loop {\r\n        ; 1) 열려 있는 모든 Win32 팝업 메뉴(#32768, 최상단 서브메뉴 우선) 탐색\r\n        for hwnd in WinGetList(\"ahk_class #32768\") {\r\n            try {\r\n                menuEl := UIA.ElementFromHandle(hwnd)\r\n                if menuEl {\r\n                    found := E1_CtxMenuMatchInContainer(menuEl, targetName, matchMode)\r\n                    if found\r\n                        return found\r\n                }\r\n            }\r\n        }\r\n        ; 2) Chrome · Office · Win11 XAML 등 자체 메뉴 보조 탐색\r\n        try {\r\n            menus := UIA.GetRootElement().FindAll({Type: \"Menu\"})\r\n            for menuEl in menus {\r\n                found := E1_CtxMenuMatchInContainer(menuEl, targetName, matchMode)\r\n                if found\r\n                    return found\r\n            }\r\n        }\r\n        if (A_TickCount >= deadline)\r\n            break\r\n        Sleep(70)\r\n    }\r\n    return 0\r\n}\r\n\r\nE1_CtxMenuInspect() {\r\n    try {\r\n        if !IsSet(UIA) {\r\n            E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n            return\r\n        }\r\n        names := \"\"\r\n        seen := Map()\r\n        hwnds := WinGetList(\"ahk_class #32768\")\r\n        if hwnds.Length {\r\n            for hwnd in hwnds {\r\n                try {\r\n                    menuEl := UIA.ElementFromHandle(hwnd)\r\n                    for item in menuEl.FindAll({Type: \"MenuItem\"}) {\r\n                        if (item.Name != \"\" && !seen.Has(item.Name)) {\r\n                            seen[item.Name] := true\r\n                            names .= item.Name \"`r`n\"\r\n                        }\r\n                    }\r\n                }\r\n            }\r\n        } else {\r\n            menuEl := E1_CtxMenuFind(1000)\r\n            if menuEl {\r\n                for item in menuEl.FindAll({Type: \"MenuItem\"}) {\r\n                    if (item.Name != \"\" && !seen.Has(item.Name)) {\r\n                        seen[item.Name] := true\r\n                        names .= item.Name \"`r`n\"\r\n                    }\r\n                }\r\n            }\r\n        }\r\n        if (names = \"\") {\r\n            E1_CtxMenuTip(\"열린 컨텍스트 메뉴를 찾지 못했습니다.\")\r\n            return\r\n        }\r\n        A_Clipboard := names\r\n        MsgBox(\"클립보드에 메뉴 항목 이름이 복사되었습니다:`n`n\" names, \"우클릭 메뉴 항목 추출\")\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 추출 오류: \" err.Message, 2500)\r\n    }\r\n}\r\n\r\nE1_CtxMenuClick(targetPath, openMode := \"ShiftRight\", matchMode := \"partial\", delayMs := 150) {\r\n    try {\r\n        if !IsSet(UIA) {\r\n            E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n            return false\r\n        }\r\n        steps := []\r\n        for rawStep in StrSplit(StrReplace(targetPath, \"→\", \">\"), \">\") {\r\n            s := Trim(rawStep)\r\n            if (s != \"\")\r\n                steps.Push(s)\r\n        }\r\n        if !steps.Length {\r\n            E1_CtxMenuTip(\"대상 메뉴 이름이 비어 있습니다.\")\r\n            return false\r\n        }\r\n        for k in [\"LShift\", \"RShift\", \"LCtrl\", \"RCtrl\", \"LAlt\", \"RAlt\", \"LWin\", \"RWin\"] {\r\n            if GetKeyState(k, \"P\")\r\n                KeyWait(k, \"T0.35\")\r\n        }\r\n        if (openMode = \"ShiftRight\") {\r\n            Send(\"{LShift down}\")\r\n            Sleep(25)\r\n            Click(\"Right\")\r\n            Sleep(25)\r\n            Send(\"{LShift up}\")\r\n            Sleep(delayMs)\r\n        } else if (openMode = \"Right\") {\r\n            Click(\"Right\")\r\n            Sleep(delayMs)\r\n        } else if (openMode = \"Key\") {\r\n            Send(\"+{F10}\")\r\n            Sleep(delayMs)\r\n        }\r\n        for idx, stepName in steps {\r\n            isLast := (idx = steps.Length)\r\n            item := E1_CtxMenuFindItem(stepName, matchMode, isLast ? 1000 : 800)\r\n            if !item {\r\n                E1_CtxMenuTip(\"메뉴 항목 없음: \" stepName)\r\n                return false\r\n            }\r\n            if isLast {\r\n                item.Click()\r\n                E1_CtxMenuTip(\"메뉴 클릭: \" item.Name)\r\n                return true\r\n            } else {\r\n                item.Hover()\r\n                Sleep(Max(250, delayMs))\r\n            }\r\n        }\r\n        return false\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 클릭 오류: \" err.Message, 2500)\r\n        return false\r\n    }\r\n}");
+      if(hasCtxMenu24)out.push("\r\n; ===== UIA context menu helpers (v2.4) =====\r\nE1_CtxMenuTip(msg, ms := 1500) {\r\n    ToolTip(msg)\r\n    SetTimer(() => ToolTip(), -ms)\r\n}\r\n\r\nE1_CtxMenuFind(timeoutMs := 1000) {\r\n    if !IsSet(UIA) {\r\n        E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n        return 0\r\n    }\r\n    try {\r\n        if WinExist(\"ahk_class #32768\")\r\n            return UIA.ElementFromHandle(\"ahk_class #32768\")\r\n        return UIA.GetRootElement().WaitElement({Type: \"Menu\"}, timeoutMs)\r\n    } catch {\r\n        return 0\r\n    }\r\n}\r\n\r\nE1_CtxMenuMatchInContainer(menuEl, targetName, matchMode := \"partial\") {\r\n    try {\r\n        items := menuEl.FindAll({Type: \"MenuItem\"})\r\n        if (matchMode = \"regex\") {\r\n            for cand in items {\r\n                if (cand.Name != \"\" && RegExMatch(cand.Name, targetName))\r\n                    return cand\r\n            }\r\n            return 0\r\n        }\r\n        isExact := (matchMode = \"exact\" || matchMode = true || matchMode = 3)\r\n        if isExact {\r\n            for cand in items {\r\n                if (cand.Name = targetName)\r\n                    return cand\r\n            }\r\n            return 0\r\n        }\r\n        ; 부분일치 1차: 원본 문자열 부분 일치\r\n        for cand in items {\r\n            if (cand.Name != \"\" && InStr(cand.Name, targetName))\r\n                return cand\r\n        }\r\n        ; 부분일치 2차: 공백 무시 부분 일치 (예: \"보안문서관리\" -> \"보안문서 관리\")\r\n        tNoSp := StrReplace(targetName, \" \", \"\")\r\n        if (tNoSp != \"\") {\r\n            for cand in items {\r\n                if (cand.Name != \"\" && InStr(StrReplace(cand.Name, \" \", \"\"), tNoSp))\r\n                    return cand\r\n            }\r\n        }\r\n        return 0\r\n    } catch {\r\n        return 0\r\n    }\r\n}\r\n\r\nE1_CtxMenuFindItem(targetName, matchMode := \"partial\", timeoutMs := 1000) {\r\n    if !IsSet(UIA) {\r\n        E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n        return 0\r\n    }\r\n    deadline := A_TickCount + timeoutMs\r\n    loop {\r\n        ; 1) 열려 있는 모든 Win32 팝업 메뉴(#32768, 최상단 서브메뉴 우선) 탐색\r\n        for hwnd in WinGetList(\"ahk_class #32768\") {\r\n            try {\r\n                menuEl := UIA.ElementFromHandle(hwnd)\r\n                if menuEl {\r\n                    found := E1_CtxMenuMatchInContainer(menuEl, targetName, matchMode)\r\n                    if found\r\n                        return found\r\n                }\r\n            }\r\n        }\r\n        ; 2) Chrome · Office · Win11 XAML 등 자체 메뉴 보조 탐색\r\n        try {\r\n            menus := UIA.GetRootElement().FindAll({Type: \"Menu\"})\r\n            for menuEl in menus {\r\n                found := E1_CtxMenuMatchInContainer(menuEl, targetName, matchMode)\r\n                if found\r\n                    return found\r\n            }\r\n        }\r\n        if (A_TickCount >= deadline)\r\n            break\r\n        Sleep(70)\r\n    }\r\n    return 0\r\n}\r\n\r\nE1_CtxMenuInspect() {\r\n    try {\r\n        if !IsSet(UIA) {\r\n            E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n            return\r\n        }\r\n        names := \"\"\r\n        seen := Map()\r\n        hwnds := WinGetList(\"ahk_class #32768\")\r\n        if hwnds.Length {\r\n            for hwnd in hwnds {\r\n                try {\r\n                    menuEl := UIA.ElementFromHandle(hwnd)\r\n                    for item in menuEl.FindAll({Type: \"MenuItem\"}) {\r\n                        if (item.Name != \"\" && !seen.Has(item.Name)) {\r\n                            seen[item.Name] := true\r\n                            names .= item.Name \"`r`n\"\r\n                        }\r\n                    }\r\n                }\r\n            }\r\n        } else {\r\n            menuEl := E1_CtxMenuFind(1000)\r\n            if menuEl {\r\n                for item in menuEl.FindAll({Type: \"MenuItem\"}) {\r\n                    if (item.Name != \"\" && !seen.Has(item.Name)) {\r\n                        seen[item.Name] := true\r\n                        names .= item.Name \"`r`n\"\r\n                    }\r\n                }\r\n            }\r\n        }\r\n        if (names = \"\") {\r\n            E1_CtxMenuTip(\"열린 컨텍스트 메뉴를 찾지 못했습니다.\")\r\n            return\r\n        }\r\n        A_Clipboard := names\r\n        MsgBox(\"클립보드에 메뉴 항목 이름이 복사되었습니다:`n`n\" names, \"우클릭 메뉴 항목 추출\")\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 추출 오류: \" err.Message, 2500)\r\n    }\r\n}\r\n\r\nE1_CtxMenuClick(targetPath, openMode := \"ShiftRight\", matchMode := \"partial\", delayMs := 150) {\r\n    try {\r\n        if !IsSet(UIA) {\r\n            E1_CtxMenuTip(\"UIA.ahk를 찾을 수 없습니다. 스크립트와 같은 폴더 또는 Lib\\UIA.ahk에 넣어주세요.\", 3500)\r\n            return false\r\n        }\r\n        steps := []\r\n        for rawStep in StrSplit(StrReplace(targetPath, \"→\", \">\"), \">\") {\r\n            s := Trim(rawStep)\r\n            if (s != \"\")\r\n                steps.Push(s)\r\n        }\r\n        if !steps.Length {\r\n            E1_CtxMenuTip(\"대상 메뉴 이름이 비어 있습니다.\")\r\n            return false\r\n        }\r\n        for k in [\"LShift\", \"RShift\", \"LCtrl\", \"RCtrl\", \"LAlt\", \"RAlt\", \"LWin\", \"RWin\"] {\r\n            if GetKeyState(k, \"P\")\r\n                KeyWait(k, \"T0.35\")\r\n        }\r\n        if (openMode = \"ShiftRight\") {\r\n            Send(\"{LShift down}\")\r\n            Sleep(25)\r\n            Click(\"Right\")\r\n            Sleep(25)\r\n            Send(\"{LShift up}\")\r\n            Sleep(delayMs)\r\n        } else if (openMode = \"Right\") {\r\n            Click(\"Right\")\r\n            Sleep(delayMs)\r\n        } else if (openMode = \"Key\") {\r\n            Send(\"+{F10}\")\r\n            Sleep(delayMs)\r\n        }\r\n        for idx, stepName in steps {\r\n            isLast := (idx = steps.Length)\r\n            item := E1_CtxMenuFindItem(stepName, matchMode, isLast ? 1000 : 800)\r\n            if !item {\r\n                E1_CtxMenuTip(\"메뉴 항목 없음: \" stepName)\r\n                return false\r\n            }\r\n            if isLast {\r\n                item.Click()\r\n                E1_CtxMenuTip(\"메뉴 클릭: \" item.Name)\r\n                return true\r\n            } else {\r\n                item.Hover()\r\n                Sleep(Max(300, delayMs))\r\n            }\r\n        }\r\n        return false\r\n    } catch as err {\r\n        E1_CtxMenuTip(\"메뉴 클릭 오류: \" err.Message, 2500)\r\n        return false\r\n    }\r\n}");
     }
     if(embedImgs&&usedImgAssets.size>0){
       out.push('');
@@ -10255,7 +10255,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.14').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.15').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14466,7 +14466,7 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
         }
 
         ; 팝업 표시 중 조작키는 Hotkey가 처리하도록 패스
-        if (this.IsPopupVisible && (vk == 0x09 || vk == 0x0D || vk == 0x1B || vk == 0x26 || vk == 0x28))
+        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 || vk == 0x28__E1_AC_CONFIRM_VKS__))
             return
 
         ; 버퍼 초기화 키 (Space, Enter, Tab, Esc, 방향키, Home/End/PgUp/PgDn, Del, 한/영, 한자)
@@ -15575,10 +15575,7 @@ $Up::E1_AutoComplete.MoveSelection(-1)
 $Down::E1_AutoComplete.MoveSelection(1)
 $NumpadUp::E1_AutoComplete.MoveSelection(-1)
 $NumpadDown::E1_AutoComplete.MoveSelection(1)
-$Tab::E1_AutoComplete.ConfirmSelection()
-$Enter::E1_AutoComplete.ConfirmSelection()
-$NumpadEnter::E1_AutoComplete.ConfirmSelection()
-$Esc::E1_AutoComplete.HidePopup()
+__E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
 #HotIf
 </script>
 
@@ -15630,6 +15627,9 @@ $Esc::E1_AutoComplete.HidePopup()
     if(typeof o.ocrLang!=='string'||!o.ocrLang.trim())o.ocrLang='ko';
     if(typeof o.formatNumberComma!=='boolean')o.formatNumberComma=false;
     if(typeof o.fuzzyMatch!=='boolean')o.fuzzyMatch=true;
+    const validCK=['none','Tab','Enter','Space','Right','^Enter','^Space','+Enter','+Space','F2','`'];
+    if(!validCK.includes(o.confirmKey1))o.confirmKey1='Tab';
+    if(!validCK.includes(o.confirmKey2))o.confirmKey2='Enter';
     if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''}];
     ac.longTerm=ac.longTerm.filter(x=>x&&typeof x==='object').map((x,i)=>({
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
@@ -15901,6 +15901,14 @@ $Esc::E1_AutoComplete.HidePopup()
                 <option value="zh-Hans" ${o.ocrLang==='zh-Hans'?'selected':''}>중국어 간체 (zh-Hans)</option>
               </select>
             </div>
+            <div class="ac23-opt-field">
+              <label for="ac23OptConfirm1">확정 단축키 1 (기본 Tab)</label>
+              <select id="ac23OptConfirm1">${(()=>{const cur=o.confirmKey1||'Tab';return `${[['none','사용 안 함 (끄기)'],['Tab','Tab'],['Enter','Enter (엔터)'],['Space','Space (스페이스)'],['Right','Right (→ 오른쪽 화살표)'],['^Enter','Ctrl + Enter'],['^Space','Ctrl + Space'],['+Enter','Shift + Enter'],['+Space','Shift + Space'],['F2','F2'],['`','` (백틱 · 1 왼쪽)']].map(([v,l])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('')}`;})()}</select>
+            </div>
+            <div class="ac23-opt-field">
+              <label for="ac23OptConfirm2">확정 단축키 2 (기본 Enter)</label>
+              <select id="ac23OptConfirm2">${(()=>{const cur=o.confirmKey2||'Enter';return `${[['none','사용 안 함 (끄기)'],['Tab','Tab'],['Enter','Enter (엔터)'],['Space','Space (스페이스)'],['Right','Right (→ 오른쪽 화살표)'],['^Enter','Ctrl + Enter'],['^Space','Ctrl + Space'],['+Enter','Shift + Enter'],['+Space','Shift + Space'],['F2','F2'],['`','` (백틱 · 1 왼쪽)']].map(([v,l])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('')}`;})()}</select>
+            </div>
           </div>
           <div class="ac23-toggle-list">
             <div class="ac23-toggle-row">
@@ -15919,7 +15927,7 @@ $Esc::E1_AutoComplete.HidePopup()
             </div>
           </div>
           <div class="ac23-guide-box">
-            <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, <kbd>Tab</kbd> <kbd>Enter</kbd> 클릭 확정, <kbd>Esc</kbd> 닫기<br>
+            <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, ${[o.confirmKey1,o.confirmKey2].filter(k=>k&&k!=='none').map(k=>`<kbd>${esc(k)}</kbd>`).join(' ')||'마우스 클릭'} 확정, <kbd>Esc</kbd> 닫기<br>
             <b>장기기억 보호</b> · 단기기억 초기화를 실행해도 yzy-1HK에 저장한 <b>장기기억 풀</b>은 그대로 유지됩니다.
           </div>
         </section>`;
@@ -15927,7 +15935,7 @@ $Esc::E1_AutoComplete.HidePopup()
       $('#ac23EnabledChk').onchange=e=>{commit(()=>{ac.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();};
       $('#ac23ResetOpts').onclick=()=>{
         commit(()=>{
-          ac.options={recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko',formatNumberComma:false,fuzzyMatch:true};
+          ac.options={recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko',formatNumberComma:false,fuzzyMatch:true,confirmKey1:'Tab',confirmKey2:'Enter'};
           for(const d of AC_HK_DEFS){ac.hotkeys[d.id]={...d.def};ac.hotkeys2[d.id]=EMPTY_HK();}
         },{render:false});
         markSaving();renderAutoComplete23();toast('자동완성 설정을 기본값으로 복원했습니다.','good');
@@ -15939,6 +15947,8 @@ $Esc::E1_AutoComplete.HidePopup()
       bindOpt('#ac23OptMaxRes',v=>{ac.options.maxResults=Math.max(3,Math.min(20,Math.round(Number(v)||8)))});
       bindOpt('#ac23OptWidth',v=>{ac.options.popupWidth=Math.max(200,Math.min(600,Math.round(Number(v)||320)))});
       bindOpt('#ac23OptOcrLang',v=>{ac.options.ocrLang=v||'ko'});
+      bindOpt('#ac23OptConfirm1',v=>{ac.options.confirmKey1=v||'none'});
+      bindOpt('#ac23OptConfirm2',v=>{ac.options.confirmKey2=v||'none'});
       const numCommaEl=$('#ac23OptNumComma');if(numCommaEl)numCommaEl.onchange=()=>{commit(()=>{ac.options.formatNumberComma=numCommaEl.checked},{render:false});markSaving();};
       const fuzzyEl=$('#ac23OptFuzzy');if(fuzzyEl)fuzzyEl.onchange=()=>{commit(()=>{ac.options.fuzzyMatch=fuzzyEl.checked},{render:false});markSaving();};
 
@@ -16312,6 +16322,22 @@ $Esc::E1_AutoComplete.HidePopup()
     ahk=ahk.replace('__E1_AC_CONFIG__',()=>cfgLines);
     ahk=ahk.replace('__E1_AC_LBUTTON__',()=>lbtnLine);
     ahk=ahk.replace('__E1_AC_LEADER_GUARD__',()=>ldrGuard);
+    const cKeys=[...new Set([o.confirmKey1,o.confirmKey2].filter(k=>k&&k!=='none'))];
+    const cLines=[],cVks=[];
+    for(const ck of cKeys){
+      if(ck==='Enter'){cLines.push('$Enter::E1_AutoComplete.ConfirmSelection()');cLines.push('$NumpadEnter::E1_AutoComplete.ConfirmSelection()');cVks.push('0x0D');}
+      else if(ck==='Tab'){cLines.push('$Tab::E1_AutoComplete.ConfirmSelection()');cVks.push('0x09');}
+      else if(ck==='Space'){cLines.push('$Space::E1_AutoComplete.ConfirmSelection()');cVks.push('0x20');}
+      else if(ck==='Right'){cLines.push('$Right::E1_AutoComplete.ConfirmSelection()');cVks.push('0x27');}
+      else if(ck==='^Enter'){cLines.push('$^Enter::E1_AutoComplete.ConfirmSelection()');cLines.push('$^NumpadEnter::E1_AutoComplete.ConfirmSelection()');}
+      else if(ck==='^Space'){cLines.push('$^Space::E1_AutoComplete.ConfirmSelection()');}
+      else if(ck==='+Enter'){cLines.push('$+Enter::E1_AutoComplete.ConfirmSelection()');cLines.push('$+NumpadEnter::E1_AutoComplete.ConfirmSelection()');}
+      else if(ck==='+Space'){cLines.push('$+Space::E1_AutoComplete.ConfirmSelection()');}
+      else if(ck==='F2'){cLines.push('$F2::E1_AutoComplete.ConfirmSelection()');}
+      else if(ck==='`'){cLines.push('$vkC0::E1_AutoComplete.ConfirmSelection()');}
+    }
+    ahk=ahk.replace('__E1_AC_CONFIRM_HKS__',()=>cLines.length?cLines.join('\r\n')+'\r\n':'');
+    ahk=ahk.replace('__E1_AC_CONFIRM_VKS__',()=>cVks.length?cVks.map(v=>' || vk == '+v).join(''):'');
 
     const ltCalls=[];
     const minLen=o.minTokenLen||1;
