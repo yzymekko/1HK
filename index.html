@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.12</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.13</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5687,7 +5687,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.12').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.13').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10350,7 +10350,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.12').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.13').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14001,9 +14001,10 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .ac23-hk-controls .files-shortcut-button{min-width:220px;height:36px;border-radius:9px}
 .ac23-hk-controls .files-shortcut-button.ac23-hk-empty{border-style:dashed;opacity:.78}
 .ac23-hk-controls .btn{height:36px;border-radius:9px}
-.ac23-hk-subrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:7px;border-top:1px dashed var(--border)}
-.ac23-hk-subrow .files-shortcut-button{min-width:220px;height:32px;padding:4px 10px;border-radius:8px}
-.ac23-hk-subrow .btn{height:32px;border-radius:8px}
+.ac23-hk-subrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:8px;border-top:1px dashed var(--border)}
+.ac23-hk-subrow .ac23-sub-lbl{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;flex-shrink:0;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,.14);letter-spacing:-.01em}
+.ac23-hk-subrow .files-shortcut-button{width:220px;min-width:220px;max-width:220px;flex:0 0 220px;height:34px;padding:0 11px;border-radius:9px}
+.ac23-hk-subrow .btn{height:34px;min-width:34px;padding:0 9px;border-radius:9px;flex-shrink:0}
 .ac23-confirm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:680px){.ac23-confirm-grid{grid-template-columns:1fr}}
 .ac23-confirm-slot{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2, #f8fafc)}
@@ -15634,6 +15635,13 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     };
     if(!o.confirmHk1||typeof o.confirmHk1!=='object')o.confirmHk1=strToHk24(o.confirmKey1,'Tab');
     if(!o.confirmHk2||typeof o.confirmHk2!=='object')o.confirmHk2=o.confirmKey2?strToHk24(o.confirmKey2,''):EMPTY_HK();
+    if(!Array.isArray(o.confirmHks)||!o.confirmHks.length){
+      o.confirmHks=[o.confirmHk1];
+      if(hasHk23(o.confirmHk2))o.confirmHks.push(o.confirmHk2);
+    }
+    o.confirmHks=o.confirmHks.map(h=>(h&&typeof h==='object')?h:EMPTY_HK());
+    o.confirmHk1=o.confirmHks[0]||EMPTY_HK();
+    o.confirmHk2=o.confirmHks[1]||EMPTY_HK();
     if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'phrase',minTriggerLen:2,text:''}];
     ac.longTerm=ac.longTerm.filter(x=>x&&typeof x==='object').map((x,i)=>({
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
@@ -15847,7 +15855,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
                     </div>
                   </div>
                   ${set2?`<div class="ac23-hk-subrow">
-                    <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px">보조 단축키</span>
+                    <span class="ac23-sub-lbl">보조 단축키</span>
                     <button type="button" class="files-shortcut-button" data-ac-pick2="${d.id}">${ICONS.keyboard}<b>${esc(txt2)}</b><em>변경</em></button>
                     <button type="button" class="btn" data-ac-clear2="${d.id}" title="보조 단축키 제거" style="padding:0 9px;min-width:32px">×</button>
                   </div>`:''}
@@ -15861,29 +15869,32 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
             <div class="ac23-hk-group-title">확정 단축키 (팝업 표시 중)</div>
             <div class="ac23-hk-list">
               ${(()=>{
-                const hk1=o.confirmHk1||EMPTY_HK(),hk2=o.confirmHk2||EMPTY_HK();
-                const set1=hasHk23(hk1),set2=hasHk23(hk2);
-                const txt1=set1?formatHotkey(hk1):'미지정',txt2=set2?formatHotkey(hk2):'미지정';
+                const hks=Array.isArray(o.confirmHks)&&o.confirmHks.length?o.confirmHks:[o.confirmHk1||EMPTY_HK()];
+                const hk0=hks[0]||EMPTY_HK(),set0=hasHk23(hk0),txt0=set0?formatHotkey(hk0):'미지정';
+                const extras=hks.slice(1);
                 return `<div class="ac23-hk-row-card">
                   <div class="ac23-hk-main">
                     <div class="ac23-hk-info">
                       <span class="ac23-hk-ico teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
                       <div class="ac23-hk-copy">
                         <div class="ac23-hk-title-line"><b>후보 확정</b><span class="ac23-badge green">팝업 표시 중</span></div>
-                        <span class="ac23-hk-desc">자동완성 후보가 떴을 때 선택한 항목을 입력합니다</span>
+                        <span class="ac23-hk-desc">자동완성 후보가 떴을 때 선택한 항목을 입력합니다 (+ 버튼으로 여러 개 등록 가능)</span>
                       </div>
                     </div>
                     <div class="ac23-hk-controls">
-                      <button type="button" class="files-shortcut-button${set1?'':' ac23-hk-empty'}" data-ac-confirm-pick="confirmHk1">${ICONS.keyboard}<b>${esc(txt1)}</b><em>변경</em></button>
-                      <button type="button" class="btn" data-ac-confirm-clear="confirmHk1" ${set1?'':'disabled'} title="확정 단축키 해제">해제</button>
-                      ${!set2?`<button type="button" class="btn" data-ac-confirm-add2 title="보조 확정 단축키 추가" style="padding:0 9px;font-weight:700;min-width:32px">+</button>`:''}
+                      <button type="button" class="files-shortcut-button${set0?'':' ac23-hk-empty'}" data-ac-confirm-idx="0">${ICONS.keyboard}<b>${esc(txt0)}</b><em>변경</em></button>
+                      <button type="button" class="btn" data-ac-confirm-del="0" ${set0?'':'disabled'} title="기본 확정 단축키 해제">해제</button>
+                      <button type="button" class="btn" data-ac-confirm-add title="보조 확정 단축키 추가" style="padding:0 9px;font-weight:700;min-width:34px">+</button>
                     </div>
                   </div>
-                  ${set2?`<div class="ac23-hk-subrow">
-                    <span style="font-size:11px;font-weight:700;color:var(--muted);margin-right:2px">보조 단축키</span>
-                    <button type="button" class="files-shortcut-button" data-ac-confirm-pick="confirmHk2">${ICONS.keyboard}<b>${esc(txt2)}</b><em>변경</em></button>
-                    <button type="button" class="btn" data-ac-confirm-clear="confirmHk2" title="보조 확정 단축키 제거" style="padding:0 9px;min-width:32px">×</button>
-                  </div>`:''}
+                  ${extras.map((hk,i)=>{
+                    const idx=i+1,isSet=hasHk23(hk),txt=isSet?formatHotkey(hk):'미지정';
+                    return `<div class="ac23-hk-subrow">
+                      <span class="ac23-sub-lbl">보조 ${i+1}</span>
+                      <button type="button" class="files-shortcut-button${isSet?'':' ac23-hk-empty'}" data-ac-confirm-idx="${idx}">${ICONS.keyboard}<b>${esc(txt)}</b><em>변경</em></button>
+                      <button type="button" class="btn" data-ac-confirm-del="${idx}" title="보조 확정 단축키 제거">×</button>
+                    </div>`;
+                  }).join('')}
                 </div>`;
               })()}
             </div>
@@ -15940,7 +15951,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
             </div>
           </div>
           <div class="ac23-guide-box">
-            <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, ${[o.confirmHk1,o.confirmHk2].filter(hasHk23).map(h=>`<kbd>${esc(formatHotkey(h))}</kbd>`).join(' ')||'마우스 클릭'} 확정, <kbd>Esc</kbd> 닫기<br>
+            <b>사용법</b> · 후보 팝업이 뜨면 <kbd>↑</kbd> <kbd>↓</kbd> 이동, ${(Array.isArray(o.confirmHks)?o.confirmHks:[o.confirmHk1,o.confirmHk2]).filter(hasHk23).map(h=>`<kbd>${esc(formatHotkey(h))}</kbd>`).join(' ')||'마우스 클릭'} 확정, <kbd>Esc</kbd> 닫기<br>
             <b>장기기억 보호</b> · 단기기억 초기화를 실행해도 yzy-1HK에 저장한 <b>장기기억 풀</b>은 그대로 유지됩니다.
           </div>
         </section>`;
@@ -15948,7 +15959,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
       $('#ac23EnabledChk').onchange=e=>{commit(()=>{ac.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();};
       $('#ac23ResetOpts').onclick=()=>{
         commit(()=>{
-          ac.options={recallUnit:'full',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,formatNumberComma:false,fuzzyMatch:true,confirmHk1:{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''},confirmHk2:{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''}};
+          ac.options={recallUnit:'full',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,formatNumberComma:false,fuzzyMatch:true,confirmHk1:{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''},confirmHk2:{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''},confirmHks:[{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''}]};
           for(const d of AC_HK_DEFS){ac.hotkeys[d.id]={...d.def};ac.hotkeys2[d.id]=EMPTY_HK();}
         },{render:false});
         markSaving();renderAutoComplete23();toast('자동완성 설정을 기본값으로 복원했습니다.','good');
@@ -15958,20 +15969,42 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
       bindOpt('#ac23OptMinLen',v=>{ac.options.minTokenLen=Math.max(1,Math.min(5,Math.round(Number(v)||1)))});
       bindOpt('#ac23OptMaxRes',v=>{ac.options.maxResults=Math.max(3,Math.min(20,Math.round(Number(v)||8)))});
       bindOpt('#ac23OptWidth',v=>{ac.options.popupWidth=Math.max(200,Math.min(600,Math.round(Number(v)||320)))});
-      $$('[data-ac-confirm-pick]',ed).forEach(btn=>{
-        const key=btn.dataset.acConfirmPick,lbl=key==='confirmHk1'?'확정 단축키 1':'확정 단축키 2';
-        btn.onclick=()=>openHotkeyEditor({mode:'shortcut',allowLeader:false,title:`자동완성 · ${lbl}`,value:ac.options[key]||EMPTY_HK(),exceptAutoId:`__ac23_${key}__`,onApply:v=>{
-          commit(()=>{ac.options[key]=v||EMPTY_HK()},{render:false});markSaving();renderAutoComplete23();
+      const syncConfirmLegacy=()=>{
+        if(!Array.isArray(ac.options.confirmHks)||!ac.options.confirmHks.length)ac.options.confirmHks=[EMPTY_HK()];
+        ac.options.confirmHk1=ac.options.confirmHks[0]||EMPTY_HK();
+        ac.options.confirmHk2=ac.options.confirmHks[1]||EMPTY_HK();
+      };
+      $$('[data-ac-confirm-idx]',ed).forEach(btn=>{
+        const idx=Number(btn.dataset.acConfirmIdx)||0;
+        const lbl=idx===0?'후보 확정 (기본)':`후보 확정 (보조 ${idx})`;
+        btn.onclick=()=>openHotkeyEditor({mode:'shortcut',allowLeader:false,title:`자동완성 · ${lbl}`,value:(ac.options.confirmHks&&ac.options.confirmHks[idx])||EMPTY_HK(),exceptAutoId:`__ac23_confirm_${idx}__`,onApply:v=>{
+          commit(()=>{
+            if(!Array.isArray(ac.options.confirmHks)||!ac.options.confirmHks.length)ac.options.confirmHks=[EMPTY_HK()];
+            ac.options.confirmHks[idx]=v||EMPTY_HK();
+            syncConfirmLegacy();
+          },{render:false});markSaving();renderAutoComplete23();
         }});
       });
-      $$('[data-ac-confirm-clear]',ed).forEach(btn=>{
-        const key=btn.dataset.acConfirmClear;
-        btn.onclick=()=>{commit(()=>{ac.options[key]=EMPTY_HK()},{render:false});markSaving();renderAutoComplete23();};
+      $$('[data-ac-confirm-del]',ed).forEach(btn=>{
+        const idx=Number(btn.dataset.acConfirmDel)||0;
+        btn.onclick=()=>{
+          commit(()=>{
+            if(!Array.isArray(ac.options.confirmHks)||!ac.options.confirmHks.length)ac.options.confirmHks=[EMPTY_HK()];
+            if(idx===0)ac.options.confirmHks[0]=EMPTY_HK();
+            else ac.options.confirmHks.splice(idx,1);
+            syncConfirmLegacy();
+          },{render:false});markSaving();renderAutoComplete23();
+        };
       });
-      const addConfirm2=$('[data-ac-confirm-add2]',ed);
-      if(addConfirm2){
-        addConfirm2.onclick=()=>openHotkeyEditor({mode:'shortcut',allowLeader:false,title:'자동완성 · 후보 확정 (보조)',value:ac.options.confirmHk2||EMPTY_HK(),exceptAutoId:'__ac23_confirmHk2__',onApply:v=>{
-          commit(()=>{ac.options.confirmHk2=v||EMPTY_HK()},{render:false});markSaving();renderAutoComplete23();
+      const addConfirm=$('[data-ac-confirm-add]',ed);
+      if(addConfirm){
+        addConfirm.onclick=()=>openHotkeyEditor({mode:'shortcut',allowLeader:false,title:'자동완성 · 후보 확정 보조 단축키 추가',value:EMPTY_HK(),exceptAutoId:'__ac23_confirm_new__',onApply:v=>{
+          if(!hasHk23(v))return;
+          commit(()=>{
+            if(!Array.isArray(ac.options.confirmHks)||!ac.options.confirmHks.length)ac.options.confirmHks=[EMPTY_HK()];
+            ac.options.confirmHks.push(v);
+            syncConfirmLegacy();
+          },{render:false});markSaving();renderAutoComplete23();
         }});
       }
       const numCommaEl=$('#ac23OptNumComma');if(numCommaEl)numCommaEl.onchange=()=>{commit(()=>{ac.options.formatNumberComma=numCommaEl.checked},{render:false});markSaving();};
@@ -16349,7 +16382,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     const apiAc=window.easy1HK13||{};
     const seenLbl=new Set(),cLines=[],cVks=new Set();
     const vkMap24={Tab:'0x09',Enter:'0x0D',Space:'0x20',Right:'0x27',Left:'0x25',Home:'0x24',End:'0x23',Delete:'0x2E',PgUp:'0x21',PgDn:'0x22'};
-    for(const hk of [o.confirmHk1,o.confirmHk2]){
+    for(const hk of (Array.isArray(o.confirmHks)&&o.confirmHks.length?o.confirmHks:[o.confirmHk1,o.confirmHk2])){
       if(!hasHk23(hk))continue;
       const lbl=apiAc.hotkeyLabel?.(hk)||'';
       if(!lbl||lbl.startsWith('__E1_LEADER_SEQ__'))continue;
