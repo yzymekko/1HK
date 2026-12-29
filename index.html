@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.18</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.4.19</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -629,7 +629,7 @@ function E1_applyDefaultDelay145(node){
       <section class="files-main">
         <div class="files-main-inner">
           <div class="files-head">
-            <div class="files-title"><span class="files-kicker" id="ac23Kicker">AUTO COMPLETE</span><h1 id="ac23PageTitle">자동완성</h1><p id="ac23PageDesc">선택기억·캡처기억(단기기억)과 직접 입력하는 장기기억 풀로 어디서나 실시간 자동완성합니다.</p></div>
+            <div class="files-title"><span class="files-kicker" id="ac23Kicker">AUTO COMPLETE</span><h1 id="ac23PageTitle">자동완성</h1><p id="ac23PageDesc">기억풀 관리로 단기기억을 직접 추가하고, 장기기억 풀과 함께 어디서나 실시간 자동완성합니다.</p></div>
             <div class="files-head-actions">
               <button type="button" class="btn files-mobile-list" id="ac23MobileList"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="txt">목록</span></button>
               <button type="button" class="btn" id="ac23LtDup" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><span class="txt">복제</span></button>
@@ -5592,7 +5592,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.18').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.4.19').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7086,7 +7086,7 @@ W_CleanTitle(title) {
     }
     if(scope==='all'&&state.runtimeSettings?.autoComplete&&state.runtimeSettings.autoComplete.enabled!==false){
       const ac24=state.runtimeSettings.autoComplete;
-      for(const [id,lbl] of [['addText','선택기억'],['addFull','선택기억 · 통째기억'],['capture','캡처기억'],['showPool','단기기억 풀 관리'],['clear','단기기억 초기화']]){
+      for(const [id,lbl] of [['showPool','기억풀 관리'],['clear','단기기억 초기화']]){
         add(`__ac23_${id}__`,'자동완성',lbl,ac24.hotkeys?.[id]);
         add(`__ac23_2_${id}__`,'자동완성',`${lbl} (보조)`,ac24.hotkeys2?.[id]);
       }
@@ -10255,7 +10255,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.18').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.4.19').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13995,12 +13995,15 @@ __E1_AC_CONFIG__
     static PoolLtLv := ""
     static PoolStatCtrl := ""
     static SuppressPoolLv := false
+    static PoolAddGui := ""
+    static PoolAddEdit := ""
+    static PoolAddRadioPhrase := ""
+    static PoolAddRadioWord := ""
 
     static Hook := ""
     static ClipBackup := ""
     static RestoreTimerFn := ""
     static TipTimerFn := ""
-    static PsScriptPath := A_Temp "\sac_winrt_ocr.ps1"
 
     ; 캐럿 위치 추적용 COM 객체 및 캐시
     static UiaObj := ""
@@ -14029,7 +14032,6 @@ __E1_AC_CONFIG__
     ; =========================================================
     static Init() {
         try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
-        this.EnsureOcrScript()
         try DllCall("LoadLibrary", "Str", "oleacc.dll", "Ptr")
         this.IidIAccessible := this._GuidBuf("{618736E0-3C3D-11CF-810C-00AA00389B71}")
         try this.UiaObj := ComObject("{FF48DBA4-60EF-4201-AA87-54103EEF594E}", "{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}")
@@ -14050,15 +14052,15 @@ __E1_AC_CONFIG__
         this.ListBox.OnEvent("Change", ObjBindMethod(this, "OnListClick"))
         this.ListBox.OnEvent("DoubleClick", ObjBindMethod(this, "OnListClick"))
 
-        ; 풀 관리 창 (장기기억 ON/OFF + 단기기억 관리)
-        this.PoolGui := Gui("+AlwaysOnTop +ToolWindow", "자동완성 풀 관리")
+        ; 기억풀 관리 창 (장기기억 ON/OFF + 단기기억 직접 추가/관리)
+        this.PoolGui := Gui("+AlwaysOnTop +ToolWindow", "기억풀 관리")
         this.PoolGui.BackColor := "F8FAFC"
         this.PoolGui.MarginX := 16, this.PoolGui.MarginY := 14
         this.PoolGui.OnEvent("Escape", (*) => this.PoolGui.Hide())
         this.PoolGui.SetFont("s11 Bold c0F172A", "Malgun Gothic")
-        this.PoolGui.AddText("w528", "자동완성 풀 관리")
+        this.PoolGui.AddText("w528", "기억풀 관리")
         this.PoolGui.SetFont("s9 Norm c475569", "Malgun Gothic")
-        this.PoolStatCtrl := this.PoolGui.AddText("y+3 w528", "단기기억 0건 · 장기기억 0창 · 전체 0개")
+        this.PoolStatCtrl := this.PoolGui.AddText("y+3 w528", "단기기억 0건 · 장기기억 0창 · 전체 후보 0개")
 
         this.PoolGui.SetFont("s9 Bold c1E293B", "Malgun Gothic")
         this.PoolGui.AddText("xm y+12 w350 h24 +0x200", "장기기억 풀 (체크로 실시간 켜기 / 끄기)")
@@ -14076,7 +14078,9 @@ __E1_AC_CONFIG__
         this.PoolLtLv.OnEvent("DoubleClick", ObjBindMethod(this, "OnLongTermDblClick"))
 
         this.PoolGui.SetFont("s9 Bold c1E293B", "Malgun Gothic")
-        this.PoolGui.AddText("xm y+14 w528", "단기기억 풀 (선택기억 · 통째기억 · 캡처기억)")
+        this.PoolGui.AddText("xm y+14 w428 h26 +0x200", "단기기억 풀")
+        this.PoolGui.SetFont("s9 Bold c0F172A", "Malgun Gothic")
+        this.PoolGui.AddButton("x+10 yp w90 h26", "+ 추가").OnEvent("Click", (*) => this.OpenPoolAddGui())
         this.PoolGui.SetFont("s9 Norm c0F172A", "Malgun Gothic")
         this.PoolListBox := this.PoolGui.AddListBox("xm y+6 w528 r8 +HScroll BackgroundFFFFFF")
 
@@ -14084,6 +14088,24 @@ __E1_AC_CONFIG__
         this.PoolGui.AddButton("x+8 yp w96 h28", "단기 초기화").OnEvent("Click", (*) => this.ClearPool())
         this.PoolGui.AddButton("x+8 yp w104 h28", "텍스트 저장").OnEvent("Click", (*) => this.ExportPoolToText())
         this.PoolGui.AddButton("x+136 yp w80 h28", "닫기").OnEvent("Click", (*) => this.PoolGui.Hide())
+
+        ; 단기기억 추가 입력 창
+        this.PoolAddGui := Gui("+AlwaysOnTop +ToolWindow", "단기기억 추가")
+        this.PoolAddGui.BackColor := "F8FAFC"
+        this.PoolAddGui.MarginX := 16, this.PoolAddGui.MarginY := 14
+        this.PoolAddGui.OnEvent("Escape", (*) => this.PoolAddGui.Hide())
+        this.PoolAddGui.SetFont("s10 Bold c0F172A", "Malgun Gothic")
+        this.PoolAddGui.AddText("w440", "단기기억 추가")
+        this.PoolAddGui.SetFont("s9 Norm c475569", "Malgun Gothic")
+        this.PoolAddGui.AddText("y+3 w440", "자동완성에 임시로 넣을 내용을 입력하세요. 여러 줄 붙여넣기도 가능합니다.")
+        this.PoolAddGui.SetFont("s9 Bold c1E293B", "Malgun Gothic")
+        this.PoolAddRadioPhrase := this.PoolAddGui.AddRadio("xm y+10 Checked", "구절 단위 (기본 · 줄바꿈 구분)")
+        this.PoolAddRadioWord := this.PoolAddGui.AddRadio("x+18 yp", "어절 단위 (스페이스 · 줄바꿈 구분)")
+        this.PoolAddGui.SetFont("s10 Norm c0F172A", "Malgun Gothic")
+        this.PoolAddEdit := this.PoolAddGui.AddEdit("xm y+10 w440 r6 Multi WantReturn BackgroundFFFFFF")
+        this.PoolAddGui.SetFont("s9 Norm c0F172A", "Malgun Gothic")
+        this.PoolAddGui.AddButton("xm y+12 w110 h30", "추가").OnEvent("Click", (*) => this.SubmitPoolAdd())
+        this.PoolAddGui.AddButton("x+8 yp w84 h30", "취소").OnEvent("Click", (*) => this.PoolAddGui.Hide())
 
         ; 키보드 후킹 시작 (V: 입력 통과, I1: SendLevel 0 합성 입력 무시)
         this.Hook := InputHook("V I1")
@@ -14099,18 +14121,9 @@ __E1_AC_CONFIG__
     static ShouldInterceptPopupKeys(hk) => this.IsPopupVisible
 
     ; =========================================================
-    ; 2. 텍스트 추가 (LShift + F8) / 화면 OCR 캡처 (LShift + F9)
-    ;    기억은 통째로 Pool에 저장, 인출은 RecallItems(어절)로 분절
+    ; 2. 장기기억 그룹 / 단기기억 직접 추가
     ; =========================================================
-    static _WaitModifiersUp() {
-        for k in ["LShift", "RShift", "LCtrl", "RCtrl", "LAlt", "RAlt", "LWin", "RWin"] {
-            if GetKeyState(k, "P")
-                KeyWait(k, "T0.4")
-        }
-        Sleep(25)
-    }
-
-    static AddLongTermGroup(name, unitLabel := "어절", enabled := true, minLen := 2) {
+    static AddLongTermGroup(name, unitLabel := "구절", enabled := true, minLen := 2) {
         ml := Integer(minLen)
         if (ml < 1)
             ml := 1
@@ -14134,7 +14147,7 @@ __E1_AC_CONFIG__
         if !IsObject(items)
             return
         if (this.LongTermGroups.Length == 0)
-            this.AddLongTermGroup("기본 장기기억", "어절", true)
+            this.AddLongTermGroup("기본 장기기억", "구절", true)
         this.AddLongTermItems(1, items)
     }
 
@@ -14150,59 +14163,83 @@ __E1_AC_CONFIG__
         return { activeGroups: activeGroups, totalGroups: this.LongTermGroups.Length, activeItems: activeItems, totalItems: totalItems }
     }
 
-    static HandleAddText() {
+    static OpenPoolAddGui() {
+        if !this.PoolAddGui
+            return
         this.ResetBuffer()
-        this._WaitModifiersUp()
-
-        clipBackup := ClipboardAll()
-        A_Clipboard := ""
-        Send("^{vk43}")
-
-        if ClipWait(0.4) {
-            raw := A_Clipboard
-            A_Clipboard := clipBackup
-            this.AddEntryToPool(raw, "선택기억", false)
-        } else {
-            A_Clipboard := clipBackup
-            this.ShowTip("선택된 텍스트가 없습니다.")
+        this.PoolAddEdit.Value := ""
+        this.PoolAddRadioPhrase.Value := 1
+        this.PoolAddRadioWord.Value := 0
+        try {
+            if this.PoolGui {
+                WinGetPos(&px, &py, &pw, &ph, this.PoolGui.Hwnd)
+                this.PoolAddGui.Show("x" (px + 42) " y" (py + 70))
+            } else {
+                this.PoolAddGui.Show()
+            }
+        } catch {
+            this.PoolAddGui.Show()
         }
+        this.PoolAddEdit.Focus()
     }
 
-    static HandleAddFullText() {
-        this.ResetBuffer()
-        this._WaitModifiersUp()
-
-        clipBackup := ClipboardAll()
-        A_Clipboard := ""
-        Send("^{vk43}")
-
-        if ClipWait(0.4) {
-            raw := A_Clipboard
-            A_Clipboard := clipBackup
-            this.AddEntryToPool(raw, "통째기억", true)
+    static SubmitPoolAdd() {
+        raw := this.PoolAddEdit.Value
+        isPhrase := (this.PoolAddRadioPhrase.Value = 1)
+        if (Trim(raw) == "") {
+            this.ShowTip("추가할 내용을 입력하세요.", 1600)
+            this.PoolAddEdit.Focus()
+            return
+        }
+        added := 0
+        skipped := 0
+        if isPhrase {
+            for rawLine in StrSplit(StrReplace(raw, "`r`n", "`n"), "`n") {
+                line := this.NormalizeFullText(rawLine)
+                if (line == "")
+                    continue
+                exists := false
+                for entry in this.Pool {
+                    if (entry.text == line && entry.HasOwnProp("fullOnly") && entry.fullOnly) {
+                        exists := true
+                        break
+                    }
+                }
+                if exists {
+                    skipped += 1
+                    continue
+                }
+                this.Pool.Push({ text: line, tokens: [line], fullOnly: 1 })
+                added += 1
+            }
         } else {
-            A_Clipboard := clipBackup
-            this.ShowTip("선택된 텍스트가 없습니다.")
+            norm := this.NormalizeFullText(raw)
+            tokens := this.SplitToTokens(norm)
+            if (tokens.Length == 0) {
+                this.ShowTip("추가할 어절이 없습니다.", 1600)
+                this.PoolAddEdit.Focus()
+                return
+            }
+            exists := false
+            for entry in this.Pool {
+                if (entry.text == norm && !(entry.HasOwnProp("fullOnly") && entry.fullOnly)) {
+                    exists := true
+                    break
+                }
+            }
+            if exists {
+                skipped += 1
+            } else {
+                this.Pool.Push({ text: norm, tokens: tokens, fullOnly: 0 })
+                added += tokens.Length
+            }
         }
-    }
-
-    static HandleCapture() {
-        this.ResetBuffer()
-        this._WaitModifiersUp()
-
-        rect := this.SelectScreenArea()
-        if !rect || rect.w < 10 || rect.h < 10
-            return
-
-        this.ShowTip("OCR 인식 중...", 4000)
-        res := this.RunWinRtOcr(rect.x, rect.y, rect.w, rect.h)
-
-        if (SubStr(res, 1, 8) == "__ERR__:") {
-            this.ShowTip("OCR 오류: " SubStr(res, 9), 5000)
-            return
-        }
-
-        this.AddEntryToPool(res, "캡처기억", false)
+        this.RebuildRecallIndex()
+        this.RefreshPoolGui()
+        this.PoolAddGui.Hide()
+        unitTxt := isPhrase ? "구절" : "어절"
+        msg := "[단기기억 추가] " unitTxt " " added "개 추가" (skipped ? " (중복 " skipped "건 제외)" : "")
+        this.ShowTip(msg, 2200)
     }
 
     static FormatNumComma(str) {
@@ -14239,7 +14276,7 @@ __E1_AC_CONFIG__
             return
         }
 
-        ; 풀 중복 체크 (통째 항목 기준 · 통째기억으로 재저장 시 fullOnly 승격)
+        ; 풀 중복 체크 (구절 전환 시 fullOnly 승격)
         for entry in this.Pool {
             if (entry.text == fullText) {
                 if (forceFull && !(entry.HasOwnProp("fullOnly") && entry.fullOnly)) {
@@ -14339,7 +14376,7 @@ __E1_AC_CONFIG__
     static UpdatePoolHeaderStats() {
         st := this.GetLongTermStats()
         if this.PoolGui
-            this.PoolGui.Title := "자동완성 풀 관리 (단기 " this.Pool.Length "건 · 장기 " st.activeGroups "/" st.totalGroups "창 · 후보 " this.RecallItems.Length "개)"
+            this.PoolGui.Title := "기억풀 관리 (단기 " this.Pool.Length "건 · 장기 " st.activeGroups "/" st.totalGroups "창 · 후보 " this.RecallItems.Length "개)"
         if this.PoolStatCtrl
             this.PoolStatCtrl.Value := "단기기억 " this.Pool.Length "건  ·  장기기억 활성 " st.activeGroups "/" st.totalGroups "창 (" st.activeItems "개)  ·  전체 후보 " this.RecallItems.Length "개"
     }
@@ -14365,7 +14402,7 @@ __E1_AC_CONFIG__
             return
         arr := []
         for i, entry in this.Pool
-            arr.Push(i ". " ((entry.HasOwnProp("fullOnly") && entry.fullOnly) ? "[통째] " : "") entry.text)
+            arr.Push(i ". " ((entry.HasOwnProp("fullOnly") && entry.fullOnly) ? "[구절] " : "[어절] ") entry.text)
         this.PoolListBox.Add(arr)
     }
 
@@ -15408,161 +15445,6 @@ __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
     ; =========================================================
     ; 6. 드래그 영역 선택 (뒤 창 클릭 차단 + Esc/우클릭 취소)
     ; =========================================================
-    static SelectScreenArea() {
-        CoordMode("Mouse", "Screen")
-        vx := SysGet(76), vy := SysGet(77), vw := SysGet(78), vh := SysGet(79)
-
-        backdrop := Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale")
-        backdrop.BackColor := "000000"
-        WinSetTransparent(45, backdrop)
-        backdrop.Show("x" vx " y" vy " w" vw " h" vh)
-
-        selBox := Gui("+AlwaysOnTop -Caption +ToolWindow -DPIScale +E0x20")
-        selBox.BackColor := "0078D7"
-        WinSetTransparent(80, selBox)
-
-        ToolTip("드래그하여 OCR 영역 선택 (ESC / 우클릭 취소)")
-        while !GetKeyState("LButton", "P") {
-            if GetKeyState("Escape", "P") || GetKeyState("RButton", "P") {
-                KeyWait("RButton", "T0.5")
-                ToolTip()
-                selBox.Destroy(), backdrop.Destroy()
-                return false
-            }
-            Sleep(10)
-        }
-        ToolTip()
-        MouseGetPos(&x1, &y1)
-        cancelled := false
-
-        while GetKeyState("LButton", "P") {
-            if GetKeyState("Escape", "P") || GetKeyState("RButton", "P") {
-                cancelled := true
-                break
-            }
-            MouseGetPos(&x2, &y2)
-            x := Min(x1, x2), y := Min(y1, y2)
-            w := Abs(x2 - x1), h := Abs(y2 - y1)
-            if (w > 2 && h > 2)
-                selBox.Show("NA x" x " y" y " w" w " h" h)
-            Sleep(15)
-        }
-
-        if cancelled
-            KeyWait("RButton", "T0.5")
-        selBox.Destroy()
-        backdrop.Destroy()
-        Sleep(60)
-
-        if cancelled
-            return false
-        MouseGetPos(&x2, &y2)
-        return { x: Min(x1, x2), y: Min(y1, y2), w: Abs(x2 - x1), h: Abs(y2 - y1) }
-    }
-
-    ; =========================================================
-    ; 7. 윈도우 기본 WinRT OCR (외부 파일 불필요)
-    ; =========================================================
-    static EnsureOcrScript() {
-        lines := [
-            'param([string]$coords, [string]$imgPath, [string]$outPath, [string]$langTag)',
-            '$ErrorActionPreference = "Stop"',
-            'try {',
-            '    $parts = $coords.Split(",")',
-            '    $x = [int]$parts[0]; $y = [int]$parts[1]; $w = [int]$parts[2]; $h = [int]$parts[3]',
-            '    Add-Type -AssemblyName System.Drawing',
-            '    Add-Type -AssemblyName System.Runtime.WindowsRuntime',
-            '    $dpiCode = "using System; using System.Runtime.InteropServices; public static class SacDpi { [DllImport(""user32.dll"")] public static extern IntPtr SetProcessDpiAwarenessContext(IntPtr ctx); [DllImport(""user32.dll"")] public static extern bool SetProcessDPIAware(); public static void Enable() { try { SetProcessDpiAwarenessContext((IntPtr)(-4)); } catch { SetProcessDPIAware(); } } }"',
-            '    Add-Type -TypeDefinition $dpiCode',
-            '    [SacDpi]::Enable()',
-            '    $bmp = New-Object System.Drawing.Bitmap($w, $h)',
-            '    $g = [System.Drawing.Graphics]::FromImage($bmp)',
-            '    $g.CopyFromScreen($x, $y, 0, 0, $bmp.Size)',
-            '    $g.Dispose()',
-            '    $scale = 2',
-            '    if ($w -lt 180 -or $h -lt 50) { $scale = 3 }',
-            '    $pad = 16',
-            '    while ($scale -gt 1 -and (($w * $scale + $pad * 2) -gt 3800 -or ($h * $scale + $pad * 2) -gt 3800)) { $scale-- }',
-            '    $nw = $w * $scale + $pad * 2',
-            '    $nh = $h * $scale + $pad * 2',
-            '    $bmp2 = New-Object System.Drawing.Bitmap($nw, $nh)',
-            '    $g2 = [System.Drawing.Graphics]::FromImage($bmp2)',
-            '    $g2.Clear([System.Drawing.Color]::White)',
-            '    $g2.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic',
-            '    $g2.DrawImage($bmp, $pad, $pad, $w * $scale, $h * $scale)',
-            '    $g2.Dispose()',
-            '    $bmp.Dispose()',
-            '    $bmp2.Save($imgPath, [System.Drawing.Imaging.ImageFormat]::Png)',
-            '    $bmp2.Dispose()',
-            '    $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq "AsTask" -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name.StartsWith("IAsyncOperation") })[0]',
-            '    function Await($WinRtTask, $ResultType) {',
-            '        $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)',
-            '        $netTask = $asTask.Invoke($null, @($WinRtTask))',
-            '        $netTask.Wait(-1) | Out-Null',
-            '        return $netTask.Result',
-            '    }',
-            '    [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Storage.FileAccessMode,Windows.Storage,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Graphics.Imaging.SoftwareBitmap,Windows.Graphics,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Media.Ocr.OcrEngine,Windows.Media.Ocr,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Media.Ocr.OcrResult,Windows.Media.Ocr,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime] | Out-Null',
-            '    [Windows.Storage.Streams.IRandomAccessStream,Windows.Storage.Streams,ContentType=WindowsRuntime] | Out-Null',
-            '    $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($imgPath)) ([Windows.Storage.StorageFile])',
-            '    $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])',
-            '    $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])',
-            '    $softwareBmp = Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])',
-            '    $stream.Dispose()',
-            '    $ocrEngine = $null',
-            '    if ($langTag) {',
-            '        $lang = New-Object Windows.Globalization.Language($langTag)',
-            '        if ([Windows.Media.Ocr.OcrEngine]::IsLanguageSupported($lang)) {',
-            '            $ocrEngine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($lang)',
-            '        }',
-            '    }',
-            '    if (-not $ocrEngine) {',
-            '        $ocrEngine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()',
-            '    }',
-            '    if (-not $ocrEngine) {',
-            '        throw "OCR language pack not found: $langTag"',
-            '    }',
-            '    $ocrResult = Await ($ocrEngine.RecognizeAsync($softwareBmp)) ([Windows.Media.Ocr.OcrResult])',
-            '    [System.IO.File]::WriteAllText($outPath, $ocrResult.Text, [System.Text.Encoding]::UTF8)',
-            '} catch {',
-            '    [System.IO.File]::WriteAllText($outPath, "__ERR__:" + $_.Exception.Message, [System.Text.Encoding]::UTF8)',
-            '}'
-        ]
-        psCode := ""
-        for i, line in lines
-            psCode .= (i > 1 ? "`r`n" : "") . line
-
-        try FileDelete(this.PsScriptPath)
-        FileAppend(psCode, this.PsScriptPath, "UTF-8")
-    }
-
-    static RunWinRtOcr(x, y, w, h) {
-        imgPath := A_Temp "\sac_ocr_cap.png"
-        outPath := A_Temp "\sac_ocr_out.txt"
-        try FileDelete(imgPath)
-        try FileDelete(outPath)
-
-        psExe := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
-        coords := x "," y "," w "," h
-        cmd := '"' psExe '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' this.PsScriptPath '" "' coords '" "' imgPath '" "' outPath '" "' this.Config.OcrLang '"'
-        RunWait(cmd, , "Hide")
-
-        res := ""
-        if FileExist(outPath)
-            res := FileRead(outPath, "UTF-8")
-        else
-            res := "__ERR__:OCR 출력 파일이 생성되지 않았습니다."
-
-        try FileDelete(imgPath)
-        try FileDelete(outPath)
-        return res
-    }
-
     static ShowTip(msg, duration := 1800) {
         ToolTip(msg)
         if this.TipTimerFn
@@ -15584,16 +15466,10 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
   const $=s=>document.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const EMPTY_HK=()=>({ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''});
   const AC_HK_DEFS=[
-    {id:'addText',  group:'capture', tag:'어절',   tone:'',       ico:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
-     label:'선택기억',          desc:'드래그한 텍스트를 단기기억 풀에 저장',                   call:'E1_AutoComplete.HandleAddText()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F8',numLock:''}},
-    {id:'addFull',  group:'capture', tag:'통째',   tone:'purple', ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/>',
-     label:'선택기억 · 통째기억', desc:'선택한 문장·구절을 쪼개지 않고 통째로 단기기억 저장',    call:'E1_AutoComplete.HandleAddFullText()', def:{ctrl:'',alt:'',shift:'L',win:'',key:'F7',numLock:''}},
-    {id:'capture',  group:'capture', tag:'OCR',    tone:'teal',   ico:'<path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/>',
-     label:'캡처기억',          desc:'화면 영역을 드래그해 글자를 OCR로 단기기억 저장',        call:'E1_AutoComplete.HandleCapture()',     def:{ctrl:'',alt:'',shift:'L',win:'',key:'F9',numLock:''}},
-    {id:'showPool', group:'manage',  tag:'목록',   tone:'slate',  ico:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-     label:'단기기억 풀 관리',   desc:'장기기억 실시간 켜기/끄기 · 단기기억 삭제 · 텍스트 저장',                 call:'E1_AutoComplete.ShowPool()',          def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
+    {id:'showPool', group:'manage',  tag:'관리',   tone:'slate',  ico:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+     label:'기억풀 관리',       desc:'장기기억 켜기/끄기 · 단기기억 추가/삭제 · 텍스트 저장', call:'E1_AutoComplete.ShowPool()',  def:{ctrl:'',alt:'A',shift:'L',win:'',key:'F8',numLock:''}},
     {id:'clear',    group:'manage',  tag:'초기화', tone:'rose',   ico:'<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>',
-     label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',                   call:'E1_AutoComplete.ClearPool()',         def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
+     label:'단기기억 초기화',    desc:'단기기억 풀만 비움 (장기기억은 유지)',                   call:'E1_AutoComplete.ClearPool()', def:{ctrl:'A',alt:'',shift:'L',win:'',key:'F8',numLock:''}}
   ];
 
   function ensureAutoComplete23(){
@@ -15603,8 +15479,8 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
         enabled:true,
         hotkeys:{},
         hotkeys2:{},
-        options:{recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko'},
-        longTerm:[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''}]
+        options:{recallUnit:'full',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,formatNumberComma:false,fuzzyMatch:true,confirmHk1:{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''},confirmHk2:{ctrl:'',alt:'',shift:'',win:'',key:'Enter',numLock:''}},
+        longTerm:[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'phrase',minTriggerLen:2,text:''}]
       };
     }
     const ac=state.runtimeSettings.autoComplete;
@@ -15624,7 +15500,6 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     o.maxResults=Math.max(3,Math.min(20,Math.round(Number(o.maxResults)||8)));
     o.popupWidth=Math.max(200,Math.min(600,Math.round(Number(o.popupWidth)||320)));
     o.keepTopmostMs=Math.max(50,Math.min(1000,Math.round(Number(o.keepTopmostMs)||150)));
-    if(typeof o.ocrLang!=='string'||!o.ocrLang.trim())o.ocrLang='ko';
     if(typeof o.formatNumberComma!=='boolean')o.formatNumberComma=false;
     if(typeof o.fuzzyMatch!=='boolean')o.fuzzyMatch=true;
     const strToHk24=(s,defKey)=>{
@@ -15641,17 +15516,17 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     };
     if(!o.confirmHk1||typeof o.confirmHk1!=='object')o.confirmHk1=strToHk24(o.confirmKey1,'Tab');
     if(!o.confirmHk2||typeof o.confirmHk2!=='object')o.confirmHk2=strToHk24(o.confirmKey2,'Enter');
-    if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''}];
+    if(!Array.isArray(ac.longTerm))ac.longTerm=[{id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'phrase',minTriggerLen:2,text:''}];
     ac.longTerm=ac.longTerm.filter(x=>x&&typeof x==='object').map((x,i)=>({
       id:x.id||('ac_lt_'+(i+1)+'_'+Math.random().toString(36).slice(2,6)),
       name:String(x.name||('장기기억 '+(i+1))),
       enabled:x.enabled!==false,
-      unit:(x.unit==='phrase'||x.unit==='cell')?x.unit:'word',
+      unit:(x.unit==='word'||x.unit==='cell')?x.unit:'phrase',
       formatNumberComma:typeof x.formatNumberComma==='boolean'?x.formatNumberComma:(x.unit==='cell'),
       minTriggerLen:Math.max(1,Math.min(5,Math.round(Number(x.minTriggerLen)||2))),
       text:String(x.text||'')
     }));
-    if(!ac.longTerm.length)ac.longTerm.push({id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'word',minTriggerLen:2,text:''});
+    if(!ac.longTerm.length)ac.longTerm.push({id:'ac_lt_1',name:'기본 장기기억',enabled:true,unit:'phrase',minTriggerLen:2,text:''});
     return ac;
   }
 
@@ -15762,7 +15637,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
           <span class="ac23-side-shortterm-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>단기기억 · 설정</span>
           <span class="ac23-badge${isOn?'':' off'}">${isOn?'ON':'OFF'}</span>
         </div>
-        <div class="ac23-side-shortterm-sub">선택기억 · 통째기억 · 캡처기억 · 옵션</div>
+        <div class="ac23-side-shortterm-sub">기억풀 관리 · 확정키 · 옵션</div>
       </button>`;
       $('#ac23ShortTermBtn')?.addEventListener('click',()=>{
         acUI.tab='config';layout.classList.remove('list-open');renderAutoComplete23();
@@ -15772,7 +15647,8 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     // Long-term items list (clean 2-line layout)
     const sideList=$('#ac23SideList');
     if(sideList){
-      sideList.innerHTML=ac.longTerm.map(lt=>{
+      const sortedLt=[...ac.longTerm].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true}));
+      sideList.innerHTML=sortedLt.map(lt=>{
         const cnt=extractLongTermItems23(lt,ac.options.minTokenLen).length;
         const active=acUI.tab==='longterm'&&acUI.ltId===lt.id;
         const unitLbl=lt.unit==='cell'?'셀':(lt.unit==='phrase'?'구절':'어절');
@@ -15800,7 +15676,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     if(acUI.tab==='config'){
       $('#ac23Kicker').textContent='AUTO COMPLETE · SHORT-TERM & SETTINGS';
       $('#ac23PageTitle').textContent='단기기억 · 동작 설정';
-      $('#ac23PageDesc').textContent='선택기억·통째기억·캡처기억으로 단기기억 풀을 채우고, 장기기억 풀과 함께 실시간 자동완성합니다.';
+      $('#ac23PageDesc').textContent='기억풀 관리 창에서 단기기억을 직접 추가(구절/어절)하고, 장기기억 풀을 실시간 켜고 끌 수 있습니다.';
       const o=ac.options;
       ed.innerHTML=`
         ${!isOn?`<div class="files-warning" style="margin-bottom:12px">현재 <b>자동완성</b>이 <b>OFF</b> 상태입니다. ON으로 켜면 생성되는 AHK 스크립트에 자동완성이 포함됩니다.</div>`:''}
@@ -15823,11 +15699,11 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
               <span class="ac23-badge" style="margin-top:2px">단기기억</span>
               <div class="ac23-card-head-txt">
                 <h3>단기기억 단축키</h3>
-                <p>작업 중 필요한 텍스트나 화면 글자를 임시 기억해 자동완성합니다. 보조 단축키·리더키도 지정할 수 있습니다.</p>
+                <p>기억풀 관리 창 호출·초기화 단축키와 팝업 확정 키를 설정합니다. 리더키도 지정할 수 있습니다.</p>
               </div>
             </div>
           </div>
-          ${[['capture','기억 입력'],['manage','풀 관리']].map(([grp,gTitle])=>`<div class="ac23-hk-group">
+          ${[['manage','기억풀 관리']].map(([grp,gTitle])=>`<div class="ac23-hk-group">
             <div class="ac23-hk-group-title">${gTitle}</div>
             <div class="ac23-hk-list">
               ${AC_HK_DEFS.filter(d=>d.group===grp).map(d=>{
@@ -15896,19 +15772,12 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
               <span class="ac23-badge green" style="margin-top:2px">옵션</span>
               <div class="ac23-card-head-txt">
                 <h3>인출 · 매칭 · 팝업 설정</h3>
-                <p>선택기억·캡처기억 기본 인출 단위, 검색 방식, 팝업 크기 및 WinRT OCR 언어를 조정합니다.</p>
+                <p>매칭 방식, 최소 글자 수, 팝업 표시 개수 및 너비를 조정합니다.</p>
               </div>
             </div>
             <button type="button" class="btn" id="ac23ResetOpts" style="flex-shrink:0">기본값 복원</button>
           </div>
           <div class="ac23-opt-grid">
-            <div class="ac23-opt-field">
-              <label for="ac23OptRecallUnit">선택기억·캡처기억 기본 인출 단위</label>
-              <select id="ac23OptRecallUnit">
-                <option value="word" ${o.recallUnit==='word'?'selected':''}>어절 단위 (공백 분리 · 기본)</option>
-                <option value="full" ${o.recallUnit==='full'?'selected':''}>통째 항목 (저장한 문장 그대로)</option>
-              </select>
-            </div>
             <div class="ac23-opt-field">
               <label for="ac23OptMatchMode">매칭 방식</label>
               <select id="ac23OptMatchMode">
@@ -15928,15 +15797,6 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
               <label for="ac23OptWidth">팝업 너비 (px · 96 DPI 기준)</label>
               <input type="number" id="ac23OptWidth" min="200" max="600" step="10" value="${o.popupWidth}">
             </div>
-            <div class="ac23-opt-field">
-              <label for="ac23OptOcrLang">WinRT OCR 언어</label>
-              <select id="ac23OptOcrLang">
-                <option value="ko" ${o.ocrLang==='ko'?'selected':''}>한국어 (ko)</option>
-                <option value="en" ${o.ocrLang==='en'?'selected':''}>영어 (en)</option>
-                <option value="ja" ${o.ocrLang==='ja'?'selected':''}>일본어 (ja)</option>
-                <option value="zh-Hans" ${o.ocrLang==='zh-Hans'?'selected':''}>중국어 간체 (zh-Hans)</option>
-              </select>
-            </div>
 
           </div>
           <div class="ac23-toggle-list">
@@ -15950,7 +15810,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
             <div class="ac23-toggle-row">
               <div class="ac23-toggle-copy">
                 <b>단기기억 숫자 천단위 쉼표(,) 자동 포함</b>
-                <span>선택기억·캡처기억 숫자에 천단위 쉼표를 자동 적용합니다 (예: 1500000 → 1,500,000 · 숫자만 입력해도 검색)</span>
+                <span>단기기억에 추가한 숫자에 천단위 쉼표를 자동 적용합니다 (예: 1500000 → 1,500,000 · 숫자만 입력해도 검색)</span>
               </div>
               <label class="ac23-switch"><input type="checkbox" id="ac23OptNumComma" ${o.formatNumberComma?'checked':''}><span class="ac23-switch-track"></span></label>
             </div>
@@ -15964,18 +15824,16 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
       $('#ac23EnabledChk').onchange=e=>{commit(()=>{ac.enabled=e.target.checked},{render:false});markSaving();renderAutoComplete23();};
       $('#ac23ResetOpts').onclick=()=>{
         commit(()=>{
-          ac.options={recallUnit:'word',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,ocrLang:'ko',formatNumberComma:false,fuzzyMatch:true,confirmHk1:{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''},confirmHk2:{ctrl:'',alt:'',shift:'',win:'',key:'Enter',numLock:''}};
+          ac.options={recallUnit:'full',minTokenLen:1,matchMode:'contains',maxResults:8,popupWidth:320,keepTopmostMs:150,formatNumberComma:false,fuzzyMatch:true,confirmHk1:{ctrl:'',alt:'',shift:'',win:'',key:'Tab',numLock:''},confirmHk2:{ctrl:'',alt:'',shift:'',win:'',key:'Enter',numLock:''}};
           for(const d of AC_HK_DEFS){ac.hotkeys[d.id]={...d.def};ac.hotkeys2[d.id]=EMPTY_HK();}
         },{render:false});
         markSaving();renderAutoComplete23();toast('자동완성 설정을 기본값으로 복원했습니다.','good');
       };
       const bindOpt=(sel,fn)=>{const el=$(sel);if(el)el.onchange=()=>{commit(()=>fn(el.value),{render:false});markSaving();renderAutoComplete23();}};
-      bindOpt('#ac23OptRecallUnit',v=>{ac.options.recallUnit=v==='full'?'full':'word'});
       bindOpt('#ac23OptMatchMode',v=>{ac.options.matchMode=v==='prefix'?'prefix':'contains'});
       bindOpt('#ac23OptMinLen',v=>{ac.options.minTokenLen=Math.max(1,Math.min(5,Math.round(Number(v)||1)))});
       bindOpt('#ac23OptMaxRes',v=>{ac.options.maxResults=Math.max(3,Math.min(20,Math.round(Number(v)||8)))});
       bindOpt('#ac23OptWidth',v=>{ac.options.popupWidth=Math.max(200,Math.min(600,Math.round(Number(v)||320)))});
-      bindOpt('#ac23OptOcrLang',v=>{ac.options.ocrLang=v||'ko'});
       $$('[data-ac-confirm-pick]',ed).forEach(btn=>{
         const key=btn.dataset.acConfirmPick,lbl=key==='confirmHk1'?'확정 단축키 1':'확정 단축키 2';
         btn.onclick=()=>openHotkeyEditor({mode:'shortcut',allowLeader:false,title:`자동완성 · ${lbl}`,value:ac.options[key]||EMPTY_HK(),exceptAutoId:`__ac23_${key}__`,onApply:v=>{
@@ -16056,18 +15914,18 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
         <div style="margin-top:14px">
           <span style="font-size:12px;font-weight:650;color:var(--muted)">구분 단위 선택</span>
           <div class="ac23-unit-seg">
-            <button type="button" class="ac23-unit-btn${lt.unit==='word'?' active':''}" data-ac-unit="word">
-              <span class="ac23-radio-dot"></span>
-              <div class="ac23-unit-copy">
-                <b>어절 단위 (기본값)</b>
-                <span>스페이스 · 줄바꿈으로 단어별 추출</span>
-              </div>
-            </button>
             <button type="button" class="ac23-unit-btn${lt.unit==='phrase'?' active':''}" data-ac-unit="phrase">
               <span class="ac23-radio-dot"></span>
               <div class="ac23-unit-copy">
-                <b>구절 단위 (줄바꿈)</b>
+                <b>구절 단위 (기본값)</b>
                 <span>한 줄 전체를 하나의 구절로 추출</span>
+              </div>
+            </button>
+            <button type="button" class="ac23-unit-btn${lt.unit==='word'?' active':''}" data-ac-unit="word">
+              <span class="ac23-radio-dot"></span>
+              <div class="ac23-unit-copy">
+                <b>어절 단위</b>
+                <span>스페이스 · 줄바꿈으로 단어별 추출</span>
               </div>
             </button>
             <button type="button" class="ac23-unit-btn${lt.unit==='cell'?' active':''}" data-ac-unit="cell">
@@ -16157,7 +16015,7 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
   $('#ac23MobileList')?.addEventListener('click',()=>layout?.classList.toggle('list-open'));
   $('#ac23LtAdd')?.addEventListener('click',()=>{
     const ac=ensureAutoComplete23();
-    const n={id:'ac_lt_'+Date.now().toString(36),name:`장기기억 ${ac.longTerm.length+1}`,enabled:true,unit:'word',minTriggerLen:2,text:''};
+    const n={id:'ac_lt_'+Date.now().toString(36),name:`장기기억 ${ac.longTerm.length+1}`,enabled:true,unit:'phrase',minTriggerLen:2,text:''};
     commit(()=>{ac.longTerm.push(n)},{render:false});
     acUI.tab='longterm';acUI.ltId=n.id;markSaving();renderAutoComplete23();
   });
@@ -16343,7 +16201,6 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
       `        MaxResults:     ${o.maxResults},`,
       `        KeepTopmostMs:  ${o.keepTopmostMs},`,
       `        PopupWidth:     ${o.popupWidth},`,
-      `        OcrLang:        "${escAhkStr23(o.ocrLang)}",`,
       `        FormatNumberComma: ${o.formatNumberComma?'true':'false'},`,
       `        FuzzyMatch:     ${o.fuzzyMatch!==false?'true':'false'}`
     ].join('\r\n');
@@ -16382,7 +16239,8 @@ __E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
     const ltCalls=[];
     const minLen=o.minTokenLen||1;
     let gIdx=0;
-    for(const lt of ac.longTerm||[]){
+    const sortedLtEmit=[...(ac.longTerm||[])].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true}));
+    for(const lt of sortedLtEmit){
       const items=extractLongTermItems23(lt,minLen);
       if(!items.length)continue;
       gIdx+=1;
