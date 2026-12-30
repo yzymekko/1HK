@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.16</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.5.17</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5687,7 +5687,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.16').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.5.17').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10350,7 +10350,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.16').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.5.17').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14108,6 +14108,7 @@ __E1_AC_CONFIG__
     static SelectedIndex := 1
     static PopupOwnerHwnd := 0
     static TopmostTimerFn := ""
+    static UpdateTimerFn := ""
 
     static PoolGui := ""
     static PoolListBox := ""
@@ -14226,15 +14227,29 @@ __E1_AC_CONFIG__
         this.PoolAddGui.AddButton("xm y+12 w110 h30", "추가").OnEvent("Click", (*) => this.SubmitPoolAdd())
         this.PoolAddGui.AddButton("x+8 yp w84 h30", "취소").OnEvent("Click", (*) => this.PoolAddGui.Hide())
 
-        ; 키보드 후킹 시작 (V: 입력 통과, I1: SendLevel 0 합성 입력 무시)
-        this.Hook := InputHook("V I1")
+        ; 키보드 후킹 시작 (V: 입력 통과, L0: 길이 무제한, I1: SendLevel 0 합성 입력 무시)
+        this.Hook := InputHook("V L0 I1")
         this.Hook.KeyOpt("{All}", "N")
         this.Hook.OnKeyDown := ObjBindMethod(this, "OnKeyDown")
+        this.Hook.OnEnd := ObjBindMethod(this, "OnHookEnd")
         this.Hook.Start()
 
         this.TopmostTimerFn := ObjBindMethod(this, "KeepPopupTopmost")
+        this.UpdateTimerFn := ObjBindMethod(this, "UpdatePopup")
         this.TipTimerFn := () => ToolTip()
         this.RebuildRecallIndex()
+    }
+
+    static OnHookEnd(ih) {
+        if IsObject(this.Hook)
+            try this.Hook.Start()
+    }
+
+    static ScheduleUpdate() {
+        if this.UpdateTimerFn
+            SetTimer(this.UpdateTimerFn, -20)
+        else
+            this.UpdatePopup()
     }
 
     static ShouldInterceptPopupKeys(hk) => this.IsPopupVisible
@@ -14653,6 +14668,13 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
         } else if (vk == 0xBE && !shift) {
             ch := "."
         } else {
+            ; 순수 수식키/토글키(Shift/Ctrl/Alt/Win/Caps/Num/Scroll/F1~F24)는 무시, 그 외 구분자(( ) / , : 등)는 버퍼 초기화
+            if ((vk >= 0x10 && vk <= 0x14) || (vk >= 0xA0 && vk <= 0xA5)
+             || vk == 0x5B || vk == 0x5C || vk == 0x90 || vk == 0x91
+             || (vk >= 0x70 && vk <= 0x87))
+                return
+            if (this.RawBuffer != "")
+                this.ResetBuffer()
             return
         }
 
@@ -14670,7 +14692,7 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
             this.IsComposing := (jamoCh ~= "[ㄱ-ㅎㅏ-ㅣ]") ? true : false
         }
 
-        this.UpdatePopup()
+        this.ScheduleUpdate()
     }
 
     static HandleBackspace() {
@@ -14702,7 +14724,7 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
         if (this.RawBuffer == "")
             this.ResetBuffer()
         else
-            this.UpdatePopup()
+            this.ScheduleUpdate()
     }
 
     static UpdatePopup() {
@@ -14717,8 +14739,20 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
 
         if (this.ActiveKo) {
             this.Matches := this.FindMatches(this.JamoBuffer)
-            this.MatchedAsKorean := true
-            this.DisplayJamo := this.JamoBuffer
+            if (this.Matches.Length > 0) {
+                this.MatchedAsKorean := true
+                this.DisplayJamo := this.JamoBuffer
+            } else {
+                ; IME 오탐지 시 영문/숫자 폴백 매칭
+                enTry := StrLower(this.RawBuffer)
+                if (enTry != this.JamoBuffer) {
+                    enMatches := this.FindMatches(enTry)
+                    if (enMatches.Length > 0) {
+                        this.Matches := enMatches
+                        this.MatchedAsKorean := false
+                    }
+                }
+            }
         } else {
             ; 1차: 영문/숫자 그대로 매칭
             this.Matches := this.FindMatches(StrLower(this.RawBuffer))
@@ -14761,7 +14795,10 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
         if (activeHwnd && activeHwnd != this.PopupGui.Hwnd)
             this.PopupOwnerHwnd := activeHwnd
 
-        pos := this.GetInputCaretRect()
+        if (this.IsPopupVisible && activeHwnd && activeHwnd == this.PopupOwnerHwnd && IsObject(this.LastCaret) && this.LastCaret.hwnd == activeHwnd)
+            pos := this.LastCaret
+        else
+            pos := this.GetInputCaretRect()
         dpi := A_ScreenDPI
         if activeHwnd {
             try {
@@ -14904,6 +14941,8 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
                         } else {
                             if (InStr(sArr[si].jamo, qJamos[qi]) == 1)
                                 matched := true
+                            else if (qSylls[qi].state == 3 && StrLen(qJamos[qi]) >= 3 && sArr[si].jamo == SubStr(qJamos[qi], 1, -1))
+                                matched := true
                         }
                         if matched {
                             if (prevPos > 0 && si > prevPos + 1)
@@ -15045,6 +15084,8 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
     }
 
     static ResetBuffer() {
+        if this.UpdateTimerFn
+            SetTimer(this.UpdateTimerFn, 0)
         this.RawBuffer := ""
         this.JamoBuffer := ""
         this.ActiveKo := false
