@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.9</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.10</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5804,7 +5804,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.9').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.10').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -9361,11 +9361,48 @@ W_CleanTitle(title) {
       '  return items',
       '}',
       '',
+      'E1_LeaderHasOpenMenu() {',
+      '  if (WinExist("ahk_class #32768") || WinExist("ahk_class Xaml_WindowedPopupClass"))',
+      '    return true',
+      '  for h in WinGetList("ahk_class Chrome_WidgetWin_2") {',
+      '    if DllCall("IsWindowVisible", "Ptr", h) {',
+      '      cw := 0, ch := 0',
+      '      try WinGetPos(, , &cw, &ch, "ahk_id " h)',
+      '      if (cw > 60 && ch > 60)',
+      '        return true',
+      '    }',
+      '  }',
+      '  return false',
+      '}',
+      '',
+      'E1_LeaderTipText(cfg, prefix) {',
+      '  pLen := StrLen(prefix)',
+      '  hdr := pLen ? ("[" cfg.name " " StrUpper(E1_LeaderFmtSeq(prefix)) " → ...]  (BS 지우기 · Esc 취소)") : ("[" cfg.name " 대기]  (Esc 취소)")',
+      '  items := E1_LeaderCollectItems(cfg, prefix)',
+      '  maxShow := 16',
+      '  shown := Min(items.Length, maxShow)',
+      '  out := hdr',
+      '  Loop shown {',
+      '    it := items[A_Index]',
+      '    out .= "`n" it.ch "  ·  " (it.isBranch ? ("+ " it.text " (" it.count ")") : it.text)',
+      '  }',
+      '  if (items.Length > maxShow)',
+      '    out .= "`n… 외 " (items.Length - maxShow) "개"',
+      '  return out',
+      '}',
+      '',
+      'E1_LeaderDestroyGui(g) {',
+      '  if IsObject(g)',
+      '    try g.Destroy()',
+      '}',
+      '',
       'E1_LeaderHudHide() {',
       '  global E1_LeaderHudGui',
       '  if IsObject(E1_LeaderHudGui) {',
-      '    try E1_LeaderHudGui.Destroy()',
+      '    old := E1_LeaderHudGui',
       '    E1_LeaderHudGui := ""',
+      '    try old.Hide()',
+      '    SetTimer(E1_LeaderDestroyGui.Bind(old), -120)',
       '  }',
       '}',
       '',
@@ -9387,7 +9424,7 @@ W_CleanTitle(title) {
       '  rowH := 32',
       '  bodyH := (shown > 0 ? shown * rowH : 32) + (moreCnt > 0 ? 22 : 0)',
       '  wH := hdrH + 1 + 8 + bodyH + 8',
-      '  g := Gui("-Caption +Border +AlwaysOnTop +ToolWindow +E0x08000000 +E0x00000008")',
+      '  g := Gui("-Caption +Border +AlwaysOnTop +ToolWindow +E0x08000000 +E0x00000020 +E0x00000008")',
       '  g.BackColor := "1C1C1E"',
       '  g.MarginX := 0',
       '  g.MarginY := 0',
@@ -9457,8 +9494,10 @@ W_CleanTitle(title) {
       '  oldGui := E1_LeaderHudGui',
       '  E1_LeaderHudGui := g',
       '  DllCall("SetWindowPos", "Ptr", g.Hwnd, "Ptr", -1, "Int", px, "Int", py, "Int", 0, "Int", 0, "UInt", 0x0051)',
-      '  if IsObject(oldGui)',
-      '    try oldGui.Destroy()',
+      '  if IsObject(oldGui) {',
+      '    try oldGui.Hide()',
+      '    SetTimer(E1_LeaderDestroyGui.Bind(oldGui), -120)',
+      '  }',
       '}',
       '',
       'E1_LeaderStart(ldrIdx) {',
@@ -9473,6 +9512,7 @@ W_CleanTitle(title) {
       '    try E1_KRReset177()',
       `  timeoutSec := ${timeoutSec}`,
       `  showTip := ${showTip}`,
+      '  useTip := E1_LeaderHasOpenMenu()',
       '  seq := ""',
       '  matchedFn := 0',
       '  try {',
@@ -9480,7 +9520,12 @@ W_CleanTitle(title) {
       '    MouseGetPos(&mx, &my)',
       '    Loop {',
       '      if showTip {',
-      '        E1_LeaderHudShow(cfg, seq, mx, my)',
+      '        if useTip {',
+      '          CoordMode("ToolTip", "Screen")',
+      '          ToolTip(E1_LeaderTipText(cfg, seq), mx + 18, my + 22, 19)',
+      '        } else {',
+      '          E1_LeaderHudShow(cfg, seq, mx, my)',
+      '        }',
       '      }',
       '      gotVk := 0',
       '      ih := InputHook("T" timeoutSec, "{Escape}")',
@@ -9516,7 +9561,10 @@ W_CleanTitle(title) {
       '        break',
       '    }',
       '  } finally {',
-      '    E1_LeaderHudHide()',
+      '    if useTip',
+      '      ToolTip(, , , 19)',
+      '    else',
+      '      E1_LeaderHudHide()',
       '    E1_LeaderActive := false',
       '  }',
       '  if matchedFn',
@@ -10699,7 +10747,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.9').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.10').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -17607,7 +17655,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.9) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.10) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
