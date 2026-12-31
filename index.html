@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.18</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.19</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5840,7 +5840,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.18').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.19').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10864,7 +10864,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.18').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.19').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13711,13 +13711,9 @@ html[data-theme="dark"] .group-head[data-accent-color]{
 .km22-mod-pair .km22-mod-btn+.km22-mod-btn{border-left:1px solid var(--line)}
 .km22-mod-pair .km22-mod-btn.on{background:#2563eb;color:#fff}
 .km22-mod-pair .km22-mod-btn.any{background:rgba(37,99,235,.16);color:#1d4ed8}
-.km22-key.prio-1{background:rgba(234,179,8,.11);border-color:rgba(234,179,8,.7)}
-.km22-key.prio-2{background:rgba(249,115,22,.13);border-color:rgba(249,115,22,.8)}
-.km22-key.prio-3{background:rgba(239,68,68,.14);border-color:#ef4444;box-shadow:inset 0 0 0 1px rgba(239,68,68,.45)}
-.km22-key.selected.prio-3{box-shadow:0 0 0 2px rgba(239,68,68,.38),inset 0 0 0 1px rgba(239,68,68,.45)}
-.km22-key-badge.p1{background:rgba(234,179,8,.22);color:#a16207}
-.km22-key-badge.p2{background:rgba(249,115,22,.22);color:#c2410c}
-.km22-key-badge.p3{background:#ef4444;color:#fff}
+.km22-key-badge.p1{background:transparent;padding:0 1px;color:#d97706;font-size:10.5px;letter-spacing:-.5px}
+.km22-key-badge.p2{background:transparent;padding:0 1px;color:#ea580c;font-size:10.5px;letter-spacing:-.5px}
+.km22-key-badge.p3{background:transparent;padding:0 1px;color:#ef4444;font-size:10.5px;letter-spacing:-.5px}
 .km22-prio-bar{display:inline-flex;align-items:center;gap:4px}
 .km22-prio-btn{height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:.12s}
 .km22-prio-btn:hover{border-color:#f59e0b;color:var(--text)}
@@ -14054,7 +14050,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     let onlyImportant=false;
     let showNumpad=true;
     let searchQ='';
-    let selectedKey='D';
+    let selectedKey='';
     const enabledCats={auto:true,winSlot:true,winLayout:true,file:true,clip:true,keymap:true,sys:true};
 
     // If no FN2 hotkeys exist at all, default to base layer
@@ -14211,13 +14207,14 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       const extraHtml=extraKeys.length?`<div class="km22-extra-box"><span style="font-size:11px;font-weight:700;color:var(--muted)">확장·특수키:</span>${extraKeys.map(k=>keyCellHtml(k,k,1,'').replace('class="km22-key','class="km22-key km22-extra-key')).join('')}</div>`:'';
 
       // Detail panel for selectedKey
-      const selList=byKey.get(selectedKey)||[];
-      const selPrio=getPrio(selectedKey);
-      const otherLayers=filteredCat.filter(e=>e.info.physKey===selectedKey&&!matchesLayer(e.info,layer,splitLR));
-      const comboMemoKey=`${curLayerId}::${selectedKey}`;
-      const legComboMemoKey=`${legLayerId}::${selectedKey}`;
-      const comboMemoVal=memos.combos[comboMemoKey]??(curLayerId!==legLayerId?memos.combos[legComboMemoKey]:'')??'';
-      const keyMemoVal=memos.keys[selectedKey]||'';
+      const hasSel=Boolean(selectedKey);
+      const selList=hasSel?(byKey.get(selectedKey)||[]):[];
+      const selPrio=hasSel?getPrio(selectedKey):0;
+      const otherLayers=hasSel?filteredCat.filter(e=>e.info.physKey===selectedKey&&!matchesLayer(e.info,layer,splitLR)):[];
+      const comboMemoKey=hasSel?`${curLayerId}::${selectedKey}`:'';
+      const legComboMemoKey=hasSel?`${legLayerId}::${selectedKey}`:'';
+      const comboMemoVal=hasSel?(memos.combos[comboMemoKey]??(curLayerId!==legLayerId?memos.combos[legComboMemoKey]:'')??''):'';
+      const keyMemoVal=hasSel?(memos.keys[selectedKey]||''):'';
       const layerMemoVal=memos.layers[curLayerId]??(curLayerId!==legLayerId?memos.layers[legLayerId]:'')??'';
 
       const modPairHtml=(m,lbl)=>{
@@ -14282,7 +14279,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
           </div>
         </div>
 
-        <div class="km22-detail">
+        ${hasSel?`<div class="km22-detail">
           <div class="km22-detail-col">
             <div class="km22-detail-title">
               <span>선택한 키: <code>${esc(layer.fn2?`fn2[${selectedKey}]`:selectedKey)}</code> <span style="font-size:11.5px;font-weight:600;color:var(--muted)">(${esc(curLayerLabel)})</span></span>
@@ -14316,10 +14313,16 @@ html[data-theme="dark"] .group-head[data-accent-color]{
               <input id="km22KeyMemo" value="${esc(keyMemoVal)}" placeholder="예: 창관리 라인, 문서 작업 키 등" style="height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px">
             </div>
           </div>
-        </div>
+        </div>`:`<div class="km22-detail" style="display:flex;align-items:center;justify-content:center;padding:14px;color:var(--muted);font-size:12.5px">키를 클릭하면 상세 기능·중요도·메모를 볼 수 있습니다. · 키캡 우클릭: 중요도(★) 순환 · 빈 곳 클릭: 선택 해제</div>`}
       `;
 
       // Wire events
+      body.onclick=e=>{
+        if(!selectedKey)return;
+        if(e.target.closest('[data-km-key],button,input,textarea,select,label,.km22-detail'))return;
+        selectedKey='';
+        render();
+      };
       body.querySelector('[data-km-fn2]')?.addEventListener('click',()=>{layer.fn2=!layer.fn2;render()});
       body.querySelectorAll('[data-km-mod]').forEach(btn=>{
         btn.onclick=()=>{toggleModSide(btn.dataset.kmMod,btn.dataset.kmSide);render()};
@@ -14355,6 +14358,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       });
       body.querySelectorAll('[data-km-prio]').forEach(btn=>{
         btn.onclick=()=>{
+          if(!selectedKey)return;
           setPrio(selectedKey,Number(btn.dataset.kmPrio)||0);
           render();
         };
@@ -17774,7 +17778,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.18) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.19) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
