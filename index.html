@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.12</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.13</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5802,7 +5802,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.12').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.13').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7546,10 +7546,12 @@ W_CleanTitle(title) {
           const descKey=`${activeLk.id}|${c.prefix}`;
           const descVal=String(prefixDesc[descKey]||'');
           if(isBranch){
+            const conflictNote=c.leaf?`<span class="ldr26-cat" style="background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#d97706" title="단독 키 '${esc(c.prefix.toUpperCase())}'에 '${esc(c.leaf.name)}'가 겹쳐 있습니다. 하위 그룹이 우선 열리며 Enter로 단독 실행됩니다.">겹침: ${esc(c.leaf.name)}</span>`:'';
             return `<div class="ldr26-row is-branch${previewPrefix===c.prefix?' is-pv-target':''}">
               <kbd class="ldr26-keycap branch">${esc(ch.toUpperCase())}</kbd>
               <input class="input ldr26-desc-inp" data-ldr-desc="${esc(descKey)}" value="${esc(descVal)}" placeholder="그룹 이름 입력 (예: ${esc(subKeys)})">
-              <button type="button" class="ldr26-sub-pill" data-ldr-pv="${esc(c.prefix)}" title="이 단계 툴팁 미리보기">하위 ${c.leafCount} ▸</button>
+              ${conflictNote}
+              <button type="button" class="ldr26-sub-pill" data-ldr-pv="${esc(c.prefix)}" title="이 단계 툴팁 미리보기">하위 ${c.leafCount-(c.leaf?1:0)} ▸</button>
             </div>`;
           }
           const tone=catTone(c.leaf?.section);
@@ -9541,23 +9543,28 @@ W_CleanTitle(title) {
       '          seq := SubStr(seq, 1, StrLen(seq) - 1)',
       '        continue',
       '      }',
+      '      if (gotVk = 0x0D) {',
+      '        if (seq != "" && cfg.map.Has(seq))',
+      '          matchedFn := cfg.map[seq].fn',
+      '        break',
+      '      }',
       '      ch := E1_LeaderKeyChar(gotVk)',
       '      if (ch = "")',
       '        break',
       '      seq .= ch',
-      '      if cfg.map.Has(seq) {',
-      '        matchedFn := cfg.map[seq].fn',
-      '        break',
-      '      }',
       '      hasPrefix := false',
       '      pLen := StrLen(seq)',
       '      for k, _ in cfg.map {',
-      '        if (SubStr(k, 1, pLen) = seq) {',
+      '        if (StrLen(k) > pLen && SubStr(k, 1, pLen) = seq) {',
       '          hasPrefix := true',
       '          break',
       '        }',
       '      }',
-      '      if !hasPrefix',
+      '      if (!hasPrefix && cfg.map.Has(seq)) {',
+      '        matchedFn := cfg.map[seq].fn',
+      '        break',
+      '      }',
+      '      if (!hasPrefix && !cfg.map.Has(seq))',
       '        break',
       '    }',
       '  } finally {',
@@ -10747,7 +10754,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.12').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.13').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -17655,7 +17662,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.12) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.13) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
