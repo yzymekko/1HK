@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "yzy-1HK Chrome Tab Bridge",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "1HK 창·탭 기억/호출/깜빡/되감기 및 크롬 탭 바인딩(연속성 유지 이동)을 크롬 고유 tabId로 연동합니다.",
   "permissions": [
     "tabs",

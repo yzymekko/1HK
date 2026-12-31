@@ -80,15 +80,34 @@ async function handleCommand(cmdObj) {
     } catch {
       await postEvent({ type: 'removed', tabId });
     }
-  } else if (cmdObj.cmd === 'moveTab' && cmdObj.tabId && cmdObj.targetWindowId) {
-    const tabId = Number(cmdObj.tabId);
+  } else if (cmdObj.cmd === 'moveTab' && cmdObj.targetWindowId) {
     const targetWindowId = Number(cmdObj.targetWindowId);
+    let tabId = Number(cmdObj.tabId || 0);
     try {
-      const tab = await chrome.tabs.get(tabId);
-      if (!tab) return;
-      if (tab.windowId !== targetWindowId) {
-        await chrome.tabs.move(tabId, { windowId: targetWindowId, index: -1 });
+      let tab = null;
+      if (tabId > 0) {
+        tab = await chrome.tabs.get(tabId);
+      } else {
+        const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        tab = activeTab || null;
+        tabId = tab?.id || 0;
       }
+      if (!tab || !tabId) {
+        await postEvent({ type: 'move_error', tabId: 0, windowId: targetWindowId, title: 'no_active_tab' });
+        return;
+      }
+      if (tab.windowId === targetWindowId) {
+        await postEvent({
+          type: 'move_same',
+          tabId: tab.id,
+          windowId: tab.windowId,
+          idx: (tab.index || 0) + 1,
+          title: tab.title || '',
+          url: tab.url || ''
+        });
+        return;
+      }
+      await chrome.tabs.move(tabId, { windowId: targetWindowId, index: -1 });
       await chrome.tabs.update(tabId, { active: true });
       try {
         await chrome.windows.update(targetWindowId, { focused: true });
