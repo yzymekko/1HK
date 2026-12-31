@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.7</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.8</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5716,7 +5716,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.7').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.8').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7088,6 +7088,7 @@ W_CleanTitle(title) {
     state.runtimeSettings.leader.timeoutSec=Math.max(0.5,Math.min(10,Math.round(Number(state.runtimeSettings.leader.timeoutSec)*10)/10));
     if(typeof state.runtimeSettings.leader.showTooltip!=='boolean')state.runtimeSettings.leader.showTooltip=true;
     if(!state.runtimeSettings.leader.prefixDesc||typeof state.runtimeSettings.leader.prefixDesc!=='object'||Array.isArray(state.runtimeSettings.leader.prefixDesc))state.runtimeSettings.leader.prefixDesc={};
+    if(!state.runtimeSettings.leader.itemLabels||typeof state.runtimeSettings.leader.itemLabels!=='object'||Array.isArray(state.runtimeSettings.leader.itemLabels))state.runtimeSettings.leader.itemLabels={};
     if(!state.runtimeSettings.winLayout.hotkeys||typeof state.runtimeSettings.winLayout.hotkeys!=='object')state.runtimeSettings.winLayout.hotkeys={};
     if(!state.runtimeSettings.winLayout.hotkeys2||typeof state.runtimeSettings.winLayout.hotkeys2!=='object')state.runtimeSettings.winLayout.hotkeys2={};
     for(const d of WIN_LAYOUT_DEFS19){
@@ -7172,13 +7173,16 @@ W_CleanTitle(title) {
 
   function hotkeyEntries14(scope='all'){
     const out=[];
-    const add=(id,section,name,h)=>{if(h?.key||modifierOnlyInfo156(h))out.push({id,section,name,h})};
+    const add=(id,section,name,h,shortName)=>{if(h?.key||modifierOnlyInfo156(h))out.push({id,section,name,shortName:shortName||name,h})};
     if(scope==='current'){
-      const a=currentAuto();if(a&&a.enabled!==false)add(a.id,'자동화',a.name,a.shortcut);
+      const a=currentAuto();if(a&&a.enabled!==false)add(a.id,'자동화',a.name,a.shortcut,a.name);
       return out;
     }
-    for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)add(a.id,'자동화',`${g.name} / ${a.name}`,a.shortcut);
-    for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)add(r.id,'키매핑',`${g.name} / ${r.name||formatHotkey(r.input)}`,r.input);
+    for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)add(a.id,'자동화',`${g.name} / ${a.name}`,a.shortcut,a.name);
+    for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false){
+      const rn=r.name||formatHotkey(r.input);
+      add(r.id,'키매핑',`${g.name} / ${rn}`,r.input,rn);
+    }
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){
       const isFb=ws.slotKind==='folderBind';
@@ -7195,9 +7199,13 @@ W_CleanTitle(title) {
     }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false){
       if(j.operation==='folderBind'){
-        add(j.id,'기타핫키',`${fg.name} / ${j.name||'폴더바인딩'} (바인더 설정)`,j.shortcut);
-        add(`${j.id}__bind`,'기타핫키',`${fg.name} / ${j.name||'폴더바인딩'} (바인딩)`,j.bindShortcut);
-      }else add(j.id,'기타핫키',`${fg.name} / ${j.name||'기타핫키'}`,j.shortcut);
+        const jn=j.name||'폴더바인딩';
+        add(j.id,'기타핫키',`${fg.name} / ${jn} (바인더 설정)`,j.shortcut,`${jn} (바인더 설정)`);
+        add(`${j.id}__bind`,'기타핫키',`${fg.name} / ${jn} (바인딩)`,j.bindShortcut,`${jn} (바인딩)`);
+      }else{
+        const jn=j.name||'기타핫키';
+        add(j.id,'기타핫키',`${fg.name} / ${jn}`,j.shortcut,jn);
+      }
     }
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
       for(const d of window.ETC_SOLO_DEFS24||[]){
@@ -7241,16 +7249,21 @@ W_CleanTitle(title) {
 
   function leaderEntries14(scope='all'){
     const out=[];
+    const itemLabels=state.runtimeSettings?.leader?.itemLabels||{};
+    const pushItem=(leaderId,seq,section,defaultName,fullName)=>{
+      const customLabel=String(itemLabels[`${leaderId}|${seq}`]||'').trim();
+      out.push({leaderId,seq,section,name:customLabel||defaultName,defaultName,fullName:fullName||defaultName,customLabel});
+    };
     for(const e of hotkeyEntries14(scope)){
       const seq=leaderSeqOf(e.h);
-      if(seq)out.push({leaderId:leaderIdOf(e.h),seq,section:e.section,name:e.name});
+      if(seq)pushItem(leaderIdOf(e.h),seq,e.section,e.shortName||e.name,e.name);
     }
     if(scope==='all'){
       for(const d of WIN_HOTKEY_DEFS14){
         const h1=state.runtimeSettings?.winHotkeys?.[d.id],seq=leaderSeqOf(h1);
-        if(seq)out.push({leaderId:leaderIdOf(h1),seq,section:'창핫키 · 고정기능',name:d.label});
+        if(seq)pushItem(leaderIdOf(h1),seq,'창핫키 · 고정기능',d.label,d.label);
         const h2=state.runtimeSettings?.winHotkeys2?.[d.id],seq2=leaderSeqOf(h2);
-        if(seq2)out.push({leaderId:leaderIdOf(h2),seq:seq2,section:'창핫키 · 고정기능',name:`${d.label} (보조)`});
+        if(seq2)pushItem(leaderIdOf(h2),seq2,'창핫키 · 고정기능',`${d.label} (보조)`,`${d.label} (보조)`);
       }
     }
     out.sort((a,b)=>a.leaderId.localeCompare(b.leaderId)||a.seq.localeCompare(b.seq));
@@ -7345,7 +7358,7 @@ W_CleanTitle(title) {
     }
     return root;
   }
-  function leaderTipPreview154(lid,node,prefixDesc){
+  function leaderTipPreview154(lid,node,prefixDesc,itemLabels){
     const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
     if(!kids.length)return '(하위 시퀀스 없음)';
     return kids.map(ch=>{
@@ -7355,14 +7368,15 @@ W_CleanTitle(title) {
         const subKeys=[...c.children.keys()].sort((a,b)=>a.localeCompare(b)).join(', ');
         return `${ch}  ·  + ${custom||subKeys} (${c.leafCount})`;
       }
-      return `${ch}  ·  ${c.leaf?.name||c.prefix}`;
+      const customItem=String(itemLabels?.[`${lid}|${c.prefix}`]||'').trim();
+      return `${ch}  ·  ${customItem||c.leaf?.defaultName||c.leaf?.name||c.prefix}`;
     }).join('\n');
   }
   function openLeaderManager154(){
     document.querySelector('.leader-overlay154')?.remove();ensure14();
     const o=document.createElement('div');
     o.className='overlay leader-overlay154';
-    o.innerHTML=`<section class="dialog runtime-dialog ldr26-dialog"><div class="dialog-head"><div class="ldr26-head-l"><strong>리더키 · 단계별 맵</strong><span class="ldr26-head-count" id="leaderTotalBadge154">0개 시퀀스</span></div><button class="dialog-close" title="닫기">${ICONS.close}</button></div><div class="dialog-body" id="leaderBody154"></div><div class="dialog-foot"><span class="ldr26-foot-hint">Esc 취소 · Backspace 한 단계 뒤로 · 서로 다른 리더 키는 같은 시퀀스 중복 가능</span><span class="push"></span><button class="btn primary" id="leaderDone154">완료</button></div></section>`;
+    o.innerHTML=`<section class="dialog runtime-dialog ldr26-dialog"><div class="dialog-head"><div class="ldr26-head-l"><strong>리더키 · 단계별 맵</strong><span class="ldr26-head-count" id="leaderTotalBadge154">0개 시퀀스</span></div><button class="dialog-close" title="닫기">${ICONS.close}</button></div><div class="dialog-body" id="leaderBody154"></div><div class="dialog-foot"><span class="ldr26-foot-hint">Esc 취소 · Backspace 한 단계 뒤로 · 항목 이름을 클릭해 리더키맵 전용 이름으로 변경 가능</span><span class="push"></span><button class="btn primary" id="leaderDone154">완료</button></div></section>`;
     document.body.append(o);
     let activeLid=state.runtimeSettings.leader.keys[0]?.id||'';
     let previewPrefix='';
@@ -7386,6 +7400,7 @@ W_CleanTitle(title) {
       if(!lks.some(k=>k.id===activeLid)){activeLid=lks[0]?.id||'';previewPrefix=''}
       const activeLk=lks.find(k=>k.id===activeLid)||lks[0];
       const prefixDesc=ldr.prefixDesc||(ldr.prefixDesc={});
+      const itemLabels=ldr.itemLabels||(ldr.itemLabels={});
       const allEntries=leaderEntries14('all');
       const totBadge=o.querySelector('#leaderTotalBadge154');
       if(totBadge)totBadge.textContent=`총 ${allEntries.length}개 시퀀스`;
@@ -7408,7 +7423,7 @@ W_CleanTitle(title) {
       const activeEntries=allEntries.filter(x=>x.leaderId===activeLk?.id);
       const qLow=searchQ.trim().toLowerCase();
       const filteredEntries=qLow
-        ? activeEntries.filter(x=>String(x.seq||'').toLowerCase().includes(qLow)||String(x.name||'').toLowerCase().includes(qLow)||String(x.section||'').toLowerCase().includes(qLow)||String(prefixDesc[`${activeLk.id}|${String(x.seq||'').slice(0,1)}`]||'').toLowerCase().includes(qLow))
+        ? activeEntries.filter(x=>String(x.seq||'').toLowerCase().includes(qLow)||String(x.name||'').toLowerCase().includes(qLow)||String(x.defaultName||'').toLowerCase().includes(qLow)||String(x.fullName||'').toLowerCase().includes(qLow)||String(x.section||'').toLowerCase().includes(qLow)||String(prefixDesc[`${activeLk.id}|${String(x.seq||'').slice(0,1)}`]||'').toLowerCase().includes(qLow))
         : activeEntries;
       const trie=buildLeaderTrie154(activeEntries);
       const viewTrie=qLow?buildLeaderTrie154(filteredEntries):trie;
@@ -7453,9 +7468,13 @@ W_CleanTitle(title) {
           }
           const tone=catTone(c.leaf?.section);
           const secShort=String(c.leaf?.section||'').split('·')[0].trim();
-          return `<div class="ldr26-row is-leaf" title="${esc((c.leaf?.section?c.leaf.section+' / ':'')+(c.leaf?.name||''))}">
+          const defName=c.leaf?.defaultName||c.leaf?.name||formatLeaderSeq(c.prefix);
+          const customVal=String(itemLabels[descKey]||'').trim();
+          const isCustom=!!customVal&&customVal!==defName;
+          return `<div class="ldr26-row is-leaf${isCustom?' has-custom':''}" title="${esc((c.leaf?.section?c.leaf.section+' / ':'')+(c.leaf?.fullName||defName))}">
             <kbd class="ldr26-keycap leaf">${esc(ch.toUpperCase())}</kbd>
-            <span class="ldr26-leaf-name">${esc(c.leaf?.name||formatLeaderSeq(c.prefix))}</span>
+            <input class="ldr26-leaf-inp${isCustom?' is-custom':''}" data-ldr-item-label="${esc(descKey)}" data-ldr-def="${esc(defName)}" value="${esc(customVal||defName)}" placeholder="${esc(defName)}" title="클릭해 리더키맵 표시 이름 수정 (기본: ${esc(defName)})">
+            ${isCustom?`<button type="button" class="ldr26-reset-btn" data-ldr-item-reset="${esc(descKey)}" title="기본 이름으로 복원 (${esc(defName)})">↺</button>`:''}
             ${secShort?`<span class="ldr26-cat tone-${tone}">${esc(secShort)}</span>`:''}
           </div>`;
         }).join('');
@@ -7493,7 +7512,7 @@ W_CleanTitle(title) {
               <div class="ldr26-crumbs">${pvCrumbs.join('')}</div>
             </div>
             <div class="ldr26-hud-hdr">[${esc(activeLk?.name||'리더키')}${previewPrefix?` ${esc(formatLeaderSeq(previewPrefix))} → ...  (BS 지우기 · Esc 취소)`:' 대기  (Esc 취소)'}]</div>
-            <div class="ldr26-hud-body" id="leaderPvText154">${esc(leaderTipPreview154(activeLk.id,pvNode,prefixDesc))}</div>
+            <div class="ldr26-hud-body" id="leaderPvText154">${esc(leaderTipPreview154(activeLk.id,pvNode,prefixDesc,itemLabels))}</div>
           </div>`
         :`<div class="ldr26-empty">이 리더키에 등록된 시퀀스가 아직 없습니다.<br>아무 기능의 단축키 편집창에서 <b>리더키 시퀀스</b>를 선택해 시퀀스(예: <code>A → B</code>)를 지정해 보세요.</div>`;
 
@@ -7519,7 +7538,7 @@ W_CleanTitle(title) {
           <div class="ldr26-map-head">
             <div>
               <strong>리더키 맵 (단계별 구성)</strong>
-              <p>그룹 설명을 입력하면 실제 Windows 툴팁에 바로 표시됩니다. 하위 버튼을 눌러 단계별 미리보기를 확인하세요.</p>
+              <p>그룹 설명이나 항목 이름을 클릭해 수정하면 실제 Windows HUD에 바로 반영됩니다. (비우면 기본 이름 사용)</p>
             </div>
             <label class="library-search ldr26-search">${ICONS.search}<input id="leaderSearch154" value="${esc(searchQ)}" placeholder="키 · 기능명 검색…"></label>
           </div>
@@ -7589,21 +7608,40 @@ W_CleanTitle(title) {
       o.querySelectorAll('[data-ldr-pv]').forEach(btn=>{
         btn.onclick=()=>{previewPrefix=btn.dataset.ldrPv||'';draw()};
       });
+      const refreshPv=()=>{
+        const pvEl=o.querySelector('#leaderPvText154');
+        if(pvEl){
+          let pn=trie;
+          for(const ch of previewPrefix)pn=pn?.children.get(ch)||trie;
+          pvEl.textContent=leaderTipPreview154(activeLk.id,pn,prefixDesc,itemLabels);
+        }
+      };
       o.querySelectorAll('[data-ldr-desc]').forEach(inp=>{
         const key=inp.dataset.ldrDesc;
         const updatePv=()=>{
           const val=inp.value.trim();
           if(val)prefixDesc[key]=val;else delete prefixDesc[key];
           markSaving();
-          const pvEl=o.querySelector('#leaderPvText154');
-          if(pvEl){
-            let pn=trie;
-            for(const ch of previewPrefix)pn=pn?.children.get(ch)||trie;
-            pvEl.textContent=leaderTipPreview154(activeLk.id,pn,prefixDesc);
-          }
+          refreshPv();
         };
         inp.oninput=updatePv;
         inp.onchange=()=>{updatePv();inp.value=inp.value.trim();draw()};
+      });
+      o.querySelectorAll('[data-ldr-item-label]').forEach(inp=>{
+        const key=inp.dataset.ldrItemLabel;
+        const defName=inp.dataset.ldrDef||'';
+        const saveItem=()=>{
+          const val=inp.value.trim();
+          if(val&&val!==defName)itemLabels[key]=val;else delete itemLabels[key];
+          markSaving();
+          refreshPv();
+        };
+        inp.oninput=saveItem;
+        inp.onchange=()=>{saveItem();inp.value=(itemLabels[key]||defName);draw()};
+      });
+      o.querySelectorAll('[data-ldr-item-reset]').forEach(btn=>{
+        const key=btn.dataset.ldrItemReset;
+        btn.onclick=()=>{delete itemLabels[key];markSaving();draw()};
       });
     };
     const close=()=>o.remove();o.querySelector('.dialog-close').onclick=close;o.querySelector('#leaderDone154').onclick=close;o.onclick=e=>{if(e.target===o)close()};draw();
@@ -10560,7 +10598,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.7').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.8').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -17468,7 +17506,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.7) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.8) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
@@ -17514,6 +17552,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 .ldr26-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0;transition:border-color .14s,background .14s}
 .ldr26-row:hover{border-color:var(--line-strong)}
 .ldr26-row.is-pv-target{border-color:var(--accent);background:var(--accent-soft)}
+.ldr26-row.has-custom{border-color:var(--accent-border)}
 .ldr26-keycap{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;border-radius:8px;font-family:var(--sans)!important;font-size:13.5px;font-weight:800;flex-shrink:0;box-shadow:0 2px 0 var(--keycap-edge);border:1px solid var(--line-strong);background:var(--keycap-bg);color:var(--text)}
 .ldr26-keycap.branch{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-ink);box-shadow:0 2px 0 var(--accent-border)}
 .ldr26-keycap.sm{min-width:24px;height:24px;font-size:12px;border-radius:6px;padding:0 5px;background:var(--accent);border-color:var(--accent);color:#FFFFFF;box-shadow:none}
@@ -17521,6 +17560,12 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 .ldr26-sub-pill{height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .14s}
 .ldr26-sub-pill:hover{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
 .ldr26-leaf-name{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldr26-leaf-inp{flex:1;min-width:0;height:28px;padding:0 7px;margin:-2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:600;outline:none;transition:border-color .14s,background .14s,box-shadow .14s;text-overflow:ellipsis}
+.ldr26-leaf-inp:hover{background:var(--surface-2);border-color:var(--line)}
+.ldr26-leaf-inp:focus{background:var(--panel);border-color:var(--accent);box-shadow:0 0 0 2.5px var(--accent-ring)}
+.ldr26-leaf-inp.is-custom{color:var(--accent-ink)}
+.ldr26-reset-btn{width:22px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text2);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;transition:all .14s}
+.ldr26-reset-btn:hover{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent-ink)}
 .ldr26-cat{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;border:1px solid var(--line);background:var(--surface-2);color:var(--text2)}
 .ldr26-cat.tone-auto{background:rgba(255,85,0,.10);border-color:rgba(255,85,0,.26);color:var(--accent-ink)}
 .ldr26-cat.tone-ac{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.28);color:#059669}
