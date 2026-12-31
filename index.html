@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.16</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.17</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -4963,7 +4963,7 @@ body.module-view #addActionTop{display:none}
       '    }',
       '}',
       '',
-      'E1_FolderBindSet(bindKey, label := "바인딩") {',
+      'E1_FolderBindSet(bindKey, label := "바인딩", targetMode := "auto") {',
       '    static bindMap := Map()',
       '    if (bindKey = "__getmap__")',
       '        return bindMap',
@@ -4975,18 +4975,25 @@ body.module-view #addActionTop{display:none}
       '    cls := "", proc := ""',
       '    try cls := WinGetClass("ahk_id " hwnd)',
       '    try proc := StrLower(WinGetProcessName("ahk_id " hwnd))',
-      '    entry := bindMap.Has(bindKey) && IsObject(bindMap[bindKey]) ? bindMap[bindKey] : {explorer: 0, chromeHwnd: 0, chromeWinId: 0, lastKind: ""}',
-      '    if (cls = "CabinetWClass" || cls = "ExploreWClass") {',
-      '        entry.explorer := hwnd',
-      '        entry.lastKind := "explorer"',
-      '        bindMap[bindKey] := entry',
+      '    isExp := (cls = "CabinetWClass" || cls = "ExploreWClass")',
+      '    isChr := (proc = "chrome.exe")',
+      '    if isExp {',
+      '        if (targetMode = "chrome") {',
+      '            E1_Notice(label ": 크롬 전용 바인딩입니다. Chrome 창에서 설정해 주세요.")',
+      '            return false',
+      '        }',
+      '        bindMap[bindKey] := {explorer: hwnd, chromeHwnd: 0, chromeWinId: 0, lastKind: "explorer"}',
       '        E1_FolderBindTabHist("start", hwnd)',
       '        ttl := ""',
       '        try ttl := RegExReplace(Trim(WinGetTitle("ahk_id " hwnd)), "\\s*(및\\s+\\d+개의 추가 탭|외\\s+\\d+개의 탭|and\\s+\\d+\\s+more tabs?)?\\s*[-–—]\\s*(파일 탐색기|File Explorer)$", "")',
       '        E1_Notice("바인더 설정 [" label "] (탐색기): " (ttl != "" ? ttl : "탐색기"))',
       '        return true',
       '    }',
-      '    if (proc = "chrome.exe") {',
+      '    if isChr {',
+      '        if (targetMode = "explorer") {',
+      '            E1_Notice(label ": 탐색기 전용 바인딩입니다. Windows 탐색기 창에서 설정해 주세요.")',
+      '            return false',
+      '        }',
       '        if (!IsSet(E1_BridgeReady) || !E1_BridgeReady()) {',
       '            E1_Notice(label ": 크롬 탭 바인딩은 yzy-1HK Tab Bridge 확장 연결이 필요합니다.")',
       '            return false',
@@ -4996,17 +5003,14 @@ body.module-view #addActionTop{display:none}
       '            E1_Notice(label ": 크롬 창 정보를 읽지 못했습니다. (확장을 새로고침해 주세요)")',
       '            return false',
       '        }',
-      '        entry.chromeHwnd := hwnd',
-      '        entry.chromeWinId := tab.windowId',
-      '        entry.lastKind := "chrome"',
-      '        bindMap[bindKey] := entry',
+      '        bindMap[bindKey] := {explorer: 0, chromeHwnd: hwnd, chromeWinId: tab.windowId, lastKind: "chrome"}',
       '        E1_FolderBindTabHist("start", hwnd)',
       '        ttl := ""',
       '        try ttl := RegExReplace(Trim(WinGetTitle("ahk_id " hwnd)), "\\s*[-–—]\\s*Google Chrome$", "")',
       '        E1_Notice("바인더 설정 [" label "] (크롬): " (ttl != "" ? SubStr(ttl, 1, 36) : "Chrome"))',
       '        return true',
       '    }',
-      '    E1_Notice(label ": Windows 탐색기 또는 Chrome 창에서 실행해 주세요.")',
+      '    E1_Notice(label ": " (targetMode = "explorer" ? "Windows 탐색기 창" : (targetMode = "chrome" ? "Chrome 창" : "Windows 탐색기 또는 Chrome 창")) "에서 실행해 주세요.")',
       '    return false',
       '}',
       '',
@@ -5133,14 +5137,20 @@ body.module-view #addActionTop{display:none}
       '    return true',
       '}',
       '',
-      'E1_FolderBindMove(bindKey, label := "바인딩", restoreZ := 0) {',
+      'E1_FolderBindMove(bindKey, label := "바인딩", restoreZ := 0, actionMode := "both", targetMode := "auto") {',
       '    global E1_ExtMoveState, E1_ExtMoveTick, E1_ExtMoveTitle',
       '    static shell := ComObject("Shell.Application")',
       '    static peekMap := Map()',
       '    bindMap := E1_FolderBindSet("__getmap__")',
       '    entry := bindMap.Has(bindKey) ? bindMap[bindKey] : 0',
-      '    expHwnd := (IsObject(entry) && entry.explorer && WinExist("ahk_id " entry.explorer)) ? entry.explorer : 0',
-      '    chrHwnd := (IsObject(entry) && entry.chromeHwnd && entry.chromeWinId > 0 && WinExist("ahk_id " entry.chromeHwnd)) ? entry.chromeHwnd : 0',
+      '    expHwnd := (targetMode != "chrome" && IsObject(entry) && entry.explorer && WinExist("ahk_id " entry.explorer)) ? entry.explorer : 0',
+      '    chrHwnd := (targetMode != "explorer" && IsObject(entry) && entry.chromeHwnd && entry.chromeWinId > 0 && WinExist("ahk_id " entry.chromeHwnd)) ? entry.chromeHwnd : 0',
+      '    if (expHwnd && chrHwnd) {',
+      '        if (entry.lastKind = "explorer")',
+      '            chrHwnd := 0',
+      '        else if (entry.lastKind = "chrome")',
+      '            expHwnd := 0',
+      '    }',
       '    if (!expHwnd && !chrHwnd) {',
       '        E1_Notice(label ": 바인더 창을 먼저 설정해 주세요.")',
       '        return false',
@@ -5153,10 +5163,27 @@ body.module-view #addActionTop{display:none}
       '    }',
       '    isExp := (srcCls = "CabinetWClass" || srcCls = "ExploreWClass")',
       '    isChr := (srcProc = "chrome.exe")',
-      '    if (isChr && chrHwnd) {',
-      '        entry.lastKind := "chrome"',
-      '        if (srcHwnd = chrHwnd)',
+      '    activeBinder := chrHwnd ? chrHwnd : expHwnd',
+      '    if (actionMode = "recall") {',
+      '        if (srcHwnd = activeBinder)',
+      '            return E1_FolderBindToggleBack(activeBinder, peekMap, restoreZ)',
+      '        return E1_FolderBindActivate(activeBinder, srcHwnd, srcCls, peekMap)',
+      '    }',
+      '    if chrHwnd {',
+      '        if !isChr {',
+      '            if (actionMode = "bind") {',
+      '                E1_Notice(label ": 바인딩할 Chrome 창에서 실행해 주세요.")',
+      '                return false',
+      '            }',
+      '            return E1_FolderBindActivate(chrHwnd, srcHwnd, srcCls, peekMap)',
+      '        }',
+      '        if (srcHwnd = chrHwnd) {',
+      '            if (actionMode = "bind") {',
+      '                E1_Notice(label ": 이미 크롬 바인더 창입니다.")',
+      '                return false',
+      '            }',
       '            return E1_FolderBindToggleBack(chrHwnd, peekMap, restoreZ)',
+      '        }',
       '        if (!IsSet(E1_BridgeReady) || !E1_BridgeReady()) {',
       '            E1_Notice(label ": yzy-1HK Tab Bridge 확장이 연결되지 않았습니다.")',
       '            return false',
@@ -5171,6 +5198,10 @@ body.module-view #addActionTop{display:none}
       '        }',
       '        if (E1_ExtMoveState = "same") {',
       '            entry.chromeHwnd := srcHwnd',
+      '            if (actionMode = "bind") {',
+      '                E1_Notice(label ": 이미 크롬 바인더 창입니다.")',
+      '                return false',
+      '            }',
       '            return E1_FolderBindToggleBack(chrHwnd, peekMap, restoreZ)',
       '        }',
       '        if (E1_ExtMoveState = "error") {',
@@ -5190,16 +5221,23 @@ body.module-view #addActionTop{display:none}
       '        E1_Notice("크롬 탭 바인딩 완료: " (E1_ExtMoveTitle != "" ? SubStr(E1_ExtMoveTitle, 1, 36) : "탭"))',
       '        return true',
       '    }',
-      '    if (!isExp || !expHwnd) {',
-      '        targetBinder := (entry.lastKind = "chrome" && chrHwnd) ? chrHwnd : (expHwnd ? expHwnd : chrHwnd)',
-      '        if (srcHwnd = targetBinder)',
-      '            return E1_FolderBindToggleBack(targetBinder, peekMap, restoreZ)',
-      '        return E1_FolderBindActivate(targetBinder, srcHwnd, srcCls, peekMap)',
+      '    if !isExp {',
+      '        if (actionMode = "bind") {',
+      '            E1_Notice(label ": 바인딩할 탐색기 창에서 실행해 주세요.")',
+      '            return false',
+      '        }',
+      '        if (srcHwnd = expHwnd)',
+      '            return E1_FolderBindToggleBack(expHwnd, peekMap, restoreZ)',
+      '        return E1_FolderBindActivate(expHwnd, srcHwnd, srcCls, peekMap)',
       '    }',
       '    binderHwnd := expHwnd',
-      '    entry.lastKind := "explorer"',
-      '    if (srcHwnd = binderHwnd)',
+      '    if (srcHwnd = binderHwnd) {',
+      '        if (actionMode = "bind") {',
+      '            E1_Notice(label ": 이미 탐색기 바인더 창입니다.")',
+      '            return false',
+      '        }',
       '        return E1_FolderBindToggleBack(binderHwnd, peekMap, restoreZ)',
+      '    }',
       '    srcActiveTab := 0, srcPath := "", srcFallback := ""',
       '    try srcActiveTab := ControlGetHwnd("ShellTabWindowClass1", "ahk_id " srcHwnd)',
       '    binderTabs := []',
@@ -5802,7 +5840,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.16').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.17').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7275,8 +7313,10 @@ W_CleanTitle(title) {
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){
       const isFb=ws.slotKind==='folderBind';
-      add(ws.id+':remember','창핫키 · 설정기능',`${ws.name||(isFb?'바인딩':'창 슬롯')} · ${isFb?'바인더 설정':'창기억'}`,ws.remember);
-      add(ws.id+':recall','창핫키 · 설정기능',`${ws.name||(isFb?'바인딩':'창 슬롯')} · ${isFb?'바인딩':'창호출'}`,ws.recall);
+      const nm=ws.name||(isFb?'바인딩':'창 슬롯');
+      add(ws.id+':remember','창핫키 · 설정기능',`${nm} · ${isFb?'바인더 설정':'창기억'}`,ws.remember);
+      add(ws.id+':recall','창핫키 · 설정기능',`${nm} · ${isFb?(ws.fbSplitRecall?'바인딩 (넣기)':'바인딩'):'창호출'}`,ws.recall);
+      if(isFb&&ws.fbSplitRecall)add(ws.id+':fbRecall','창핫키 · 설정기능',`${nm} · 바인더 불러오기`,ws.fbRecall);
     }
     if(state.runtimeSettings?.winLayout?.enabled!==false){
       for(const d of WIN_LAYOUT_DEFS19){
@@ -8105,9 +8145,12 @@ W_CleanTitle(title) {
     const groupOffNotice=g&&g.enabled===false?`<div class="clip13-note" style="margin-bottom:10px;background:#fff7ed;color:#9a5b13;border:1px solid #fed7aa">현재 「${esc(g.name)}」 그룹이 <b>OFF</b> 상태입니다. 그룹을 ON으로 켜야 이 그룹의 창핫키 단축키가 생성·실행됩니다.</div>`:'';
     if(!s){ed.innerHTML=`${groupOffNotice}<div class="clip13-empty"><strong>창 슬롯이 없습니다.</strong>왼쪽에서 새 슬롯을 만들거나 상단 「일괄 생성·수정」을 눌러보세요.</div>`;return}
     const isFb=s.slotKind==='folderBind';
+    const fbSplit=Boolean(isFb&&s.fbSplitRecall);
+    const fbTarget=(s.fbTarget==='explorer'||s.fbTarget==='chrome')?s.fbTarget:'auto';
     const chromeTabAuto=s.chromeTabAuto!==false;
     const hasRem=Boolean(s.remember?.key||modifierOnlyInfo156(s.remember));
     const hasRec=Boolean(s.recall?.key||modifierOnlyInfo156(s.recall));
+    const hasFbRec=Boolean(s.fbRecall?.key||modifierOnlyInfo156(s.fbRecall));
     const appExe=String(s.appExe||'').trim(),appRun=String(s.appRun||'').trim();
     const recallMode=!isFb&&!hasRem&&(s.recallMode==='appCycle'||(!s.recallMode&&appExe))?'appCycle':'';
     const isAppCycle=recallMode==='appCycle'&&Boolean(appExe);
@@ -8116,9 +8159,12 @@ W_CleanTitle(title) {
     const matchedPreset=APP_CYCLE_PRESETS19.find(p=>p.exe&&p.exe.toLowerCase()===appExe.toLowerCase());
     const remTxt=hasRem?formatHotkey(s.remember):'미지정';
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
+    const fbRecTxt=hasFbRec?formatHotkey(s.fbRecall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isFb?`바인딩 (탐색기·크롬 탭) · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`앱 실행·순환${appCycleView==='list'?' + 창 리스트':appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
+    const rc3=fbSplit&&s.enabled!==false&&g.enabled!==false?wuConflict(s.fbRecall,`${s.id}:fbRecall`):'';
+    const fbTargetLbl=fbTarget==='explorer'?'탐색기 전용':(fbTarget==='chrome'?'크롬 전용':'탐색기·크롬 자동');
+    const heroSub=isFb?`바인딩 (${fbTargetLbl}) · 설정 ${remTxt} → ${fbSplit?`넣기 ${recTxt} · 불러오기 ${fbRecTxt}`:`바인딩 ${recTxt}`} · ${g.name}`:(isAppCycle?`앱 실행·순환${appCycleView==='list'?' + 창 리스트':appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
       <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${isFb?ICONS.folder:WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
@@ -8137,7 +8183,10 @@ W_CleanTitle(title) {
         </div>
       </section>
       <section class="clip13-card">
-        <div class="clip13-card-title">${isFb?'바인딩 단축키 세트':'창기억 → 창호출 세트'}</div>
+        <div class="clip13-card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span>${isFb?'바인딩 단축키 세트':'창기억 → 창호출 세트'}</span>
+          ${isFb?`<label class="e1-inline-chk" style="font-weight:600;text-transform:none" title="체크하면 바인딩(넣기) 버튼과 바인더 창 불러오기 버튼을 각각 따로 지정합니다"><input type="checkbox" id="wu14FbSplit" ${fbSplit?'checked':''}>바인딩 · 불러오기 버튼 분리</label>`:''}
+        </div>
         <div class="clip13-grid">
           <div class="clip13-field">
             <label>${isFb?'① 바인더 설정 단축키':'① 창기억 단축키'}</label>
@@ -8147,15 +8196,30 @@ W_CleanTitle(title) {
             </div>
           </div>
           <div class="clip13-field">
-            <div class="e1-field-head"><label>${isFb?'② 바인딩 단축키':'② 창호출 단축키'}</label>${isFb?`<label class="e1-inline-chk" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
+            <div class="e1-field-head"><label>${isFb?(fbSplit?'② 바인딩 (넣기) 단축키':'② 바인딩 · 불러오기 단축키'):'② 창호출 단축키'}</label>${isFb&&!fbSplit?`<label class="e1-inline-chk" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label>`:''}</div>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="clip13-hotkey" style="flex:1" id="wu14Recall">${ICONS.keyboard}<span>${esc(recTxt)}</span><small>설정</small></button>
               <button type="button" class="btn" id="wu14RecallClear" ${hasRec?'':'disabled'} title="단축키 해제">해제</button>
             </div>
           </div>
+          ${isFb&&fbSplit?`<div class="clip13-field">
+            <div class="e1-field-head"><label>③ 바인더 불러오기 단축키</label><label class="e1-inline-chk" title="체크 시 바인더 창을 원래 Z순서/최소화 상태로 되돌립니다 (미체크: 단순전환)"><input type="checkbox" id="wu14FbPeekBehavior" ${s.peekBehavior==='restore'?'checked':''}>원위치</label></div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" class="clip13-hotkey" style="flex:1" id="wu14FbRecall">${ICONS.keyboard}<span>${esc(fbRecTxt)}</span><small>설정</small></button>
+              <button type="button" class="btn" id="wu14FbRecallClear" ${hasFbRec?'':'disabled'} title="단축키 해제">해제</button>
+            </div>
+          </div>`:''}
+          ${isFb?`<div class="clip13-field">
+            <label>바인딩 대상</label>
+            <select id="wu14FbTarget">
+              <option value="auto" ${fbTarget==='auto'?'selected':''}>자동 (바인더 설정 시 탐색기/크롬 자동 판별)</option>
+              <option value="explorer" ${fbTarget==='explorer'?'selected':''}>탐색기 전용 (크롬 탭에는 작동 안 함)</option>
+              <option value="chrome" ${fbTarget==='chrome'?'selected':''}>크롬 전용 (탐색기 폴더에는 작동 안 함)</option>
+            </select>
+          </div>`:''}
         </div>
-        ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
-        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 활성 창이 <b>Windows 탐색기</b>면 탐색기 바인더로, <b>Chrome</b>이면 크롬 바인더로 자동 지정합니다. (둘 다 각각 기억 가능)<br>② <b>바인딩</b>: 다른 탐색기 창에서는 폴더를 탐색기 바인더 탭으로, 다른 Chrome 창에서는 <b>현재 탭을 끄지 않고 연속성을 100% 유지한 채</b> 크롬 바인더 창으로 즉시 이동합니다. 다른 앱에서는 바인더 창을 불러오고, 바인더 창에서 다시 누르면 <b>${s.peekBehavior==='restore'?'원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전 창으로 단순 전환'}</b>합니다.</div>
+        ${rc1||rc2||rc3?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2||rc3)}</div>`:''}
+        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 바인더로 쓸 창을 지정합니다. (슬롯당 탐색기 또는 Chrome 중 1개만 유지되어 서로 섞이지 않습니다)<br>${fbSplit?`② <b>바인딩 (넣기)</b>: 다른 탐색기/Chrome 창에서 현재 폴더·탭을 바인더 창으로 이동만 합니다. (다른 앱에서는 이동하지 않음)<br>③ <b>바인더 불러오기</b>: 어떤 창에서든 바인더 창을 불러오고, 바인더 창에서 다시 누르면 <b>${s.peekBehavior==='restore'?'원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전 창으로 단순 전환'}</b>합니다.`:`② <b>바인딩 · 불러오기</b>: 같은 종류의 다른 창에서는 폴더·탭을 바인더 창으로 이동하고, 다른 앱에서는 바인더 창을 불러오며, 바인더 창에서 다시 누르면 <b>${s.peekBehavior==='restore'?'원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전 창으로 단순 전환'}</b>합니다.`}</div>
         <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 탭 바인딩은 <b>yzy-1HK Chrome Tab Bridge v1.1.1+</b> 확장 연결 시 동작합니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <div class="clip13-grid">
@@ -8229,9 +8293,17 @@ W_CleanTitle(title) {
       };
     });
     $('#wu14Remember').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?'바인더 설정 단축키':'창기억 단축키'}`,value:s.remember,exceptAutoId:`${s.id}:remember`,onApply:v=>{commit(()=>{s.remember=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
-    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?'바인딩 단축키':'창호출 단축키'}`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
+    $('#wu14Recall').onclick=()=>openHotkeyEditor({title:`${s.name} · ${isFb?(fbSplit?'바인딩 (넣기) 단축키':'바인딩 · 불러오기 단축키'):'창호출 단축키'}`,value:s.recall,exceptAutoId:`${s.id}:recall`,onApply:v=>{commit(()=>{s.recall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
     $('#wu14RememberClear').onclick=()=>{commit(()=>{s.remember=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     $('#wu14RecallClear').onclick=()=>{commit(()=>{s.recall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const fbRecallBtn=$('#wu14FbRecall');
+    if(fbRecallBtn)fbRecallBtn.onclick=()=>openHotkeyEditor({title:`${s.name} · 바인더 불러오기 단축키`,value:s.fbRecall||EMPTY14(),exceptAutoId:`${s.id}:fbRecall`,onApply:v=>{commit(()=>{s.fbRecall=v||EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()}});
+    const fbRecallClr=$('#wu14FbRecallClear');
+    if(fbRecallClr)fbRecallClr.onclick=()=>{commit(()=>{s.fbRecall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const fbSplitEl=$('#wu14FbSplit');
+    if(fbSplitEl)fbSplitEl.onchange=()=>{commit(()=>{s.fbSplitRecall=fbSplitEl.checked;if(s.fbSplitRecall&&!s.fbRecall)s.fbRecall=EMPTY14();syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
+    const fbTargetEl=$('#wu14FbTarget');
+    if(fbTargetEl)fbTargetEl.onchange=()=>{commit(()=>{s.fbTarget=fbTargetEl.value;syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const peekBehEl=$('#wu14PeekBehavior');
     if(peekBehEl)peekBehEl.onchange=()=>{commit(()=>{s.peekBehavior=peekBehEl.checked?'restore':'switch';syncWinSlots14()},{render:false});markSaving();renderWinUtil14()};
     const stackRetEl=$('#wu14StackReturnMode');
@@ -8916,21 +8988,31 @@ W_CleanTitle(title) {
         const sKey=escAhk14(ws.id),sName=escAhk14(ws.name||(ws.slotKind==='folderBind'?'바인딩':'창 슬롯'));
         const hasRem=Boolean(ws.remember?.key||modifierOnlyInfo156(ws.remember));
         if(ws.slotKind==='folderBind'){
+          const fbTarget=(ws.fbTarget==='explorer'||ws.fbTarget==='chrome')?ws.fbTarget:'auto';
+          const fbRestore=ws.peekBehavior==='restore'?1:0;
+          const fbSplit=Boolean(ws.fbSplitRecall);
           if(hasRem){
             const lbl=api.hotkeyLabel(ws.remember);
             if(lbl){
               const cond=api.hotIfExpr?.(ws.remember)||'';
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindSet("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
-              needChromeTabFns=true;
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindSet("${sKey}", "${sName}", "${fbTarget}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              if(fbTarget!=='explorer')needChromeTabFns=true;
             }
           }
           if(ws.recall?.key||modifierOnlyInfo156(ws.recall)){
             const lbl=api.hotkeyLabel(ws.recall);
             if(lbl){
               const cond=api.hotIfExpr?.(ws.recall)||'';
-              const fbRestore=ws.peekBehavior==='restore'?1:0;
-              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}", ${fbRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
-              needChromeTabFns=true;
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}", ${fbRestore}, "${fbSplit?'bind':'both'}", "${fbTarget}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              if(fbTarget!=='explorer')needChromeTabFns=true;
+            }
+          }
+          if(fbSplit&&(ws.fbRecall?.key||modifierOnlyInfo156(ws.fbRecall))){
+            const lbl=api.hotkeyLabel(ws.fbRecall);
+            if(lbl){
+              const cond=api.hotIfExpr?.(ws.fbRecall)||'';
+              bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}", ${fbRestore}, "recall", "${fbTarget}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              if(fbTarget!=='explorer')needChromeTabFns=true;
             }
           }
           continue;
@@ -10782,7 +10864,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.16').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.17').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -12806,7 +12888,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
     for(const g of state.groups||[])if(g.enabled!==false)for(const a of g.automations||[])if(a.enabled!==false)push(a.shortcut,`자동화 · ${g.name}`,a.name);
     for(const g of state.keymapGroups||[])if(g.enabled!==false)for(const r of g.rules||[])if(r.enabled!==false)push(r.input,`키매핑 · ${g.name}`,r.name||'규칙');
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){push(s.copy,`클립보드 · ${g.name}`,`${s.name} (복사)`);push(s.paste,`클립보드 · ${g.name}`,`${s.name} (붙여넣기)`);}
-    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){const isFb=s.slotKind==='folderBind';push(s.remember,`창핫키 · ${g.name}`,`${s.name} (${isFb?'바인더 설정':'기억'})`);push(s.recall,`창핫키 · ${g.name}`,`${s.name} (${isFb?'바인딩':'호출'})`);}
+    for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const s of g.slots||[])if(s.enabled!==false){const isFb=s.slotKind==='folderBind';push(s.remember,`창핫키 · ${g.name}`,`${s.name} (${isFb?'바인더 설정':'기억'})`);push(s.recall,`창핫키 · ${g.name}`,`${s.name} (${isFb?(s.fbSplitRecall?'바인딩 넣기':'바인딩'):'호출'})`);if(isFb&&s.fbSplitRecall)push(s.fbRecall,`창핫키 · ${g.name}`,`${s.name} (바인더 불러오기)`);}
     for(const g of state.fileJobGroups||[])if(g.enabled!==false)for(const j of g.jobs||[])if(j.enabled!==false){if(j.operation==='folderBind'){push(j.shortcut,`기타핫키 · ${g.name}`,`${j.name} (바인더 설정)`);push(j.bindShortcut,`기타핫키 · ${g.name}`,`${j.name} (바인딩)`);}else push(j.shortcut,`기타핫키 · ${g.name}`,j.name);}
     if(state.runtimeSettings?.etcSolo?.enabled!==false)for(const d of window.ETC_SOLO_DEFS24||[]){push(state.runtimeSettings?.etcSolo?.hotkeys?.[d.id],'기타핫키 · 고정기능',d.label);push(state.runtimeSettings?.etcSolo?.hotkeys2?.[d.id],'기타핫키 · 고정기능',`${d.label} (보조)`);}
     for(const [id,lbl] of Object.entries({left:'좌측 배치',right:'우측 배치',widen:'가로폭 확대',shrink:'가로폭 축소',fill:'화면 채우기'})){push(state.runtimeSettings?.winLayout?.hotkeys?.[id],'창핫키 · 고정기능',lbl);push(state.runtimeSettings?.winLayout?.hotkeys2?.[id],'창핫키 · 고정기능',`${lbl} (보조)`);}
@@ -13896,7 +13978,8 @@ html[data-theme="dark"] .group-head[data-accent-color]{
         const nm=ws.name||(isFb?'바인딩':'창 슬롯');
         if(isFb){
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인더 설정)`,ws.remember,on);
-          push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인딩)`,ws.recall,on);
+          push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (${ws.fbSplitRecall?'바인딩 넣기':'바인딩'})`,ws.recall,on);
+          if(ws.fbSplitRecall)push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인더 불러오기)`,ws.fbRecall,on);
         }else{
           const tag=ws.recallMode==='appCycle'?'실행·순환':'창호출';
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (기억)`,ws.remember,on);
@@ -17690,7 +17773,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.16) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.17) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
