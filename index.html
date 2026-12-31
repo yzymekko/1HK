@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.2</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.3</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5402,12 +5402,18 @@ body.module-view #addActionTop{display:none}
     out.push('global E1_KRHook := InputHook("V L0 I1")');
     out.push('E1_KRHook.KeyOpt("{All}", "+N")');
     out.push('E1_KRHook.OnKeyDown := E1_KRKeyDown177');
-    out.push('E1_KRHook.OnEnd := (ih) => (IsObject(E1_KRHook) ? (try E1_KRHook.Start()) : 0)');
+    out.push('E1_KRHook.OnEnd := E1_KRHookEnd177');
     out.push('E1_KRHook.Start()');
     out.push('');
     out.push('#HotIf');
     out.push('~*LButton::E1_KRReset177()');
     out.push('~*RButton::E1_KRReset177()');
+    out.push('');
+    out.push('E1_KRHookEnd177(ih) {');
+    out.push('    global E1_KRHook');
+    out.push('    if IsObject(E1_KRHook)');
+    out.push('        try E1_KRHook.Start()');
+    out.push('}');
     out.push('');
     out.push('E1_KRReset177() {');
     out.push('    global E1_KRBuffer');
@@ -5709,7 +5715,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.2').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.3').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10382,7 +10388,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.2').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.3').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
