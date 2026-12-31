@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.8</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.9</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -2445,7 +2445,7 @@ body.module-view #addActionTop{display:none}
     </div>`}
   ];
   window.ETC_SOLO_DEFS24=ETC_SOLO_DEFS24;
-  const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사',downJump:'다운점프',folderBind:'폴더바인딩',contextMenu:'우클릭 메뉴 선택'};
+  const OP_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'프로그램 실행',openPath:'파일·폴더 열기',openUrl:'링크 열기',copyLatestDown:'신규다운복사',downJump:'다운점프',folderBind:'바인딩',contextMenu:'우클릭 메뉴 선택'};
   const OP_BADGE_LABEL={move:'이동',copy:'복사',rename:'이름변경',openWith:'앱 열기',openPath:'열기',openUrl:'링크 열기',copyLatestDown:'신규다운',downJump:'다운점프',folderBind:'바인딩',contextMenu:'우클릭'};
   const BROWSER_LABEL={chrome:'크롬 (Chrome)',default:'기본 브라우저',edge:'엣지 (Edge)',whale:'웨일 (Whale)',firefox:'파이어폭스 (Firefox)',custom:'직접 지정 (EXE)'};
   const RENAME_LABEL={none:'변경 없음',prefix:'앞에 붙이기',suffix:'뒤에 붙이기',replace:'찾아 바꾸기'};
@@ -2609,8 +2609,8 @@ body.module-view #addActionTop{display:none}
       if(g.enabled===false)continue;
       for(const j of g.jobs||[]){
         if(j.enabled===false)continue;
-        if(j.id!==exceptId&&hotkeySignature(j.shortcut)===sig)return{g:{name:`기타핫키 · ${g.name}`},a:{name:j.operation==='folderBind'?`${j.name||'폴더바인딩'} (바인더 설정)`:(j.name||'기타핫키')}};
-        if(j.operation==='folderBind'&&`${j.id}__bind`!==exceptId&&hotkeySignature(j.bindShortcut)===sig)return{g:{name:`기타핫키 · ${g.name}`},a:{name:`${j.name||'폴더바인딩'} (바인딩)`}};
+        if(j.id!==exceptId&&hotkeySignature(j.shortcut)===sig)return{g:{name:`기타핫키 · ${g.name}`},a:{name:j.operation==='folderBind'?`${j.name||'바인딩'} (바인더 설정)`:(j.name||'기타핫키')}};
+        if(j.operation==='folderBind'&&`${j.id}__bind`!==exceptId&&hotkeySignature(j.bindShortcut)===sig)return{g:{name:`기타핫키 · ${g.name}`},a:{name:`${j.name||'바인딩'} (바인딩)`}};
       }
     }
     if(state.runtimeSettings?.etcSolo?.enabled!==false){
@@ -4951,33 +4951,63 @@ body.module-view #addActionTop{display:none}
       '    if (acls = "" || acls = "Progman" || acls = "WorkerW" || acls = "Shell_TrayWnd" || acls = "Shell_SecondaryTrayWnd" || acls = "NotifyIconOverflowWindow" || acls = "Windows.UI.Core.CoreWindow")',
       '        return',
       '    bindMap := E1_FolderBindSet("__getmap__")',
-      '    for _, bh in bindMap {',
-      '        if (bh && a != bh)',
-      '            prevWin[bh] := a',
+      '    for _, entry in bindMap {',
+      '        if IsObject(entry) {',
+      '            if (entry.explorer && a != entry.explorer)',
+      '                prevWin[entry.explorer] := a',
+      '            if (entry.chromeHwnd && a != entry.chromeHwnd)',
+      '                prevWin[entry.chromeHwnd] := a',
+      '        } else if (entry && a != entry) {',
+      '            prevWin[entry] := a',
+      '        }',
       '    }',
       '}',
       '',
-      'E1_FolderBindSet(bindKey, label := "폴더바인딩") {',
+      'E1_FolderBindSet(bindKey, label := "바인딩") {',
       '    static bindMap := Map()',
       '    if (bindKey = "__getmap__")',
       '        return bindMap',
       '    hwnd := WinExist("A")',
       '    if !hwnd {',
-      '        E1_Notice(label ": 활성화된 탐색기 창을 먼저 선택해 주세요.")',
+      '        E1_Notice(label ": 활성화된 탐색기 또는 Chrome 창을 먼저 선택해 주세요.")',
       '        return false',
       '    }',
-      '    cls := ""',
+      '    cls := "", proc := ""',
       '    try cls := WinGetClass("ahk_id " hwnd)',
-      '    if (cls != "CabinetWClass" && cls != "ExploreWClass") {',
-      '        E1_Notice(label ": Windows 탐색기 창에서 실행해 주세요.")',
-      '        return false',
+      '    try proc := StrLower(WinGetProcessName("ahk_id " hwnd))',
+      '    entry := bindMap.Has(bindKey) && IsObject(bindMap[bindKey]) ? bindMap[bindKey] : {explorer: 0, chromeHwnd: 0, chromeWinId: 0, lastKind: ""}',
+      '    if (cls = "CabinetWClass" || cls = "ExploreWClass") {',
+      '        entry.explorer := hwnd',
+      '        entry.lastKind := "explorer"',
+      '        bindMap[bindKey] := entry',
+      '        E1_FolderBindTabHist("start", hwnd)',
+      '        ttl := ""',
+      '        try ttl := RegExReplace(Trim(WinGetTitle("ahk_id " hwnd)), "\\s*(및\\s+\\d+개의 추가 탭|외\\s+\\d+개의 탭|and\\s+\\d+\\s+more tabs?)?\\s*[-–—]\\s*(파일 탐색기|File Explorer)$", "")',
+      '        E1_Notice("바인더 설정 [" label "] (탐색기): " (ttl != "" ? ttl : "탐색기"))',
+      '        return true',
       '    }',
-      '    bindMap[bindKey] := hwnd',
-      '    E1_FolderBindTabHist("start", hwnd)',
-      '    ttl := ""',
-      '    try ttl := RegExReplace(Trim(WinGetTitle("ahk_id " hwnd)), "\\s*(및\\s+\\d+개의 추가 탭|외\\s+\\d+개의 탭|and\\s+\\d+\\s+more tabs?)?\\s*[-–—]\\s*(파일 탐색기|File Explorer)$", "")',
-      '    E1_Notice("바인더 설정 [" label "]: " (ttl != "" ? ttl : "탐색기"))',
-      '    return true',
+      '    if (proc = "chrome.exe") {',
+      '        if (!IsSet(E1_BridgeReady) || !E1_BridgeReady()) {',
+      '            E1_Notice(label ": 크롬 탭 바인딩은 yzy-1HK Tab Bridge 확장 연결이 필요합니다.")',
+      '            return false',
+      '        }',
+      '        tab := E1_ChromeBindSyncTab()',
+      '        if (!IsObject(tab) || !tab.HasOwnProp("windowId") || tab.windowId <= 0) {',
+      '            E1_Notice(label ": 크롬 창 정보를 읽지 못했습니다. (확장을 새로고침해 주세요)")',
+      '            return false',
+      '        }',
+      '        entry.chromeHwnd := hwnd',
+      '        entry.chromeWinId := tab.windowId',
+      '        entry.lastKind := "chrome"',
+      '        bindMap[bindKey] := entry',
+      '        E1_FolderBindTabHist("start", hwnd)',
+      '        ttl := ""',
+      '        try ttl := RegExReplace(Trim(WinGetTitle("ahk_id " hwnd)), "\\s*[-–—]\\s*Google Chrome$", "")',
+      '        E1_Notice("바인더 설정 [" label "] (크롬): " (ttl != "" ? SubStr(ttl, 1, 36) : "Chrome"))',
+      '        return true',
+      '    }',
+      '    E1_Notice(label ": Windows 탐색기 또는 Chrome 창에서 실행해 주세요.")',
+      '    return false',
       '}',
       '',
       'E1_FolderBindZAnchors(targetHwnd) {',
@@ -5025,95 +5055,153 @@ body.module-view #addActionTop{display:none}
       '    return anchors',
       '}',
       '',
-      'E1_FolderBindMove(bindKey, label := "폴더바인딩", restoreZ := 0) {',
-      '    static shell := ComObject("Shell.Application")',
-      '    static peekMap := Map()',
-      '    bindMap := E1_FolderBindSet("__getmap__")',
-      '    binderHwnd := bindMap.Has(bindKey) ? bindMap[bindKey] : 0',
-      '    if (!binderHwnd || !WinExist("ahk_id " binderHwnd)) {',
-      '        E1_Notice(label ": 바인더 창을 먼저 설정해 주세요.")',
-      '        return false',
+      'E1_FolderBindToggleBack(binderHwnd, peekMap, restoreZ := 0) {',
+      '    st := peekMap.Has(binderHwnd) ? peekMap[binderHwnd] : 0',
+      '    if peekMap.Has(binderHwnd)',
+      '        peekMap.Delete(binderHwnd)',
+      '    target := E1_FolderBindTabHist("getprev", binderHwnd)',
+      '    if (!target || target = binderHwnd || !WinExist("ahk_id " target)) {',
+      '        if (IsObject(st) && st.prevHwnd && st.prevHwnd != binderHwnd && WinExist("ahk_id " st.prevHwnd))',
+      '            target := st.prevHwnd',
+      '        else {',
+      '            target := 0',
+      '            for h in WinGetList() {',
+      '                if (h = binderHwnd)',
+      '                    continue',
+      '                c := "", ttl := "", ex := 0',
+      '                try c := WinGetClass("ahk_id " h)',
+      '                if (c = "" || c = "Progman" || c = "WorkerW" || c = "Shell_TrayWnd" || c = "Shell_SecondaryTrayWnd" || c = "NotifyIconOverflowWindow" || c = "Windows.UI.Core.CoreWindow")',
+      '                    continue',
+      '                try ttl := Trim(WinGetTitle("ahk_id " h))',
+      '                if (ttl = "")',
+      '                    continue',
+      '                try ex := WinGetExStyle("ahk_id " h)',
+      '                if (ex & 0x80)',
+      '                    continue',
+      '                target := h',
+      '                break',
+      '            }',
+      '        }',
       '    }',
-      '    srcHwnd := WinExist("A")',
-      '    srcCls := ""',
-      '    if srcHwnd',
-      '        try srcCls := WinGetClass("ahk_id " srcHwnd)',
-      '    if (!srcHwnd || (srcCls != "CabinetWClass" && srcCls != "ExploreWClass")) {',
-      '        if (srcHwnd && srcHwnd != binderHwnd && srcCls != "Progman" && srcCls != "WorkerW" && srcCls != "Shell_TrayWnd" && srcCls != "Shell_SecondaryTrayWnd")',
-      '            E1_FolderBindTabHist("setprev", binderHwnd, srcHwnd)',
-      '        wasMin := false, anchors := []',
-      '        try wasMin := (WinGetMinMax("ahk_id " binderHwnd) = -1)',
-      '        if !wasMin',
-      '            anchors := E1_FolderBindZAnchors(binderHwnd)',
-      '        peekMap[binderHwnd] := {prevHwnd: srcHwnd, anchors: anchors, wasMin: wasMin}',
+      '    if (restoreZ && IsObject(st) && st.wasMin && WinExist("ahk_id " binderHwnd))',
+      '        try WinMinimize("ahk_id " binderHwnd)',
+      '    if target {',
       '        try {',
       '            DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
-      '            if wasMin',
-      '                WinRestore("ahk_id " binderHwnd)',
-      '            WinActivate("ahk_id " binderHwnd)',
+      '            if (WinGetMinMax("ahk_id " target) = -1)',
+      '                WinRestore("ahk_id " target)',
+      '            WinActivate("ahk_id " target)',
+      '            if (restoreZ && IsObject(st) && !st.wasMin)',
+      '                WinWaitActive("ahk_id " target, , 0.15)',
       '        }',
-      '        return true',
       '    }',
-      '    if (srcHwnd = binderHwnd) {',
-      '        st := peekMap.Has(binderHwnd) ? peekMap[binderHwnd] : 0',
-      '        if peekMap.Has(binderHwnd)',
-      '            peekMap.Delete(binderHwnd)',
-      '        target := E1_FolderBindTabHist("getprev", binderHwnd)',
-      '        if (!target || target = binderHwnd || !WinExist("ahk_id " target)) {',
-      '            if (IsObject(st) && st.prevHwnd && st.prevHwnd != binderHwnd && WinExist("ahk_id " st.prevHwnd))',
-      '                target := st.prevHwnd',
-      '            else {',
-      '                target := 0',
-      '                for h in WinGetList() {',
-      '                    if (h = binderHwnd)',
-      '                        continue',
-      '                    c := "", ttl := "", ex := 0',
-      '                    try c := WinGetClass("ahk_id " h)',
-      '                    if (c = "" || c = "Progman" || c = "WorkerW" || c = "Shell_TrayWnd" || c = "Shell_SecondaryTrayWnd" || c = "NotifyIconOverflowWindow" || c = "Windows.UI.Core.CoreWindow")',
-      '                        continue',
-      '                    try ttl := Trim(WinGetTitle("ahk_id " h))',
-      '                    if (ttl = "")',
-      '                        continue',
-      '                    try ex := WinGetExStyle("ahk_id " h)',
-      '                    if (ex & 0x80)',
-      '                        continue',
-      '                    target := h',
+      '    if (restoreZ && IsObject(st) && !st.wasMin && WinExist("ahk_id " binderHwnd)) {',
+      '        afterHwnd := 0',
+      '        if (st.HasOwnProp("anchors") && IsObject(st.anchors)) {',
+      '            for ah in st.anchors {',
+      '                if (ah && ah != binderHwnd && WinExist("ahk_id " ah) && DllCall("IsWindowVisible", "Ptr", ah) && !DllCall("IsIconic", "Ptr", ah)) {',
+      '                    afterHwnd := ah',
       '                    break',
       '                }',
       '            }',
       '        }',
-      '        if (restoreZ && IsObject(st) && st.wasMin && WinExist("ahk_id " binderHwnd))',
-      '            try WinMinimize("ahk_id " binderHwnd)',
-      '        if target {',
-      '            try {',
-      '                DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
-      '                if (WinGetMinMax("ahk_id " target) = -1)',
-      '                    WinRestore("ahk_id " target)',
-      '                WinActivate("ahk_id " target)',
-      '                if (restoreZ && IsObject(st) && !st.wasMin)',
-      '                    WinWaitActive("ahk_id " target, , 0.15)',
-      '            }',
+      '        if (!afterHwnd && target && target != binderHwnd && WinExist("ahk_id " target))',
+      '            afterHwnd := target',
+      '        if afterHwnd {',
+      '            try DllCall("SetWindowPos", "Ptr", binderHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213)',
+      '            Sleep(20)',
+      '            try DllCall("SetWindowPos", "Ptr", binderHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213)',
       '        }',
-      '        if (restoreZ && IsObject(st) && !st.wasMin && WinExist("ahk_id " binderHwnd)) {',
-      '            afterHwnd := 0',
-      '            if (st.HasOwnProp("anchors") && IsObject(st.anchors)) {',
-      '                for ah in st.anchors {',
-      '                    if (ah && ah != binderHwnd && WinExist("ahk_id " ah) && DllCall("IsWindowVisible", "Ptr", ah) && !DllCall("IsIconic", "Ptr", ah)) {',
-      '                        afterHwnd := ah',
-      '                        break',
-      '                    }',
-      '                }',
-      '            }',
-      '            if (!afterHwnd && target && target != binderHwnd && WinExist("ahk_id " target))',
-      '                afterHwnd := target',
-      '            if afterHwnd {',
-      '                try DllCall("SetWindowPos", "Ptr", binderHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213)',
-      '                Sleep(20)',
-      '                try DllCall("SetWindowPos", "Ptr", binderHwnd, "Ptr", afterHwnd, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213)',
-      '            }',
+      '    }',
+      '    return true',
+      '}',
+      '',
+      'E1_FolderBindActivate(binderHwnd, srcHwnd, srcCls, peekMap) {',
+      '    if (srcHwnd && srcHwnd != binderHwnd && srcCls != "Progman" && srcCls != "WorkerW" && srcCls != "Shell_TrayWnd" && srcCls != "Shell_SecondaryTrayWnd")',
+      '        E1_FolderBindTabHist("setprev", binderHwnd, srcHwnd)',
+      '    wasMin := false, anchors := []',
+      '    try wasMin := (WinGetMinMax("ahk_id " binderHwnd) = -1)',
+      '    if !wasMin',
+      '        anchors := E1_FolderBindZAnchors(binderHwnd)',
+      '    peekMap[binderHwnd] := {prevHwnd: srcHwnd, anchors: anchors, wasMin: wasMin}',
+      '    try {',
+      '        DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
+      '        if wasMin',
+      '            WinRestore("ahk_id " binderHwnd)',
+      '        WinActivate("ahk_id " binderHwnd)',
+      '    }',
+      '    return true',
+      '}',
+      '',
+      'E1_FolderBindMove(bindKey, label := "바인딩", restoreZ := 0) {',
+      '    global E1_ExtMoveState, E1_ExtMoveTick',
+      '    static shell := ComObject("Shell.Application")',
+      '    static peekMap := Map()',
+      '    bindMap := E1_FolderBindSet("__getmap__")',
+      '    entry := bindMap.Has(bindKey) ? bindMap[bindKey] : 0',
+      '    expHwnd := (IsObject(entry) && entry.explorer && WinExist("ahk_id " entry.explorer)) ? entry.explorer : 0',
+      '    chrHwnd := (IsObject(entry) && entry.chromeHwnd && entry.chromeWinId > 0 && WinExist("ahk_id " entry.chromeHwnd)) ? entry.chromeHwnd : 0',
+      '    if (!expHwnd && !chrHwnd) {',
+      '        E1_Notice(label ": 바인더 창을 먼저 설정해 주세요.")',
+      '        return false',
+      '    }',
+      '    srcHwnd := WinExist("A")',
+      '    srcCls := "", srcProc := ""',
+      '    if srcHwnd {',
+      '        try srcCls := WinGetClass("ahk_id " srcHwnd)',
+      '        try srcProc := StrLower(WinGetProcessName("ahk_id " srcHwnd))',
+      '    }',
+      '    isExp := (srcCls = "CabinetWClass" || srcCls = "ExploreWClass")',
+      '    isChr := (srcProc = "chrome.exe")',
+      '    if (isChr && chrHwnd) {',
+      '        entry.lastKind := "chrome"',
+      '        if (srcHwnd = chrHwnd)',
+      '            return E1_FolderBindToggleBack(chrHwnd, peekMap, restoreZ)',
+      '        if (!IsSet(E1_BridgeReady) || !E1_BridgeReady()) {',
+      '            E1_Notice(label ": yzy-1HK Tab Bridge 확장이 연결되지 않았습니다.")',
+      '            return false',
       '        }',
+      '        srcTab := E1_ChromeBindSyncTab()',
+      '        if (!IsObject(srcTab) || !srcTab.HasOwnProp("tabId") || srcTab.tabId <= 0) {',
+      '            E1_Notice(label ": 현재 크롬 탭 정보를 읽지 못했습니다.")',
+      '            return false',
+      '        }',
+      '        if (srcTab.HasOwnProp("windowId") && srcTab.windowId = entry.chromeWinId) {',
+      '            entry.chromeHwnd := srcHwnd',
+      '            return E1_FolderBindToggleBack(chrHwnd, peekMap, restoreZ)',
+      '        }',
+      '        E1_ExtMoveState := ""',
+      '        tMove := A_TickCount',
+      '        E1_BridgeSendCmd(\'{"cmd":"moveTab","tabId":\' srcTab.tabId \',"targetWindowId":\' entry.chromeWinId \'}\')',
+      '        Loop 24 {',
+      '            Sleep(15)',
+      '            if (E1_ExtMoveTick > tMove && E1_ExtMoveState != "")',
+      '                break',
+      '        }',
+      '        if (E1_ExtMoveState = "error") {',
+      '            E1_Notice(label ": 크롬 탭 이동 실패 (시크릿 창/다른 프로필은 이동 불가)")',
+      '            return false',
+      '        }',
+      '        try {',
+      '            DllCall("User32\\AllowSetForegroundWindow", "UInt", 0xFFFFFFFF)',
+      '            if (WinGetMinMax("ahk_id " chrHwnd) = -1)',
+      '                WinRestore("ahk_id " chrHwnd)',
+      '            WinActivate("ahk_id " chrHwnd)',
+      '        }',
+      '        ttl := (srcTab.HasOwnProp("norm") && srcTab.norm != "") ? srcTab.norm : (srcTab.HasOwnProp("name") ? srcTab.name : "")',
+      '        E1_Notice("크롬 탭 바인딩 완료: " (ttl != "" ? SubStr(ttl, 1, 36) : "탭"))',
       '        return true',
       '    }',
+      '    if (!isExp || !expHwnd) {',
+      '        targetBinder := (entry.lastKind = "chrome" && chrHwnd) ? chrHwnd : (expHwnd ? expHwnd : chrHwnd)',
+      '        if (srcHwnd = targetBinder)',
+      '            return E1_FolderBindToggleBack(targetBinder, peekMap, restoreZ)',
+      '        return E1_FolderBindActivate(targetBinder, srcHwnd, srcCls, peekMap)',
+      '    }',
+      '    binderHwnd := expHwnd',
+      '    entry.lastKind := "explorer"',
+      '    if (srcHwnd = binderHwnd)',
+      '        return E1_FolderBindToggleBack(binderHwnd, peekMap, restoreZ)',
       '    srcActiveTab := 0, srcPath := "", srcFallback := ""',
       '    try srcActiveTab := ControlGetHwnd("ShellTabWindowClass1", "ahk_id " srcHwnd)',
       '    binderTabs := []',
@@ -5666,7 +5754,7 @@ body.module-view #addActionTop{display:none}
             hotIfStart15(j.shortcut,out);
             out.push(`${hotkeyLabel12(j.shortcut)}::`);
             out.push('{');
-            out.push(`    E1_FolderBindSet(${q(j.id||'default')}, ${q(j.name||'폴더바인딩')})`);
+            out.push(`    E1_FolderBindSet(${q(j.id||'default')}, ${q(j.name||'바인딩')})`);
             out.push('}');hotIfEnd15(j.shortcut,out);out.push('');
           }
           if(j.bindShortcut?.key){
@@ -5674,7 +5762,7 @@ body.module-view #addActionTop{display:none}
             hotIfStart15(j.bindShortcut,out);
             out.push(`${hotkeyLabel12(j.bindShortcut)}::`);
             out.push('{');
-            out.push(`    E1_FolderBindMove(${q(j.id||'default')}, ${q(j.name||'폴더바인딩')})`);
+            out.push(`    E1_FolderBindMove(${q(j.id||'default')}, ${q(j.name||'바인딩')})`);
             out.push('}');hotIfEnd15(j.bindShortcut,out);out.push('');
           }
           continue;
@@ -5716,7 +5804,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.8').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.9').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7124,7 +7212,7 @@ W_CleanTitle(title) {
             if(targetGrp&&!targetGrp.slots.some(ws=>ws.id===j.id)){
               targetGrp.slots.push({
                 id:j.id||uid('wslot'),
-                name:j.name||'폴더바인딩',
+                name:j.name||'바인딩',
                 memo:j.memo||'',
                 enabled:j.enabled!==false,
                 slotKind:'folderBind',
@@ -7186,8 +7274,8 @@ W_CleanTitle(title) {
     for(const g of state.clipboardGroups||[])if(g.enabled!==false)for(const sl of g.slots||[])if(sl.enabled!==false){add(sl.id+':copy','클립보드 슬롯',`${sl.name} · 복사`,sl.copy);add(sl.id+':paste','클립보드 슬롯',`${sl.name} · 붙여넣기`,sl.paste)}
     for(const g of state.windowSlotGroups||[])if(g.enabled!==false)for(const ws of g.slots||[])if(ws.enabled!==false){
       const isFb=ws.slotKind==='folderBind';
-      add(ws.id+':remember','창핫키 · 설정기능',`${ws.name||(isFb?'폴더바인딩':'창 슬롯')} · ${isFb?'바인더 설정':'창기억'}`,ws.remember);
-      add(ws.id+':recall','창핫키 · 설정기능',`${ws.name||(isFb?'폴더바인딩':'창 슬롯')} · ${isFb?'바인딩':'창호출'}`,ws.recall);
+      add(ws.id+':remember','창핫키 · 설정기능',`${ws.name||(isFb?'바인딩':'창 슬롯')} · ${isFb?'바인더 설정':'창기억'}`,ws.remember);
+      add(ws.id+':recall','창핫키 · 설정기능',`${ws.name||(isFb?'바인딩':'창 슬롯')} · ${isFb?'바인딩':'창호출'}`,ws.recall);
     }
     if(state.runtimeSettings?.winLayout?.enabled!==false){
       for(const d of WIN_LAYOUT_DEFS19){
@@ -7199,7 +7287,7 @@ W_CleanTitle(title) {
     }
     for(const fg of state.fileJobGroups||[])if(fg.enabled!==false)for(const j of fg.jobs||[])if(j.enabled!==false){
       if(j.operation==='folderBind'){
-        const jn=j.name||'폴더바인딩';
+        const jn=j.name||'바인딩';
         add(j.id,'기타핫키',`${fg.name} / ${jn} (바인더 설정)`,j.shortcut,`${jn} (바인더 설정)`);
         add(`${j.id}__bind`,'기타핫키',`${fg.name} / ${jn} (바인딩)`,j.bindShortcut,`${jn} (바인딩)`);
       }else{
@@ -7723,7 +7811,7 @@ W_CleanTitle(title) {
   function wuConflict(h,except){const c=conflictEntry14(h,except);return c?`${c.section} / ${c.name}`:''}
   const WIN_LAYOUT_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>';
   if(winUtilLayout){
-    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창핫키</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" class="apple-seg-track"><button type="button" id="wu19TabSlots" class="apple-seg-btn">설정기능</button><button type="button" id="wu19TabLayout" class="apple-seg-btn">고정기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.5</span><span id="wu14FootLabel">Window Custom</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창핫키</h1><p id="wu14Desc">창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
+    winUtilLayout.innerHTML=`<aside class="clip13-sidebar"><div class="clip13-side-head"><div class="clip13-side-title"><strong>창핫키</strong><button type="button" class="keymap-group-toggle1510" id="wu14GroupToggle" title="현재 그룹 활성/비활성">ON</button><span class="clip13-count" id="wu14Count">0</span></div><div id="wu19Subtabs" class="apple-seg-track"><button type="button" id="wu19TabSlots" class="apple-seg-btn">설정기능</button><button type="button" id="wu19TabLayout" class="apple-seg-btn">고정기능</button></div><div class="clip13-group-row" id="wu14GroupRow"><select id="wu14Group"></select><button type="button" class="clip13-square" id="wu14GroupAdd" title="그룹 추가">+</button><button type="button" class="clip13-square" id="wu14GroupMore" title="그룹 관리">${ICONS.more}</button></div></div><label class="clip13-search" id="wu14SearchWrap">${ICONS.search}<input id="wu14Search" placeholder="슬롯 검색"></label><div class="clip13-rule-head" id="wu14RuleHead"><span>SLOTS</span><button type="button" id="wu14Add">+ 새 슬롯</button></div><div class="clip13-list" id="wu14List"></div><div class="clip13-foot"><span>2.5</span><span id="wu14FootLabel">Window Custom</span></div></aside><section class="clip13-main"><div class="clip13-main-inner"><div class="clip13-head"><div class="clip13-title"><span class="kicker" id="wu14Kicker">WINDOW BUTTONS</span><h1 id="wu14Title">창핫키</h1><p id="wu14Desc">창기억·창호출과 바인딩(탐색기·크롬 탭) 단축키를 슬롯별로 설정합니다.</p></div><div class="clip13-actions"><button type="button" class="btn clip13-mobile" id="wu14Mobile"><span class="txt">목록</span></button><button type="button" class="btn" id="wu14Batch">일괄 생성·수정</button><button type="button" class="btn" id="wu14Dup">복제</button><button type="button" class="btn danger" id="wu14Del">삭제</button></div></div><div id="wu14Editor"></div></div></section>`;
   }
   function renderWinLayout19(){
     ensure14();
@@ -7949,7 +8037,7 @@ W_CleanTitle(title) {
     $('#wu14RuleHead').style.display='';
     $('#wu14FootLabel').textContent='Window Custom';
     $('#wu14Kicker').textContent='WINDOW BUTTONS · CUSTOM';
-    $('#wu14Desc').textContent='창기억·창호출과 폴더바인딩 단축키를 슬롯별로 설정합니다.';
+    $('#wu14Desc').textContent='창기억·창호출과 바인딩(탐색기·크롬 탭) 단축키를 슬롯별로 설정합니다.';
     $('#wu14Batch').style.display='';
     $('#wu14Dup').style.display='';
     $('#wu14Del').style.display='';
@@ -7971,7 +8059,7 @@ W_CleanTitle(title) {
       {id:'vscode',label:'VS Code (Code.exe)',exe:'Code.exe',run:'code'},
       {id:'hwp',label:'한글 (Hwp.exe)',exe:'Hwp.exe',run:'Hwp.exe'}
     ];
-    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.slotKind==='folderBind'?'폴더바인딩 바인더':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
+    const list=(g?.slots||[]).filter(x=>!q||`${x.name} ${x.memo||''} ${x.appExe||''} ${x.slotKind==='folderBind'?'바인딩 폴더바인딩 크롬 바인더':''} ${formatHotkey(x.remember)} ${formatHotkey(x.recall)}`.toLowerCase().includes(q)).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko',{numeric:true,sensitivity:'base'}));
     $('#wu14List').innerHTML=list.length?list.map(x=>{
       const xIsFb=x.slotKind==='folderBind';
       const xHasRem=Boolean(x.remember?.key||modifierOnlyInfo156(x.remember));
@@ -7979,7 +8067,7 @@ W_CleanTitle(title) {
       const r2=(x.recall?.key||modifierOnlyInfo156(x.recall))?formatHotkey(x.recall):'미지정';
       const xMode=!xIsFb&&!xHasRem&&(x.recallMode==='appCycle'||(!x.recallMode&&String(x.appExe||'').trim()))?'appCycle':'';
       const xCycleView=x.appCycleView||(x.appCycleGrid?'grid':'');
-      const subTxt=xIsFb?`폴더바인딩 · ${r1} → ${r2}`:(xMode==='appCycle'&&String(x.appExe||'').trim()?`앱 순환${xCycleView==='list'?'·리스트':xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${r1} → ${r2}`);
+      const subTxt=xIsFb?`바인딩 · ${r1} → ${r2}`:(xMode==='appCycle'&&String(x.appExe||'').trim()?`앱 순환${xCycleView==='list'?'·리스트':xCycleView==='grid'?'·그리드':''}(${x.appExe.trim()}) · ${r2}`:`${r1} → ${r2}`);
       const badgeTxt=x.enabled===false?'OFF':(xIsFb?'바인딩':'ON');
       return `<button type="button" class="clip13-item ${x.id===s?.id?'active':''} ${x.enabled===false?'off':''} ${g?.enabled===false?'group-off':''}" data-wu14="${x.id}"><span class="clip13-item-icon">${xIsFb?ICONS.folder:WIN_UTIL_ICON}</span><span class="clip13-item-main"><strong>${esc(x.name)}</strong><small>${esc(subTxt)}</small></span><span class="clip13-badge">${badgeTxt}</span></button>`;
     }).join(''):`<div class="clip13-empty"><strong>슬롯이 없습니다.</strong>새 슬롯을 만들어 시작하세요.</div>`;
@@ -8004,7 +8092,7 @@ W_CleanTitle(title) {
     const recTxt=hasRec?formatHotkey(s.recall):'미지정';
     const rc1=s.enabled===false||g.enabled===false?'':wuConflict(s.remember,`${s.id}:remember`);
     const rc2=s.enabled===false||g.enabled===false?'':wuConflict(s.recall,`${s.id}:recall`);
-    const heroSub=isFb?`폴더바인딩 · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`앱 실행·순환${appCycleView==='list'?' + 창 리스트':appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
+    const heroSub=isFb?`바인딩 (탐색기·크롬 탭) · 바인더 설정 ${remTxt} → 바인딩 ${recTxt} · ${g.name}`:(isAppCycle?`앱 실행·순환${appCycleView==='list'?' + 창 리스트':appCycleView==='grid'?' + 창 그리드':''} (${appExe}) · ${recTxt} · ${g.name}`:`창기억${chromeTabAuto?'(크롬 탭 통합)':''} ${remTxt} → 창호출 ${recTxt} · ${g.name}`);
     ed.innerHTML=`<div class="clip13-editor">
       ${groupOffNotice}
       <section class="clip13-card clip13-hero"><span class="clip13-hero-icon">${isFb?ICONS.folder:WIN_UTIL_ICON}</span><div class="clip13-hero-copy"><strong>${esc(s.name)}</strong><small>${esc(heroSub)}</small></div><label class="clip13-switch"><input type="checkbox" id="wu14Enabled" ${s.enabled!==false?'checked':''}>활성</label></section>
@@ -8012,18 +8100,18 @@ W_CleanTitle(title) {
         <div class="clip13-card-title">기능 종류</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <button type="button" class="op-opt25 ${!isFb?'on':''}" data-wukind="winSlot" aria-pressed="${!isFb?'true':'false'}"><strong>창기억 · 창호출</strong><small>창·크롬 탭 기억, 스택 호출, 창깜빡, 앱 순환</small></button>
-          <button type="button" class="op-opt25 ${isFb?'on':''}" data-wukind="folderBind" aria-pressed="${isFb?'true':'false'}"><strong>폴더바인딩</strong><small>탐색기를 바인더 탭으로 통합 · 직전 창과 깜빡 왕복</small></button>
+          <button type="button" class="op-opt25 ${isFb?'on':''}" data-wukind="folderBind" aria-pressed="${isFb?'true':'false'}"><strong>바인딩</strong><small>탐색기 폴더·크롬 탭을 바인더 창으로 통합 · 직전 창과 왕복</small></button>
         </div>
       </section>
       <section class="clip13-card">
         <div class="clip13-card-title">기본 설정</div>
         <div class="clip13-grid">
-          <div class="clip13-field"><label>슬롯 이름</label><input id="wu14Name" value="${esc(s.name)}" placeholder="${isFb?'예: 메인 폴더바인더':'예: 엑셀 메인창'}"></div>
+          <div class="clip13-field"><label>슬롯 이름</label><input id="wu14Name" value="${esc(s.name)}" placeholder="${isFb?'예: 메인 바인더':'예: 엑셀 메인창'}"></div>
           <div class="clip13-field"><label>메모</label><input id="wu14Memo" value="${esc(s.memo||'')}" placeholder="선택 사항"></div>
         </div>
       </section>
       <section class="clip13-card">
-        <div class="clip13-card-title">${isFb?'폴더바인딩 단축키 세트':'창기억 → 창호출 세트'}</div>
+        <div class="clip13-card-title">${isFb?'바인딩 단축키 세트':'창기억 → 창호출 세트'}</div>
         <div class="clip13-grid">
           <div class="clip13-field">
             <label>${isFb?'① 바인더 설정 단축키':'① 창기억 단축키'}</label>
@@ -8041,7 +8129,8 @@ W_CleanTitle(title) {
           </div>
         </div>
         ${rc1||rc2?`<div class="clip13-note" style="margin-top:10px;border-color:rgba(248,113,113,.35);color:#f87171">충돌 · ${esc(rc1||rc2)}</div>`:''}
-        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 현재 활성화된 Windows 탐색기 창을 바인더로 지정합니다.<br>② <b>바인딩</b>: 다른 탐색기 창에서 누르면 그 폴더가 바인더의 새 탭으로 이동(기존 창/탭 닫힘) · 다른 앱에서 누르면 바인더 창 활성화 · 바인더 창이 이미 활성화된 상태에서 누르면 <b>${s.peekBehavior==='restore'?'바인더 창을 원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전의 활성화된 다른 창으로 단순 전환'}</b>합니다.</div>`:`
+        ${isFb?`<div class="clip13-note" style="margin-top:10px">① <b>바인더 설정</b>: 활성 창이 <b>Windows 탐색기</b>면 탐색기 바인더로, <b>Chrome</b>이면 크롬 바인더로 자동 지정합니다. (둘 다 각각 기억 가능)<br>② <b>바인딩</b>: 다른 탐색기 창에서는 폴더를 탐색기 바인더 탭으로, 다른 Chrome 창에서는 <b>현재 탭을 끄지 않고 연속성을 100% 유지한 채</b> 크롬 바인더 창으로 즉시 이동합니다. 다른 앱에서는 바인더 창을 불러오고, 바인더 창에서 다시 누르면 <b>${s.peekBehavior==='restore'?'원래 자리(Z순서/최소화)로 되돌리며 직전 창으로 복귀':'직전 창으로 단순 전환'}</b>합니다.</div>
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:var(--muted)">크롬 탭 바인딩은 <b>yzy-1HK Chrome Tab Bridge v1.1.0+</b> 확장 연결 시 동작합니다.</span><button type="button" class="btn" onclick="window.downloadChromeExtZip21&&window.downloadChromeExtZip21()">크롬 확장프로그램 (.zip)</button></div>`:`
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <div class="clip13-grid">
             ${!hasRem?`<div class="clip13-field">
@@ -8103,10 +8192,10 @@ W_CleanTitle(title) {
         commit(()=>{
           if(nextKind==='folderBind'){
             s.slotKind='folderBind';
-            if(/^창 슬롯(\s+\d+)?$/.test(String(s.name||'').trim()))s.name='폴더바인딩';
+            if(/^창 슬롯(\s+\d+)?$/.test(String(s.name||'').trim()))s.name='바인딩';
           }else{
             delete s.slotKind;
-            if(String(s.name||'').trim()==='폴더바인딩')s.name=`창 슬롯 ${g.slots.indexOf(s)+1}`;
+            if(/^(폴더)?바인딩$/.test(String(s.name||'').trim()))s.name=`창 슬롯 ${g.slots.indexOf(s)+1}`;
           }
           syncWinSlots14();
         },{render:false});
@@ -8798,7 +8887,7 @@ W_CleanTitle(title) {
         if(g.enabled===false)continue;
         for(const ws of g.slots||[]){
         if(ws.enabled===false)continue;
-        const sKey=escAhk14(ws.id),sName=escAhk14(ws.name||(ws.slotKind==='folderBind'?'폴더바인딩':'창 슬롯'));
+        const sKey=escAhk14(ws.id),sName=escAhk14(ws.name||(ws.slotKind==='folderBind'?'바인딩':'창 슬롯'));
         const hasRem=Boolean(ws.remember?.key||modifierOnlyInfo156(ws.remember));
         if(ws.slotKind==='folderBind'){
           if(hasRem){
@@ -8806,6 +8895,7 @@ W_CleanTitle(title) {
             if(lbl){
               const cond=api.hotIfExpr?.(ws.remember)||'';
               bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindSet("${sKey}", "${sName}")\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              needChromeTabFns=true;
             }
           }
           if(ws.recall?.key||modifierOnlyInfo156(ws.recall)){
@@ -8814,6 +8904,7 @@ W_CleanTitle(title) {
               const cond=api.hotIfExpr?.(ws.recall)||'';
               const fbRestore=ws.peekBehavior==='restore'?1:0;
               bindings.push(`${cond?'#HotIf '+cond+'\r\n':''}${lbl}::\r\n{\r\n    E1_FolderBindMove("${sKey}", "${sName}", ${fbRestore})\r\n}\r\n${cond?'#HotIf\r\n':''}`);
+              needChromeTabFns=true;
             }
           }
           continue;
@@ -8858,8 +8949,17 @@ W_CleanTitle(title) {
         }
         }
       }
+      for(const fg of state.fileJobGroups||[]){
+        if(fg.enabled===false)continue;
+        for(const j of fg.jobs||[]){
+          if(j.enabled!==false&&j.operation==='folderBind'&&(j.shortcut?.key||j.bindShortcut?.key||modifierOnlyInfo156(j.shortcut)||modifierOnlyInfo156(j.bindShortcut))){
+            needChromeTabFns=true;
+            break;
+          }
+        }
+      }
     }
-    if(!bindings.length&&!needWinCapFn&&!needCalcFn&&!needHwpWidgetFn&&!needCommaNumFn&&!needHwpToPdfFn)return '';
+    if(!bindings.length&&!needChromeTabFns&&!needWinCapFn&&!needCalcFn&&!needHwpWidgetFn&&!needCommaNumFn&&!needHwpToPdfFn)return '';
     const fns=[`E1_WinNotice(msg) {\r\n  ToolTip(msg)\r\n  SetTimer(() => ToolTip(), -1300)\r\n}`];
     if(needChromeTabFns){
       fns.push(`E1_UiaGet() {\r\n  global E1_UiaObj\r\n  if !IsObject(E1_UiaObj)\r\n    E1_UiaObj := ComObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}")\r\n  return E1_UiaObj\r\n}`);
@@ -8876,12 +8976,13 @@ W_CleanTitle(title) {
       fns.push(`E1_BridgeReply(sock, body := "{}", status := "200 OK") {\r\n  if (!sock || sock = -1)\r\n    return\r\n  bLen := StrPut(body, "UTF-8") - 1\r\n  hdr := "HTTP/1.1 " status "\`r\`nContent-Type: application/json; charset=utf-8\`r\`nAccess-Control-Allow-Origin: *\`r\`nAccess-Control-Allow-Methods: GET, POST, OPTIONS\`r\`nAccess-Control-Allow-Headers: Content-Type\`r\`nContent-Length: " bLen "\`r\`nConnection: close\`r\`n\`r\`n"\r\n  resp := hdr body\r\n  tLen := StrPut(resp, "UTF-8") - 1\r\n  buf := Buffer(tLen + 1, 0)\r\n  StrPut(resp, buf, "UTF-8")\r\n  try DllCall("ws2_32\\send", "Ptr", sock, "Ptr", buf, "Int", tLen, "Int", 0)\r\n  try DllCall("ws2_32\\closesocket", "Ptr", sock)\r\n}`);
       fns.push(`E1_BridgePollKeepalive() {\r\n  global E1_BrPollSock\r\n  if E1_BrPollSock {\r\n    s := E1_BrPollSock\r\n    E1_BrPollSock := 0\r\n    E1_BridgeReply(s, '{"cmd":"noop"}')\r\n  }\r\n}`);
       fns.push(`E1_BridgeSendCmd(jsonStr) {\r\n  global E1_BrPollSock, E1_BrQueue\r\n  if E1_BrPollSock {\r\n    s := E1_BrPollSock\r\n    E1_BrPollSock := 0\r\n    SetTimer(E1_BridgePollKeepalive, 0)\r\n    E1_BridgeReply(s, jsonStr)\r\n    return true\r\n  }\r\n  E1_BrQueue.Push(jsonStr)\r\n  if (E1_BrQueue.Length > 16)\r\n    E1_BrQueue.RemoveAt(1)\r\n  return true\r\n}`);
-      fns.push(`E1_BridgeOnEvent(body) {\r\n  global E1_ExtActiveTab, E1_ExtTabs, E1_ExtHasTabIds${needSlotFns?', E1_WinSlotMap':''}${needTabHistFn?', E1_TabHist, E1_TabHistExpect, E1_TabHistNavUntil, E1_TabHistLastHwnd, E1_TabHistLastNorm':''}\r\n  evType := E1_JsonStr(body, "type")\r\n  if (evType = "tabids") {\r\n    ids := E1_JsonStr(body, "ids")\r\n    nextMap := Map()\r\n    Loop Parse, ids, "," {\r\n      if (A_LoopField = "")\r\n        continue\r\n      tid := 0\r\n      try tid := Integer(A_LoopField)\r\n      if (tid > 0)\r\n        nextMap[tid] := E1_ExtTabs.Has(tid) ? E1_ExtTabs[tid] : {kind: "tab", tabId: tid, windowId: 0, hwnd: 0, name: "", norm: "", idx: 0}\r\n    }\r\n    E1_ExtTabs := nextMap\r\n    E1_ExtHasTabIds := true\r\n    return\r\n  }\r\n  tid := E1_JsonInt(body, "tabId")\r\n  if (tid <= 0)\r\n    return\r\n  if (evType = "removed") {\r\n    if E1_ExtTabs.Has(tid)\r\n      E1_ExtTabs.Delete(tid)\r\n    if (IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.tabId = tid)\r\n      E1_ExtActiveTab := 0\r\n    return\r\n  }\r\n  wid := E1_JsonInt(body, "windowId")\r\n  idx := E1_JsonInt(body, "idx")\r\n  ttl := E1_JsonStr(body, "title")\r\n  nr := E1_ChromeTabNorm(ttl)\r\n  cleanNr := nr != "" ? nr : ttl\r\n  curHwnd := WinExist("A")\r\n  cHwnd := 0\r\n  if curHwnd {\r\n    p := ""\r\n    try p := StrLower(WinGetProcessName("ahk_id " curHwnd))\r\n    if (p = "chrome.exe")\r\n      cHwnd := curHwnd\r\n  }\r\n  prevHwnd := (E1_ExtTabs.Has(tid) && IsObject(E1_ExtTabs[tid])) ? E1_ExtTabs[tid].hwnd : 0\r\n  obj := {kind: "tab", tabId: tid, windowId: wid, hwnd: (cHwnd ? cHwnd : prevHwnd), name: ttl, norm: cleanNr, idx: idx}\r\n  E1_ExtTabs[tid] := obj\r\n  if (evType = "activated" || evType = "sync" || (evType = "updated" && E1_JsonInt(body, "active") = 1)) {\r\n    E1_ExtActiveTab := obj\r\n  }\r\n${needSlotFns?'  for sKey, arr in E1_WinSlotMap {\r\n    if !IsObject(arr)\r\n      continue\r\n    for en in arr {\r\n      if (IsObject(en) && en.kind = "tab" && en.HasOwnProp("tabId") && en.tabId = tid) {\r\n        if (ttl != "")\r\n          en.name := ttl, en.norm := cleanNr\r\n        if (wid > 0)\r\n          en.windowId := wid\r\n        if (idx > 0)\r\n          en.idx := idx\r\n        if (cHwnd && (evType = "activated" || evType = "sync"))\r\n          en.hwnd := cHwnd\r\n      }\r\n    }\r\n  }\r\n':''}${needTabHistFn?'  for en in E1_TabHist {\r\n    if (IsObject(en) && en.HasOwnProp("tabId") && en.tabId = tid) {\r\n      if (ttl != "")\r\n        en.name := ttl, en.norm := cleanNr\r\n      if (wid > 0)\r\n        en.windowId := wid\r\n      if (idx > 0)\r\n        en.idx := idx\r\n      if (cHwnd && (evType = "activated" || evType = "sync"))\r\n        en.hwnd := cHwnd\r\n    }\r\n  }\r\n  if (evType = "sync" && E1_TabHist.Length = 0) {\r\n    E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n    E1_TabHistRecord({kind: "tab", tabId: tid, windowId: wid, hwnd: obj.hwnd, name: ttl, norm: cleanNr, idx: idx})\r\n  } else if (evType = "activated") {\r\n    if (IsObject(E1_TabHistExpect) && E1_TabHistExpect.HasOwnProp("tabId") && E1_TabHistExpect.tabId = tid) {\r\n      E1_TabHistExpect := 0\r\n      E1_TabHistNavUntil := 0\r\n      E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n    } else if !(IsObject(E1_TabHistExpect) && A_TickCount <= E1_TabHistNavUntil) {\r\n      E1_TabHistExpect := 0\r\n      E1_TabHistNavUntil := 0\r\n      E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n      E1_TabHistRecord({kind: "tab", tabId: tid, windowId: wid, hwnd: obj.hwnd, name: ttl, norm: cleanNr, idx: idx})\r\n    }\r\n  }\r\n':''}}`);
+      fns.push(`E1_BridgeOnEvent(body) {\r\n  global E1_ExtActiveTab, E1_ExtActiveTick, E1_ExtMoveState, E1_ExtMoveTick, E1_ExtTabs, E1_ExtHasTabIds${needSlotFns?', E1_WinSlotMap':''}${needTabHistFn?', E1_TabHist, E1_TabHistExpect, E1_TabHistNavUntil, E1_TabHistLastHwnd, E1_TabHistLastNorm':''}\r\n  evType := E1_JsonStr(body, "type")\r\n  if (evType = "move_error") {\r\n    E1_ExtMoveState := "error"\r\n    E1_ExtMoveTick := A_TickCount\r\n    return\r\n  }\r\n  if (evType = "tabids") {\r\n    ids := E1_JsonStr(body, "ids")\r\n    nextMap := Map()\r\n    Loop Parse, ids, "," {\r\n      if (A_LoopField = "")\r\n        continue\r\n      tid := 0\r\n      try tid := Integer(A_LoopField)\r\n      if (tid > 0)\r\n        nextMap[tid] := E1_ExtTabs.Has(tid) ? E1_ExtTabs[tid] : {kind: "tab", tabId: tid, windowId: 0, hwnd: 0, name: "", norm: "", idx: 0}\r\n    }\r\n    E1_ExtTabs := nextMap\r\n    E1_ExtHasTabIds := true\r\n    return\r\n  }\r\n  tid := E1_JsonInt(body, "tabId")\r\n  if (tid <= 0)\r\n    return\r\n  if (evType = "removed") {\r\n    if E1_ExtTabs.Has(tid)\r\n      E1_ExtTabs.Delete(tid)\r\n    if (IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.tabId = tid)\r\n      E1_ExtActiveTab := 0\r\n    return\r\n  }\r\n  wid := E1_JsonInt(body, "windowId")\r\n  idx := E1_JsonInt(body, "idx")\r\n  ttl := E1_JsonStr(body, "title")\r\n  nr := E1_ChromeTabNorm(ttl)\r\n  cleanNr := nr != "" ? nr : ttl\r\n  curHwnd := WinExist("A")\r\n  cHwnd := 0\r\n  if curHwnd {\r\n    p := ""\r\n    try p := StrLower(WinGetProcessName("ahk_id " curHwnd))\r\n    if (p = "chrome.exe")\r\n      cHwnd := curHwnd\r\n  }\r\n  prevHwnd := (E1_ExtTabs.Has(tid) && IsObject(E1_ExtTabs[tid])) ? E1_ExtTabs[tid].hwnd : 0\r\n  obj := {kind: "tab", tabId: tid, windowId: wid, hwnd: (cHwnd ? cHwnd : prevHwnd), name: ttl, norm: cleanNr, idx: idx}\r\n  E1_ExtTabs[tid] := obj\r\n  if (evType = "activated" || evType = "sync" || evType = "moved" || (evType = "updated" && E1_JsonInt(body, "active") = 1)) {\r\n    E1_ExtActiveTab := obj\r\n    E1_ExtActiveTick := A_TickCount\r\n    if (evType = "moved") {\r\n      E1_ExtMoveState := "ok"\r\n      E1_ExtMoveTick := A_TickCount\r\n    }\r\n  }\r\n${needSlotFns?'  for sKey, arr in E1_WinSlotMap {\r\n    if !IsObject(arr)\r\n      continue\r\n    for en in arr {\r\n      if (IsObject(en) && en.kind = "tab" && en.HasOwnProp("tabId") && en.tabId = tid) {\r\n        if (ttl != "")\r\n          en.name := ttl, en.norm := cleanNr\r\n        if (wid > 0)\r\n          en.windowId := wid\r\n        if (idx > 0)\r\n          en.idx := idx\r\n        if (cHwnd && (evType = "activated" || evType = "sync" || evType = "moved"))\r\n          en.hwnd := cHwnd\r\n      }\r\n    }\r\n  }\r\n':''}${needTabHistFn?'  for en in E1_TabHist {\r\n    if (IsObject(en) && en.HasOwnProp("tabId") && en.tabId = tid) {\r\n      if (ttl != "")\r\n        en.name := ttl, en.norm := cleanNr\r\n      if (wid > 0)\r\n        en.windowId := wid\r\n      if (idx > 0)\r\n        en.idx := idx\r\n      if (cHwnd && (evType = "activated" || evType = "sync" || evType = "moved"))\r\n        en.hwnd := cHwnd\r\n    }\r\n  }\r\n  if (evType = "sync" && E1_TabHist.Length = 0) {\r\n    E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n    E1_TabHistRecord({kind: "tab", tabId: tid, windowId: wid, hwnd: obj.hwnd, name: ttl, norm: cleanNr, idx: idx})\r\n  } else if (evType = "activated") {\r\n    if (IsObject(E1_TabHistExpect) && E1_TabHistExpect.HasOwnProp("tabId") && E1_TabHistExpect.tabId = tid) {\r\n      E1_TabHistExpect := 0\r\n      E1_TabHistNavUntil := 0\r\n      E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n    } else if !(IsObject(E1_TabHistExpect) && A_TickCount <= E1_TabHistNavUntil) {\r\n      E1_TabHistExpect := 0\r\n      E1_TabHistNavUntil := 0\r\n      E1_TabHistLastHwnd := obj.hwnd, E1_TabHistLastNorm := obj.norm\r\n      E1_TabHistRecord({kind: "tab", tabId: tid, windowId: wid, hwnd: obj.hwnd, name: ttl, norm: cleanNr, idx: idx})\r\n    }\r\n  }\r\n':''}}`);
       fns.push(`E1_BridgeHandleHttp(sock, reqLine, body) {\r\n  global E1_BrLastSeen, E1_BrPollSock, E1_BrQueue\r\n  E1_BrLastSeen := A_TickCount\r\n  if (InStr(reqLine, "OPTIONS ") = 1) {\r\n    E1_BridgeReply(sock, "", "204 No Content")\r\n    return\r\n  }\r\n  if (InStr(reqLine, "GET /poll") = 1) {\r\n    if (E1_BrQueue.Length > 0) {\r\n      E1_BridgeReply(sock, E1_BrQueue.RemoveAt(1))\r\n      return\r\n    }\r\n    if E1_BrPollSock {\r\n      old := E1_BrPollSock\r\n      E1_BrPollSock := 0\r\n      E1_BridgeReply(old, '{"cmd":"noop"}')\r\n    }\r\n    E1_BrPollSock := sock\r\n    SetTimer(E1_BridgePollKeepalive, -18000)\r\n    return\r\n  }\r\n  if (InStr(reqLine, "POST /event") = 1) {\r\n    E1_BridgeReply(sock, "{}")\r\n    E1_BridgeOnEvent(body)\r\n    return\r\n  }\r\n  E1_BridgeReply(sock, '{"ok":true}')\r\n}`);
       fns.push(`E1_BridgeSockMsg(wParam, lParam, msg, hwnd) {\r\n  global E1_BrListen, E1_BrPollSock, E1_BrBufs\r\n  ev := lParam & 0xFFFF\r\n  sock := wParam\r\n  if (ev = 8 && sock = E1_BrListen) {\r\n    c := DllCall("ws2_32\\accept", "Ptr", E1_BrListen, "Ptr", 0, "Ptr", 0, "Ptr")\r\n    if (c && c != -1) {\r\n      E1_BrBufs[c] := ""\r\n      DllCall("ws2_32\\WSAAsyncSelect", "Ptr", c, "Ptr", A_ScriptHwnd, "UInt", 0x5555, "Int", 0x21)\r\n    }\r\n    return 0\r\n  }\r\n  if (ev = 1) {\r\n    tmp := Buffer(16384, 0)\r\n    n := DllCall("ws2_32\\recv", "Ptr", sock, "Ptr", tmp, "Int", 16384, "Int", 0, "Int")\r\n    if (n > 0) {\r\n      chunk := StrGet(tmp, n, "UTF-8")\r\n      raw := (E1_BrBufs.Has(sock) ? E1_BrBufs[sock] : "") chunk\r\n      E1_BrBufs[sock] := raw\r\n      hdrEnd := InStr(raw, "\`r\`n\`r\`n")\r\n      if hdrEnd {\r\n        hdrPart := SubStr(raw, 1, hdrEnd - 1)\r\n        bodyPart := SubStr(raw, hdrEnd + 4)\r\n        cl := 0\r\n        if RegExMatch(hdrPart, "i)Content-Length:\\s*(\\d+)", &m)\r\n          cl := Integer(m[1])\r\n        if (cl <= 0 || (StrPut(bodyPart, "UTF-8") - 1) >= cl) {\r\n          E1_BrBufs.Delete(sock)\r\n          nl := InStr(hdrPart, "\`r\`n")\r\n          reqLine := nl ? SubStr(hdrPart, 1, nl - 1) : hdrPart\r\n          E1_BridgeHandleHttp(sock, reqLine, bodyPart)\r\n        }\r\n      }\r\n    }\r\n    return 0\r\n  }\r\n  if (ev = 32) {\r\n    if E1_BrBufs.Has(sock)\r\n      E1_BrBufs.Delete(sock)\r\n    if (sock = E1_BrPollSock) {\r\n      E1_BrPollSock := 0\r\n      SetTimer(E1_BridgePollKeepalive, 0)\r\n    }\r\n    try DllCall("ws2_32\\closesocket", "Ptr", sock)\r\n    return 0\r\n  }\r\n}`);
       fns.push(`E1_BridgeStop(*) {\r\n  global E1_BrListen, E1_BrPollSock\r\n  if E1_BrPollSock {\r\n    try DllCall("ws2_32\\closesocket", "Ptr", E1_BrPollSock)\r\n    E1_BrPollSock := 0\r\n  }\r\n  if E1_BrListen {\r\n    try DllCall("ws2_32\\closesocket", "Ptr", E1_BrListen)\r\n    E1_BrListen := 0\r\n  }\r\n  try DllCall("ws2_32\\WSACleanup")\r\n}`);
       fns.push(`E1_BridgeStart() {\r\n  global E1_BrListen\r\n  try {\r\n    wsa := Buffer(408, 0)\r\n    if (DllCall("ws2_32\\WSAStartup", "UShort", 0x0202, "Ptr", wsa, "Int") != 0)\r\n      return\r\n    s := DllCall("ws2_32\\socket", "Int", 2, "Int", 1, "Int", 6, "Ptr")\r\n    if (!s || s = -1)\r\n      return\r\n    opt := Buffer(4, 0)\r\n    NumPut("Int", 1, opt, 0)\r\n    DllCall("ws2_32\\setsockopt", "Ptr", s, "Int", 0xFFFF, "Int", 4, "Ptr", opt, "Int", 4)\r\n    addr := Buffer(16, 0)\r\n    NumPut("UShort", 2, addr, 0)\r\n    NumPut("UChar", 41973 >> 8, "UChar", 41973 & 0xFF, addr, 2)\r\n    NumPut("UChar", 127, "UChar", 0, "UChar", 0, "UChar", 1, addr, 4)\r\n    if (DllCall("ws2_32\\bind", "Ptr", s, "Ptr", addr, "Int", 16, "Int") != 0) {\r\n      DllCall("ws2_32\\closesocket", "Ptr", s)\r\n      return\r\n    }\r\n    if (DllCall("ws2_32\\listen", "Ptr", s, "Int", 16, "Int") != 0) {\r\n      DllCall("ws2_32\\closesocket", "Ptr", s)\r\n      return\r\n    }\r\n    E1_BrListen := s\r\n    OnMessage(0x5555, E1_BridgeSockMsg)\r\n    DllCall("ws2_32\\WSAAsyncSelect", "Ptr", s, "Ptr", A_ScriptHwnd, "UInt", 0x5555, "Int", 0x29)\r\n    OnExit(E1_BridgeStop)\r\n  }\r\n}`);
       fns.push(`E1_ChromeTabActiveForWin(hwnd) {\r\n  global E1_ExtActiveTab\r\n  if (E1_BridgeReady() && IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.tabId > 0) {\r\n    return {kind: "tab", tabId: E1_ExtActiveTab.tabId, windowId: E1_ExtActiveTab.windowId, hwnd: hwnd, name: E1_ExtActiveTab.name, norm: E1_ExtActiveTab.norm, idx: E1_ExtActiveTab.idx}\r\n  }\r\n  return E1_ChromeTabWinQuery(hwnd, "active")\r\n}`);
+      fns.push(`E1_ChromeBindSyncTab() {\r\n  global E1_ExtActiveTab, E1_ExtActiveTick\r\n  if !E1_BridgeReady()\r\n    return 0\r\n  t0 := E1_ExtActiveTick\r\n  E1_BridgeSendCmd('{"cmd":"sync"}')\r\n  Loop 18 {\r\n    Sleep(15)\r\n    if (E1_ExtActiveTick > t0 && IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.tabId > 0)\r\n      return E1_ExtActiveTab\r\n  }\r\n  return (IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.tabId > 0) ? E1_ExtActiveTab : 0\r\n}`);
       fns.push(`E1_ChromeTabActivateEntry(entry) {\r\n  global E1_ExtTabs, E1_ExtHasTabIds, E1_ExtActiveTab\r\n  if !IsObject(entry)\r\n    return false\r\n  if (entry.HasOwnProp("tabId") && entry.tabId > 0 && E1_BridgeReady()) {\r\n    if (E1_ExtHasTabIds && !E1_ExtTabs.Has(entry.tabId))\r\n      return false\r\n    if (E1_ExtTabs.Has(entry.tabId) && IsObject(E1_ExtTabs[entry.tabId])) {\r\n      info := E1_ExtTabs[entry.tabId]\r\n      if (info.name != "")\r\n        entry.name := info.name, entry.norm := info.norm\r\n      if (info.windowId > 0)\r\n        entry.windowId := info.windowId\r\n    }\r\n    curA := WinExist("A")\r\n    curProc := ""\r\n    if curA\r\n      try curProc := StrLower(WinGetProcessName("ahk_id " curA))\r\n    sameWin := (curProc = "chrome.exe") && ((entry.HasOwnProp("windowId") && entry.windowId > 0 && IsObject(E1_ExtActiveTab) && E1_ExtActiveTab.HasOwnProp("windowId") && E1_ExtActiveTab.windowId = entry.windowId) || (entry.hwnd && entry.hwnd = curA))\r\n    E1_BridgeSendCmd('{"cmd":"activate","tabId":' entry.tabId '}')\r\n    if sameWin {\r\n      entry.hwnd := curA\r\n      return true\r\n    }\r\n    Sleep(20)\r\n    matchHwnd := 0\r\n    want := entry.norm != "" ? entry.norm : entry.name\r\n    if (want != "") {\r\n      for h in WinGetList("ahk_exe chrome.exe") {\r\n        wt := ""\r\n        try wt := E1_ChromeTabNorm(WinGetTitle("ahk_id " h))\r\n        if (wt != "" && (wt = want || InStr(wt, want) || InStr(want, wt))) {\r\n          matchHwnd := h\r\n          break\r\n        }\r\n      }\r\n    }\r\n    if (!matchHwnd && entry.hwnd && WinExist("ahk_id " entry.hwnd))\r\n      matchHwnd := entry.hwnd\r\n    if matchHwnd {\r\n      entry.hwnd := matchHwnd\r\n      try {\r\n        if (WinGetMinMax("ahk_id " matchHwnd) = -1)\r\n          WinRestore("ahk_id " matchHwnd)\r\n        WinActivate("ahk_id " matchHwnd)\r\n      }\r\n    }\r\n    return true\r\n  }\r\n  origHwnd := entry.hwnd\r\n  if (origHwnd && WinExist("ahk_id " origHwnd)) {\r\n    try {\r\n      if (WinGetMinMax("ahk_id " origHwnd) = -1) {\r\n        WinRestore("ahk_id " origHwnd)\r\n        WinActivate("ahk_id " origHwnd)\r\n        Sleep(80)\r\n      }\r\n    }\r\n    res := E1_ChromeTabWinQuery(origHwnd, "select", entry.name, entry.norm, entry.idx)\r\n    if res {\r\n      entry.name := res.name, entry.norm := res.norm, entry.idx := res.idx\r\n      return true\r\n    }\r\n  }\r\n  for h in WinGetList("ahk_exe chrome.exe") {\r\n    if (h = origHwnd)\r\n      continue\r\n    mm := 0\r\n    try mm := WinGetMinMax("ahk_id " h)\r\n    if (mm = -1)\r\n      continue\r\n    res := E1_ChromeTabWinQuery(h, "select", entry.name, entry.norm, entry.idx)\r\n    if res {\r\n      entry.hwnd := h, entry.name := res.name, entry.norm := res.norm, entry.idx := res.idx\r\n      return true\r\n    }\r\n  }\r\n  return false\r\n}`);
     }
     if(needSlotFns){
@@ -9110,7 +9211,7 @@ W_CleanTitle(title) {
     if(needHwpWidgetFn){
       fns.push("E1_HwpBuild() {\r\n  global E1_HwpWidget, E1_HwpStatusCtrl, E1_HwpCloseCtrl, E1_HwpBtnMeta, E1_HwpMsgReady, E1_HwpHint\r\n  if IsObject(E1_HwpWidget)\r\n    return\r\n  wW := 256, wH := 234\r\n  E1_HwpWidget := Gui(\"-Caption +AlwaysOnTop +ToolWindow +E0x08000000\", \"한글 서식 도우미\")\r\n  E1_HwpWidget.BackColor := \"FFFFFF\"\r\n  E1_HwpWidget.MarginX := 0\r\n  E1_HwpWidget.MarginY := 0\r\n  try {\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 33, \"Int*\", 2, \"Int\", 4)\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 34, \"Int*\", 0x00F6823B, \"Int\", 4)\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y2 w252 h36 BackgroundEFF6FF\")\r\n  E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x12 y2 w126 h36 +0x200 BackgroundEFF6FF c1E3A8A\", \"⋮⋮ 한글 서식\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x138 y2 w84 h36 +0x200 Right BackgroundEFF6FF c64748B\", E1_HwpHint)\r\n  E1_HwpWidget.SetFont(\"s10 Bold\", \"맑은 고딕\")\r\n  E1_HwpCloseCtrl := E1_HwpWidget.Add(\"Text\", \"x226 y7 w24 h26 +0x200 Center BackgroundEFF6FF c64748B\", \"✕\")\r\n  E1_HwpCloseCtrl.OnEvent(\"Click\", (*) => E1_HwpHide())\r\n  E1_HwpBtnMeta[E1_HwpCloseCtrl.Hwnd] := {ctrl: E1_HwpCloseCtrl, idleBg: \"EFF6FF\", hoverBg: \"EF4444\", idleTxt: \"64748B\", hoverTxt: \"FFFFFF\", tip: \"위젯 닫기 (\" E1_HwpHint \")\"}\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y38 w252 h1 BackgroundDBEAFE\")\r\n  rows := [\r\n    {label: \"자간\", lK: \"n\", lT: \"N  좁히기\", lD: \"자간 좁히기 (-1%)\",    rK: \"w\", rT: \"W  넓히기\", rD: \"자간 넓히기 (+1%)\"},\r\n    {label: \"줄간\", lK: \"a\", lT: \"A  좁히기\", lD: \"줄 간격 좁히기 (-10%)\", rK: \"z\", rT: \"Z  넓히기\", rD: \"줄 간격 넓히기 (+10%)\"},\r\n    {label: \"장평\", lK: \"j\", lT: \"J  좁히기\", lD: \"장평 좁히기 (-1%)\",    rK: \"k\", rT: \"K  넓히기\", rD: \"장평 넓히기 (+1%)\"},\r\n    {label: \"첨자\", lK: \"p\", lT: \"P  위 첨자\", lD: \"위 첨자 (토글)\",       rK: \"s\", rT: \"S  아래 첨자\", rD: \"아래 첨자 (토글)\"}\r\n  ]\r\n  yPos := 49\r\n  for row in rows {\r\n    E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n    E1_HwpWidget.Add(\"Text\", \"x14 y\" yPos \" w42 h32 +0x200 BackgroundFFFFFF c334155\", row.label)\r\n    E1_HwpWidget.SetFont(\"s9 Norm\", \"맑은 고딕\")\r\n    E1_HwpAddBtn(62, yPos, 88, 32, row.lT, row.lK, row.lD)\r\n    E1_HwpAddBtn(156, yPos, 88, 32, row.rT, row.rK, row.rD)\r\n    yPos += 38\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y206 w252 h1 BackgroundE2E8F0\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpStatusCtrl := E1_HwpWidget.Add(\"Text\", \"x2 y207 w252 h25 +0x200 Center BackgroundF8FAFC c64748B\", \"클릭: 입력 · 빈 영역 드래그: 이동\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y\" (wH - 2) \" w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w2 h\" wH \" Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x\" (wW - 2) \" y0 w2 h\" wH \" Background3B82F6\")\r\n  if !E1_HwpMsgReady {\r\n    OnMessage(0x0200, E1_HwpOnMouseMove)\r\n    OnMessage(0x0201, E1_HwpOnLButtonDown)\r\n    OnMessage(0x0232, E1_HwpOnExitSizeMove)\r\n    E1_HwpMsgReady := true\r\n  }\r\n}\r\n\r\nE1_HwpAddBtn(x, y, w, h, label, key, desc) {\r\n  global E1_HwpWidget, E1_HwpBtnMeta\r\n  btn := E1_HwpWidget.Add(\"Text\", \"x\" x \" y\" y \" w\" w \" h\" h \" +0x200 Center BackgroundF1F5F9 c1E293B\", label)\r\n  handler := (*) => E1_HwpTrigger(btn, key, desc)\r\n  btn.OnEvent(\"Click\", handler)\r\n  btn.OnEvent(\"DoubleClick\", handler)\r\n  E1_HwpBtnMeta[btn.Hwnd] := {ctrl: btn, idleBg: \"F1F5F9\", hoverBg: \"DBEAFE\", idleTxt: \"1E293B\", hoverTxt: \"1D4ED8\", tip: \"Alt+Shift+\" StrUpper(key) \" · \" desc}\r\n}\r\n\r\nE1_HwpToggle() {\r\n  global E1_HwpVisible\r\n  E1_HwpBuild()\r\n  if E1_HwpVisible\r\n    E1_HwpHide()\r\n  else\r\n    E1_HwpShow()\r\n}\r\n\r\nE1_HwpShow() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  E1_HwpWidget.Show(\"Hide w256 h234\")\r\n  WinGetPos(, , &actualW, &actualH, E1_HwpWidget.Hwnd)\r\n  if (E1_HwpSavedX = \"\" || E1_HwpSavedY = \"\") {\r\n    CoordMode(\"Mouse\", \"Screen\")\r\n    MouseGetPos(&mx, &my)\r\n    MonitorGetWorkArea(, &monL, &monT, &monR, &monB)\r\n    px := mx + 18, py := my - 20\r\n    if (px + actualW > monR)\r\n      px := mx - actualW - 18\r\n    if (py + actualH > monB)\r\n      py := monB - actualH - 12\r\n    if (px < monL)\r\n      px := monL + 12\r\n    if (py < monT)\r\n      py := monT + 12\r\n    E1_HwpSavedX := px\r\n    E1_HwpSavedY := py\r\n  }\r\n  WinMove(E1_HwpSavedX, E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n  E1_HwpWidget.Show(\"NA\")\r\n  E1_HwpVisible := true\r\n}\r\n\r\nE1_HwpHide() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  if E1_HwpVisible {\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n    E1_HwpWidget.Hide()\r\n    E1_HwpVisible := false\r\n    E1_HwpResetHover()\r\n  }\r\n}\r\n\r\nE1_HwpTrigger(ctrl, key, desc) {\r\n  global E1_HwpStatusCtrl\r\n  ctrl.Opt(\"+Background2563EB +cFFFFFF\")\r\n  ctrl.Redraw()\r\n  SetKeyDelay(15, 25)\r\n  SendEvent(\"{Alt down}{Shift down}\" key \"{Shift up}{Alt up}\")\r\n  E1_HwpStatusCtrl.Opt(\"+c2563EB\")\r\n  E1_HwpStatusCtrl.Value := \"✓ Alt+Shift+\" StrUpper(key) \" · \" desc\r\n  SetTimer(() => E1_HwpRestoreBtn(ctrl), -120)\r\n}\r\n\r\nE1_HwpRestoreBtn(ctrl) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if !E1_HwpBtnMeta.Has(ctrl.Hwnd)\r\n    return\r\n  meta := E1_HwpBtnMeta[ctrl.Hwnd]\r\n  if (E1_HwpHovered = ctrl.Hwnd)\r\n    ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n  else\r\n    ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n  ctrl.Redraw()\r\n}\r\n\r\nE1_HwpIsOwnHwnd(hwnd) {\r\n  global E1_HwpWidget\r\n  if (!IsObject(E1_HwpWidget) || !hwnd)\r\n    return false\r\n  if (hwnd = E1_HwpWidget.Hwnd)\r\n    return true\r\n  return (DllCall(\"GetAncestor\", \"Ptr\", hwnd, \"UInt\", 2, \"Ptr\") = E1_HwpWidget.Hwnd)\r\n}\r\n\r\nE1_HwpOnMouseMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered, E1_HwpStatusCtrl\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if (hwnd = E1_HwpHovered)\r\n    return\r\n  E1_HwpResetHover()\r\n  if E1_HwpBtnMeta.Has(hwnd) {\r\n    meta := E1_HwpBtnMeta[hwnd]\r\n    meta.ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n    meta.ctrl.Redraw()\r\n    E1_HwpHovered := hwnd\r\n    E1_HwpStatusCtrl.Opt(\"+c64748B\")\r\n    E1_HwpStatusCtrl.Value := meta.tip\r\n    SetTimer(E1_HwpCheckHoverLeave, 80)\r\n  }\r\n}\r\n\r\nE1_HwpCheckHoverLeave() {\r\n  global E1_HwpWidget, E1_HwpHovered\r\n  if !E1_HwpHovered {\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n    return\r\n  }\r\n  MouseGetPos(, , &winId, &ctrlHwnd, 2)\r\n  if (!IsObject(E1_HwpWidget) || winId != E1_HwpWidget.Hwnd || ctrlHwnd != E1_HwpHovered) {\r\n    E1_HwpResetHover()\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n  }\r\n}\r\n\r\nE1_HwpResetHover() {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if (E1_HwpHovered && E1_HwpBtnMeta.Has(E1_HwpHovered)) {\r\n    meta := E1_HwpBtnMeta[E1_HwpHovered]\r\n    meta.ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n    meta.ctrl.Redraw()\r\n  }\r\n  E1_HwpHovered := 0\r\n}\r\n\r\nE1_HwpOnLButtonDown(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpWidget\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if !E1_HwpBtnMeta.Has(hwnd) {\r\n    DllCall(\"ReleaseCapture\")\r\n    PostMessage(0x00A1, 2, 0, , E1_HwpWidget.Hwnd)\r\n    return 0\r\n  }\r\n}\r\n\r\nE1_HwpOnExitSizeMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpWidget, E1_HwpSavedX, E1_HwpSavedY\r\n  if (IsObject(E1_HwpWidget) && hwnd = E1_HwpWidget.Hwnd)\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n}");
     }
-    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn||needAppCycleFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${needCalcFn?(()=>{
+    return `\r\n; ===== window tools =====\r\n${needSlotFns?'global E1_WinSlotMap := Map()\r\n':''}${(needSlotPeekFn||needAppPeekFn||needAppCycleFn)?'global E1_PeekState := Map()\r\n':''}${needChromeTabFns?'global E1_UiaObj := 0, E1_BrListen := 0, E1_BrPollSock := 0, E1_BrBufs := Map(), E1_BrQueue := [], E1_BrLastSeen := 0, E1_ExtActiveTab := 0, E1_ExtActiveTick := 0, E1_ExtMoveState := "", E1_ExtMoveTick := 0, E1_ExtTabs := Map(), E1_ExtHasTabIds := false\r\nE1_BridgeStart()\r\n':''}${(needAppCycleFn||needSlotFns||needAppCycleHudFn)?'global E1_CycleSeq := [], E1_CycleSeqTarget := "", E1_CycleSeqTick := 0\r\n':''}${needAppCycleHudFn?'global E1_CycleHudGui := 0, E1_CycleHudBtns := [], E1_CycleHudItems := [], E1_CycleHudTarget := "", E1_CycleHudLayout := "", E1_CycleHudHdrHwnd := 0, E1_CycleHudX := "", E1_CycleHudY := ""\r\n':''}${needWinLayoutFn?'global E1_LayLastHwnd := 0, E1_LayLastSide := "", E1_LayStep := 0, E1_LayAnchorHwnd := 0, E1_LayAnchorSide := ""\r\n':''}${needWinHistFn?'global E1_WinHist := [], E1_WinHistIdx := 0, E1_WinHistLast := 0, E1_WinHistExpect := 0, E1_WinHistNavUntil := 0, E1_WinHistRewindTick := 0\r\nE1_WinHistInit()\r\n':''}${needTabHistFn?'global E1_TabHist := [], E1_TabHistIdx := 0, E1_TabHistLastHwnd := 0, E1_TabHistLastNorm := "", E1_TabHistExpect := 0, E1_TabHistNavUntil := 0, E1_TabHistRewindTick := 0\r\nE1_TabHistInit()\r\n':''}${needWinClearFn?'global E1_ClearedWins := []\r\n':''}${needWinCapFn?'global E1_CapActive := false, E1_CapPins := Map(), E1_CapMsgReady := false, E1_CapSeq := 0\r\n#HotIf E1_CapIsActive()\r\n^c::E1_CapCopyActive()\r\n#HotIf\r\n':''}${needCalcFn?(()=>{
   const ic=state.runtimeSettings?.etcSolo?.options?.inlineCalc||{};
   const escRe=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const buildRe=(single,resList)=>{
@@ -10598,7 +10699,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.8').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.9').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -13709,7 +13810,7 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       for(const ws of g.slots||[]){
         const on=gOn&&ws.enabled!==false;
         const isFb=ws.slotKind==='folderBind';
-        const nm=ws.name||(isFb?'폴더바인딩':'창 슬롯');
+        const nm=ws.name||(isFb?'바인딩':'창 슬롯');
         if(isFb){
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인더 설정)`,ws.remember,on);
           push('winSlot',`창핫키 · ${g.name||'기본'}`,`${nm} (바인딩)`,ws.recall,on);
@@ -13741,8 +13842,8 @@ html[data-theme="dark"] .group-head[data-accent-color]{
       const gOn=fg.enabled!==false;
       for(const j of fg.jobs||[]){
         if(j.operation==='folderBind'){
-          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'폴더바인딩'} (바인더 설정)`,j.shortcut,gOn&&j.enabled!==false);
-          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'폴더바인딩'} (바인딩)`,j.bindShortcut,gOn&&j.enabled!==false);
+          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'바인딩'} (바인더 설정)`,j.shortcut,gOn&&j.enabled!==false);
+          push('file',`기타핫키 · ${fg.name||'기본'}`,`${j.name||'바인딩'} (바인딩)`,j.bindShortcut,gOn&&j.enabled!==false);
         }else{
           push('file',`기타핫키 · ${fg.name||'기본'}`,j.name||'기타핫키',j.shortcut,gOn&&j.enabled!==false);
         }
@@ -17506,7 +17607,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 
 
 /* ==========================================================================
-   Leader Key Map (v2.6.8) — High-Legibility Tactile Keycaps & 2-Column Grid
+   Leader Key Map (v2.6.9) — High-Legibility Tactile Keycaps & 2-Column Grid
    ========================================================================== */
 .ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
 .ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}

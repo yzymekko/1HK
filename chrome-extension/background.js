@@ -80,6 +80,36 @@ async function handleCommand(cmdObj) {
     } catch {
       await postEvent({ type: 'removed', tabId });
     }
+  } else if (cmdObj.cmd === 'moveTab' && cmdObj.tabId && cmdObj.targetWindowId) {
+    const tabId = Number(cmdObj.tabId);
+    const targetWindowId = Number(cmdObj.targetWindowId);
+    try {
+      const tab = await chrome.tabs.get(tabId);
+      if (!tab) return;
+      if (tab.windowId !== targetWindowId) {
+        await chrome.tabs.move(tabId, { windowId: targetWindowId, index: -1 });
+      }
+      await chrome.tabs.update(tabId, { active: true });
+      try {
+        await chrome.windows.update(targetWindowId, { focused: true });
+      } catch {}
+      const moved = await chrome.tabs.get(tabId);
+      await postEvent({
+        type: 'moved',
+        tabId: moved.id,
+        windowId: moved.windowId || targetWindowId,
+        idx: (moved.index || 0) + 1,
+        title: moved.title || '',
+        url: moved.url || ''
+      });
+    } catch (err) {
+      await postEvent({
+        type: 'move_error',
+        tabId,
+        windowId: targetWindowId,
+        title: String(err?.message || 'move_failed')
+      });
+    }
   } else if (cmdObj.cmd === 'sync') {
     await sendAllTabIds();
     await sendActiveTab('sync');
