@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>yzy-1HK 2.6</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%230051D5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='13' y='18' width='38' height='28' rx='7' fill='rgba(255,255,255,0.18)' stroke='rgba(255,255,255,0.55)' stroke-width='2'/%3E%3Cpath d='M22 28h5M37 28h5M22 36h20' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF6A1A'/%3E%3Cstop offset='100%25' stop-color='%23E04500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='13' y='18' width='38' height='28' rx='7' fill='rgba(255,255,255,0.18)' stroke='rgba(255,255,255,0.55)' stroke-width='2'/%3E%3Cpath d='M22 28h5M37 28h5M22 36h20' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.0</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.1</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -3540,6 +3540,7 @@ body.module-view #addActionTop{display:none}
       '',
       'E1_ImageClick(cfg) {',
       '    global E1_ImageDir',
+      '    try DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")',
       '    imgPath := InStr(cfg.file, ":") ? cfg.file : E1_ImageDir cfg.file',
       '    if !FileExist(imgPath) {',
       '        E1_Notice("파일 없음: " cfg.file)',
@@ -3569,7 +3570,9 @@ body.module-view #addActionTop{display:none}
       '    found := false',
       '    foundX := 0, foundY := 0',
       '    Loop cfg.retries {',
-      '        if ImageSearch(&foundX, &foundY, sx1, sy1, sx2, sy2, searchSpec) {',
+      '        ok := false',
+      '        try ok := ImageSearch(&foundX, &foundY, sx1, sy1, sx2, sy2, searchSpec)',
+      '        if ok {',
       '            found := true',
       '            break',
       '        }',
@@ -4271,9 +4274,9 @@ body.module-view #addActionTop{display:none}
       '    Loop 2 {',
       '        before := E1_ClipboardSeq()',
       '        if (A_Index = 1)',
-      '            Send "^c"',
+      '            Send "^{vk43}"',
       '        else',
-      '            SendEvent "^c"',
+      '            SendEvent "^{vk43}"',
       '',
       '        waitMs := (A_Index = 1) ? fastMs : fallbackMs',
       '        changed := E1_WaitClipboardSeqChange(before, waitMs)',
@@ -4320,7 +4323,7 @@ body.module-view #addActionTop{display:none}
       '',
       '    nowSeq := E1_ClipboardSeq()',
       '    if (E1_ClipCacheKey = key && E1_ClipCacheSeq = nowSeq) {',
-      '        SendInput "^v"',
+      '        SendInput "^{vk56}"',
       '        return true',
       '    }',
       '',
@@ -4328,7 +4331,7 @@ body.module-view #addActionTop{display:none}
       '        return false',
       '    E1_ClipCacheKey := key',
       '    E1_ClipCacheSeq := E1_ClipboardSeq()',
-      '    SendInput "^v"',
+      '    SendInput "^{vk56}"',
       '    return true',
       '}',
       '',
@@ -4337,7 +4340,7 @@ body.module-view #addActionTop{display:none}
       '',
       '    ; No processing requested: use the native Windows clipboard directly.',
       '    if (!doTrim && !removeLineBreaks && mode = "none" && !plain) {',
-      '        SendInput "^v"',
+      '        SendInput "^{vk56}"',
       '        return true',
       '    }',
       '',
@@ -4351,7 +4354,7 @@ body.module-view #addActionTop{display:none}
       '    if E1_ProcCache.Has(key) {',
       '        c := E1_ProcCache[key]',
       '        if (current = c["output"]) {',
-      '            SendInput "^v"',
+      '            SendInput "^{vk56}"',
       '            return true',
       '        }',
       '    }',
@@ -4369,15 +4372,19 @@ body.module-view #addActionTop{display:none}
       '        return false',
       '',
       '    E1_ProcCache[key] := Map("source", source, "output", output)',
-      '    SendInput "^v"',
+      '    SendInput "^{vk56}"',
       '    return true',
       '}',
       '',
       'E1_CopyStable(timeoutMs := 800, retries := 2) {',
-      '    original := ClipboardAll()',
+      '    original := "", hasOrig := false',
+      '    try {',
+      '        original := ClipboardAll()',
+      '        hasOrig := true',
+      '    }',
       '    Loop retries + 1 {',
-      '        A_Clipboard := ""',
-      '        Send "^c"',
+      '        E1_WriteClipboardSafe("", 160)',
+      '        Send "^{vk43}"',
       '        if ClipWait(timeoutMs / 1000, 1) {',
       '            try {',
       '                return ClipboardAll()',
@@ -4387,26 +4394,33 @@ body.module-view #addActionTop{display:none}
       '        }',
       '        Sleep 70',
       '    }',
-      '    A_Clipboard := original',
+      '    if hasOrig',
+      '        E1_WriteClipboardSafe(original, 220)',
       '    E1_Notice("복사 실패 · 기존 클립보드를 유지합니다.")',
       '    return ""',
       '}',
       '',
       'E1_Paste(data := "") {',
       '    if IsObject(data)',
-      '        A_Clipboard := data',
-      '    Send "^v"',
+      '        E1_WriteClipboardSafe(data, 260)',
+      '    Send "^{vk56}"',
       '}',
       '',
       'E1_PastePlain(restoreDelay := 600, data := "") {',
-      '    saved := ClipboardAll()',
+      '    saved := "", hasSaved := false',
+      '    try {',
+      '        saved := ClipboardAll()',
+      '        hasSaved := true',
+      '    }',
       '    if IsObject(data)',
-      '        A_Clipboard := data',
-      '    txt := A_Clipboard',
-      '    A_Clipboard := txt',
-      '    Send "^v"',
-      '    Sleep restoreDelay',
-      '    A_Clipboard := saved',
+      '        E1_WriteClipboardSafe(data, 260)',
+      '    txt := ""',
+      '    try txt := A_Clipboard',
+      '    E1_WriteClipboardSafe(txt, 260)',
+      '    Send "^{vk56}"',
+      '    Sleep Max(120, restoreDelay)',
+      '    if hasSaved',
+      '        E1_WriteClipboardSafe(saved, 260)',
       '}',
       '',
       'E1_IMEHangul() {',
@@ -5381,9 +5395,10 @@ body.module-view #addActionTop{display:none}
     out.push(`global E1_KRMax := ${max}`);
     out.push(`global E1_KRImmediate := [${imm.map(ruleObj).join(', ')}]`);
     out.push(`global E1_KRSpace := [${sp.map(ruleObj).join(', ')}]`);
-    out.push('global E1_KRHook := InputHook("V L0")');
+    out.push('global E1_KRHook := InputHook("V L0 I1")');
     out.push('E1_KRHook.KeyOpt("{All}", "+N")');
     out.push('E1_KRHook.OnKeyDown := E1_KRKeyDown177');
+    out.push('E1_KRHook.OnEnd := (ih) => (IsObject(E1_KRHook) ? (try E1_KRHook.Start()) : 0)');
     out.push('E1_KRHook.Start()');
     out.push('');
     out.push('#HotIf');
@@ -5433,6 +5448,10 @@ body.module-view #addActionTop{display:none}
     out.push('    global E1_KRBuffer, E1_KRBusy, E1_KRMax, E1_KRLastHwnd');
     out.push('    if E1_KRBusy');
     out.push('        return');
+    out.push('    if (IsSet(E1_LeaderActive) && E1_LeaderActive) {');
+    out.push('        E1_KRBuffer := ""');
+    out.push('        return');
+    out.push('    }');
     out.push('    if (vk = 0x10 || vk = 0xA0 || vk = 0xA1 || vk = 0x11 || vk = 0xA2 || vk = 0xA3 || vk = 0x12 || vk = 0xA4 || vk = 0xA5 || vk = 0x5B || vk = 0x5C)');
     out.push('        return');
     out.push('    hwnd := WinExist("A")');
@@ -5499,9 +5518,12 @@ body.module-view #addActionTop{display:none}
     out.push('        } else {');
     out.push('            Sleep 15');
     out.push('        }');
-    out.push('        Send "{BS " . (rule.len + 1) . "}"');
-    out.push('        Sleep 15');
+    out.push('        SetKeyDelay(5, 5)');
+    out.push('        SendEvent "{BS " . (rule.len + 1) . "}"');
+    out.push('        Sleep 20');
     out.push('        SendText rule.text . (spaceMode && rule.keep ? " " : "")');
+    out.push('        if IsSet(E1_AutoComplete)');
+    out.push('            try E1_AutoComplete.ResetBuffer()');
     out.push('    } finally {');
     out.push('        E1_KRBuffer := ""');
     out.push('        E1_KRBusy := false');
@@ -5683,7 +5705,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.0').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.1').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -5714,11 +5736,11 @@ body.module-view #addActionTop{display:none}
     out.push('SendMode "Input"');
     out.push('SetStoreCapsLockMode False');
     out.push('A_MenuMaskKey := "vkE8"');
-    out.push('SetWorkingDir A_ScriptDir');
     const ctxInspectHk24=state.runtimeSettings?.ctxMenuInspectHotkey;
     const hasCtxInspect24=(scope==='all')&&Boolean(ctxInspectHk24?.key||(typeof modifierOnlyInfo156==='function'&&modifierOnlyInfo156(ctxInspectHk24)));
     const hasCtxMenu24=hasCtxMenuNode||hasCtxInspect24||((scope==='all')&&(state.fileJobGroups||[]).some(fg=>fg.enabled!==false&&(fg.jobs||[]).some(j=>j.enabled!==false&&j.operation==='contextMenu'&&j.shortcut?.key)));
     if(hasCtxMenu24){out.push('#Include *i UIA.ahk');out.push('#Include *i <UIA>');}
+    out.push('SetWorkingDir A_ScriptDir');
     out.push('Hotstring("EndChars", " ")');
     out.push(`global E1_ImageDir := A_ScriptDir "\\${imgDirRaw}\\"`);
     if(embedImgs&&usedImgAssets.size>0)out.push('E1_EnsureImages()');
@@ -8943,10 +8965,10 @@ W_CleanTitle(title) {
       fns.push(`E1_WinCaptureActive() {\r\n  hwnd := WinExist(\"A\")\r\n  if !hwnd {\r\n    E1_WinNotice(\"창캡쳐: 활성 창 없음\")\r\n    return\r\n  }\r\n  try cls := WinGetClass(\"ahk_id \" hwnd)\r\n  catch\r\n    cls := \"\"\r\n  if (cls = \"Progman\" || cls = \"WorkerW\" || cls = \"Shell_TrayWnd\") {\r\n    E1_WinNotice(\"창캡쳐: 캡처할 수 없는 창\")\r\n    return\r\n  }\r\n  rc := Buffer(16, 0)\r\n  if (DllCall(\"dwmapi\\DwmGetWindowAttribute\", \"Ptr\", hwnd, \"UInt\", 9, \"Ptr\", rc, \"UInt\", 16, \"UInt\") != 0)\r\n    DllCall(\"GetWindowRect\", \"Ptr\", hwnd, \"Ptr\", rc)\r\n  rx := NumGet(rc, 0, \"Int\"), ry := NumGet(rc, 4, \"Int\")\r\n  rw := NumGet(rc, 8, \"Int\") - rx, rh := NumGet(rc, 12, \"Int\") - ry\r\n  if (rw < 8 || rh < 8) {\r\n    E1_WinNotice(\"창캡쳐 실패\")\r\n    return\r\n  }\r\n  hBmp := E1_CapScreenRect(rx, ry, rw, rh)\r\n  if !hBmp {\r\n    E1_WinNotice(\"창캡쳐 실패\")\r\n    return\r\n  }\r\n  ok := E1_CapCopyBitmap(hBmp)\r\n  try DllCall(\"DeleteObject\", \"Ptr\", hBmp)\r\n  E1_WinNotice(ok ? (\"창캡쳐: 클립보드에 복사했습니다. (\" rw \"×\" rh \")\") : \"창캡쳐: 클립보드 복사 실패\")\r\n}`);
     }
     if(needCalcFn){
-      fns.push("E1_CalcOnEqual() {\r\n  global E1_CalcTrigMath, E1_CalcTrigMathRe, E1_CalcTrigTime, E1_CalcTrigTimeRe, E1_CalcTrigDate, E1_CalcTrigDateRe, E1_CalcDateWrap, E1_CalcCopyResult\r\n  static busy := false\r\n  if busy {\r\n    SendText \"=\"\r\n    return\r\n  }\r\n  busy := true\r\n  savedClip := ClipboardAll()\r\n  try {\r\n    A_Clipboard := \"\"\r\n    Send \"+{Home}\"\r\n    Sleep 35\r\n    Send \"^{vk43}\"\r\n    if !ClipWait(0.35) {\r\n      Sleep 20\r\n      Send \"^{vk43}\"\r\n      if !ClipWait(0.2) {\r\n        A_Clipboard := savedClip\r\n        SendText \"=\"\r\n        return\r\n      }\r\n    }\r\n    rawText := A_Clipboard\r\n    A_Clipboard := savedClip\r\n    lineText := RTrim(rawText, \"`r`n\")\r\n    matchedText := \"\"\r\n    exprText := \"\"\r\n    result := \"\"\r\n    resultOnly := false\r\n    if RegExMatch(lineText, \"(\" E1_CalcTrigMathRe \")([0-9\\.\\+\\-\\*\\/\\(\\)\\^\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalArithmetic(m[2])\r\n        matchedText := m[0]\r\n        exprText := LTrim(m[2])\r\n        resultOnly := (m[1] !== E1_CalcTrigMath)\r\n      }\r\n    } else if RegExMatch(lineText, \"(\" E1_CalcTrigTimeRe \")([0-9:\\+\\-\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalTime(m[2])\r\n        matchedText := m[0]\r\n        exprText := LTrim(m[2])\r\n        resultOnly := (m[1] !== E1_CalcTrigTime)\r\n      }\r\n    } else if RegExMatch(lineText, \"(\" E1_CalcTrigDateRe \")([0-9\\/\\+\\-~\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalDate(m[2])\r\n        matchedText := m[0]\r\n        exprText := RegExReplace(LTrim(m[2]), \"(?<!\\d)(\\d{2})(\\/\\d{1,2}\\/\\d{1,2})\", \"20$1$2\")\r\n        resultOnly := (m[1] !== E1_CalcTrigDate)\r\n      }\r\n    }\r\n    Send \"{Right}\"\r\n    Sleep 30\r\n    if (matchedText != \"\" && result != \"\") {\r\n      SetKeyDelay(5, 5)\r\n      SendEvent \"{Backspace \" StrLen(matchedText) \"}\"\r\n      Sleep 35\r\n      if (resultOnly) {\r\n        SendText result\r\n        if (E1_CalcCopyResult) {\r\n          A_Clipboard := result\r\n          E1_WinNotice(\"계산 결과 복사: \" result)\r\n        }\r\n      } else {\r\n        SendText exprText \"=\" result\r\n      }\r\n    } else {\r\n      SendText \"=\"\r\n    }\r\n  } finally {\r\n    busy := false\r\n  }\r\n}\r\n\r\nE1_CalcEvalArithmetic(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  st := { str: clean, pos: 1, len: StrLen(clean) }\r\n  val := E1_CalcParseExpr(st)\r\n  if (st.pos <= st.len)\r\n    throw Error(\"syntax\")\r\n  return E1_CalcFormatNumber(val)\r\n}\r\n\r\nE1_CalcParseExpr(st) {\r\n  lhs := E1_CalcParseTerm(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      lhs += E1_CalcParseTerm(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      lhs -= E1_CalcParseTerm(st)\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseTerm(st) {\r\n  lhs := E1_CalcParsePower(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"*\") {\r\n      st.pos += 1\r\n      lhs *= E1_CalcParsePower(st)\r\n    } else if (ch = \"/\") {\r\n      st.pos += 1\r\n      rhs := E1_CalcParsePower(st)\r\n      if (rhs = 0)\r\n        throw Error(\"div0\")\r\n      lhs /= rhs\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParsePower(st) {\r\n  lhs := E1_CalcParseUnary(st)\r\n  if (st.pos <= st.len && SubStr(st.str, st.pos, 1) = \"^\") {\r\n    st.pos += 1\r\n    rhs := E1_CalcParsePower(st)\r\n    lhs := lhs ** rhs\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseUnary(st) {\r\n  if (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      return E1_CalcParseUnary(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      return -E1_CalcParseUnary(st)\r\n    }\r\n  }\r\n  return E1_CalcParsePrimary(st)\r\n}\r\n\r\nE1_CalcParsePrimary(st) {\r\n  if (st.pos > st.len)\r\n    throw Error(\"missing\")\r\n  ch := SubStr(st.str, st.pos, 1)\r\n  if (ch = \"(\") {\r\n    st.pos += 1\r\n    val := E1_CalcParseExpr(st)\r\n    if (st.pos > st.len || SubStr(st.str, st.pos, 1) != \")\")\r\n      throw Error(\"paren\")\r\n    st.pos += 1\r\n    return val\r\n  }\r\n  rest := SubStr(st.str, st.pos)\r\n  if RegExMatch(rest, \"^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)\", &m) {\r\n    st.pos += StrLen(m[0])\r\n    return Number(m[0])\r\n  }\r\n  throw Error(\"token\")\r\n}\r\n\r\nE1_CalcFormatNumber(val) {\r\n  rounded := Round(val, 10)\r\n  if (Abs(rounded) < 1e-10)\r\n    return \"0\"\r\n  if (Abs(rounded) < 9e18 && rounded = Integer(rounded))\r\n    return String(Integer(rounded))\r\n  str := Format(\"{:.10f}\", rounded)\r\n  str := RegExReplace(str, \"0+$\", \"\")\r\n  str := RegExReplace(str, \"\\.$\", \"\")\r\n  return str\r\n}\r\n\r\nE1_CalcEvalTime(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  pos := 1, len := StrLen(clean), totalMins := 0, termCount := 0\r\n  while (pos <= len) {\r\n    sign := 1\r\n    ch := SubStr(clean, pos, 1)\r\n    if (ch = \"+\")\r\n      pos += 1\r\n    else if (ch = \"-\") {\r\n      sign := -1\r\n      pos += 1\r\n    } else if (termCount > 0)\r\n      throw Error(\"op\")\r\n    rest := SubStr(clean, pos)\r\n    if RegExMatch(rest, \"^(\\d+):(\\d+)\", &m) {\r\n      mins := Integer(m[1]) * 60 + Integer(m[2])\r\n      pos += StrLen(m[0])\r\n    } else if RegExMatch(rest, \"^(\\d+)\", &m) {\r\n      mins := Integer(m[1])\r\n      pos += StrLen(m[0])\r\n    } else\r\n      throw Error(\"time\")\r\n    totalMins += sign * mins\r\n    termCount += 1\r\n  }\r\n  if (termCount = 0)\r\n    throw Error(\"empty\")\r\n  prefix := (totalMins < 0) ? \"-\" : \"\"\r\n  absMins := Abs(totalMins)\r\n  return prefix Format(\"{}:{:02}\", absMins // 60, Mod(absMins, 60))\r\n}\r\n\r\nE1_CalcEvalDate(expr) {\r\n  global E1_CalcDateWrap\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  baseYear := Integer(A_YYYY)\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\-~])(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\" || m[5] != \"\")\r\n    y1 := E1_CalcParseYear(m[1], baseYear), m1 := Integer(m[2]), d1 := Integer(m[3]), sep := m[4]\r\n    y2 := E1_CalcParseYear(m[5], baseYear), m2 := Integer(m[6]), d2 := Integer(m[7])\r\n    dt1 := E1_CalcMakeValidDate(y1, m1, d1)\r\n    dt2 := E1_CalcMakeValidDate(y2, m2, d2)\r\n    if (!hasExplicitYear && E1_CalcDateWrap) {\r\n      if (dt2 < dt1)\r\n        dt2 := E1_CalcMakeValidDate(y2 + 1, m2, d2)\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else if (sep = \"~\" || hasExplicitYear) {\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else {\r\n      days := DateDiff(dt1, dt2, \"Days\")\r\n    }\r\n    return String(days)\r\n  }\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\+\\-])(\\d+)$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\")\r\n    y := E1_CalcParseYear(m[1], baseYear), mon := Integer(m[2]), day := Integer(m[3])\r\n    op := m[4], offset := Integer(m[5])\r\n    dt := E1_CalcMakeValidDate(y, mon, day)\r\n    delta := (op = \"+\") ? offset : -offset\r\n    target := DateAdd(dt, delta, \"Days\")\r\n    targetYear := Integer(SubStr(target, 1, 4))\r\n    if (hasExplicitYear || targetYear != baseYear)\r\n      return FormatTime(target, \"yyyy/M/d\")\r\n    return FormatTime(target, \"M/d\")\r\n  }\r\n  throw Error(\"date\")\r\n}\r\n\r\nE1_CalcParseYear(yearStr, baseYear) {\r\n  if (yearStr = \"\")\r\n    return baseYear\r\n  if (StrLen(yearStr) = 2)\r\n    return 2000 + Integer(yearStr)\r\n  return Integer(yearStr)\r\n}\r\n\r\nE1_CalcMakeValidDate(year, month, day) {\r\n  if (month < 1 || month > 12 || day < 1 || day > 31)\r\n    throw Error(\"date\")\r\n  dt := Format(\"{:04}{:02}{:02}\", year, month, day)\r\n  checked := DateAdd(dt, 0, \"Days\")\r\n  if (SubStr(checked, 1, 8) != dt)\r\n    throw Error(\"date\")\r\n  return dt\r\n}");
+      fns.push("E1_CalcOnEqual() {\r\n  global E1_CalcTrigMath, E1_CalcTrigMathRe, E1_CalcTrigTime, E1_CalcTrigTimeRe, E1_CalcTrigDate, E1_CalcTrigDateRe, E1_CalcDateWrap, E1_CalcCopyResult\r\n  static busy := false\r\n  if busy {\r\n    SendText \"=\"\r\n    return\r\n  }\r\n  busy := true\r\n  savedClip := \"\", hasSaved := false\r\n  try {\r\n    savedClip := ClipboardAll()\r\n    hasSaved := true\r\n  }\r\n  keepResultClip := false\r\n  try {\r\n    try A_Clipboard := \"\"\r\n    Send \"+{Home}\"\r\n    Sleep 30\r\n    Send \"^{vk43}\"\r\n    if !ClipWait(0.18) {\r\n      Sleep 18\r\n      Send \"^{vk43}\"\r\n      if !ClipWait(0.12) {\r\n        Send \"{Home}\"\r\n        SendText \"=\"\r\n        return\r\n      }\r\n    }\r\n    rawText := \"\"\r\n    try rawText := A_Clipboard\r\n    lineText := RTrim(rawText, \"`r`n\")\r\n    matchedText := \"\"\r\n    exprText := \"\"\r\n    result := \"\"\r\n    resultOnly := false\r\n    if RegExMatch(lineText, \"(\" E1_CalcTrigMathRe \")([0-9\\.\\+\\-\\*\\/\\(\\)\\^\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalArithmetic(m[2])\r\n        matchedText := m[0]\r\n        exprText := LTrim(m[2])\r\n        resultOnly := (m[1] !== E1_CalcTrigMath)\r\n      }\r\n    } else if RegExMatch(lineText, \"(\" E1_CalcTrigTimeRe \")([0-9:\\+\\-\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalTime(m[2])\r\n        matchedText := m[0]\r\n        exprText := LTrim(m[2])\r\n        resultOnly := (m[1] !== E1_CalcTrigTime)\r\n      }\r\n    } else if RegExMatch(lineText, \"(\" E1_CalcTrigDateRe \")([0-9\\/\\+\\-~\\s]+)$\", &m) {\r\n      try {\r\n        result := E1_CalcEvalDate(m[2])\r\n        matchedText := m[0]\r\n        exprText := RegExReplace(LTrim(m[2]), \"(?<!\\d)(\\d{2})(\\/\\d{1,2}\\/\\d{1,2})\", \"20$1$2\")\r\n        resultOnly := (m[1] !== E1_CalcTrigDate)\r\n      }\r\n    }\r\n    if (matchedText != \"\" && result != \"\") {\r\n      prefixLen := StrLen(lineText) - StrLen(matchedText)\r\n      if (prefixLen = 0) {\r\n        Send \"{Backspace}\"\r\n        Sleep 25\r\n      } else {\r\n        Send \"{Home}\"\r\n        Sleep 22\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" prefixLen \"}\"\r\n        Sleep 22\r\n        SendEvent \"{Delete \" StrLen(matchedText) \"}\"\r\n        Sleep 25\r\n      }\r\n      if (resultOnly) {\r\n        SendText result\r\n        if (E1_CalcCopyResult) {\r\n          try A_Clipboard := result\r\n          keepResultClip := true\r\n          E1_WinNotice(\"계산 결과 복사: \" result)\r\n        }\r\n      } else {\r\n        SendText exprText \"=\" result\r\n      }\r\n      if IsSet(E1_AutoComplete)\r\n        try E1_AutoComplete.ResetBuffer()\r\n    } else {\r\n      Send \"{Home}\"\r\n      Sleep 20\r\n      if (StrLen(lineText) > 0) {\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" StrLen(lineText) \"}\"\r\n        Sleep 15\r\n      }\r\n      SendText \"=\"\r\n    }\r\n  } finally {\r\n    if (!keepResultClip && hasSaved)\r\n      try A_Clipboard := savedClip\r\n    busy := false\r\n  }\r\n}\r\n\r\nE1_CalcEvalArithmetic(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  st := { str: clean, pos: 1, len: StrLen(clean) }\r\n  val := E1_CalcParseExpr(st)\r\n  if (st.pos <= st.len)\r\n    throw Error(\"syntax\")\r\n  return E1_CalcFormatNumber(val)\r\n}\r\n\r\nE1_CalcParseExpr(st) {\r\n  lhs := E1_CalcParseTerm(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      lhs += E1_CalcParseTerm(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      lhs -= E1_CalcParseTerm(st)\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseTerm(st) {\r\n  lhs := E1_CalcParsePower(st)\r\n  while (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"*\") {\r\n      st.pos += 1\r\n      lhs *= E1_CalcParsePower(st)\r\n    } else if (ch = \"/\") {\r\n      st.pos += 1\r\n      rhs := E1_CalcParsePower(st)\r\n      if (rhs = 0)\r\n        throw Error(\"div0\")\r\n      lhs /= rhs\r\n    } else {\r\n      break\r\n    }\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParsePower(st) {\r\n  lhs := E1_CalcParseUnary(st)\r\n  if (st.pos <= st.len && SubStr(st.str, st.pos, 1) = \"^\") {\r\n    st.pos += 1\r\n    rhs := E1_CalcParsePower(st)\r\n    lhs := lhs ** rhs\r\n  }\r\n  return lhs\r\n}\r\n\r\nE1_CalcParseUnary(st) {\r\n  if (st.pos <= st.len) {\r\n    ch := SubStr(st.str, st.pos, 1)\r\n    if (ch = \"+\") {\r\n      st.pos += 1\r\n      return E1_CalcParseUnary(st)\r\n    } else if (ch = \"-\") {\r\n      st.pos += 1\r\n      return -E1_CalcParseUnary(st)\r\n    }\r\n  }\r\n  return E1_CalcParsePrimary(st)\r\n}\r\n\r\nE1_CalcParsePrimary(st) {\r\n  if (st.pos > st.len)\r\n    throw Error(\"missing\")\r\n  ch := SubStr(st.str, st.pos, 1)\r\n  if (ch = \"(\") {\r\n    st.pos += 1\r\n    val := E1_CalcParseExpr(st)\r\n    if (st.pos > st.len || SubStr(st.str, st.pos, 1) != \")\")\r\n      throw Error(\"paren\")\r\n    st.pos += 1\r\n    return val\r\n  }\r\n  rest := SubStr(st.str, st.pos)\r\n  if RegExMatch(rest, \"^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)\", &m) {\r\n    st.pos += StrLen(m[0])\r\n    return Number(m[0])\r\n  }\r\n  throw Error(\"token\")\r\n}\r\n\r\nE1_CalcFormatNumber(val) {\r\n  rounded := Round(val, 10)\r\n  if (Abs(rounded) < 1e-10)\r\n    return \"0\"\r\n  if (Abs(rounded) < 9e18 && rounded = Integer(rounded))\r\n    return String(Integer(rounded))\r\n  str := Format(\"{:.10f}\", rounded)\r\n  str := RegExReplace(str, \"0+$\", \"\")\r\n  str := RegExReplace(str, \"\\.$\", \"\")\r\n  return str\r\n}\r\n\r\nE1_CalcEvalTime(expr) {\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  pos := 1, len := StrLen(clean), totalMins := 0, termCount := 0\r\n  while (pos <= len) {\r\n    sign := 1\r\n    ch := SubStr(clean, pos, 1)\r\n    if (ch = \"+\")\r\n      pos += 1\r\n    else if (ch = \"-\") {\r\n      sign := -1\r\n      pos += 1\r\n    } else if (termCount > 0)\r\n      throw Error(\"op\")\r\n    rest := SubStr(clean, pos)\r\n    if RegExMatch(rest, \"^(\\d+):(\\d+)\", &m) {\r\n      mins := Integer(m[1]) * 60 + Integer(m[2])\r\n      pos += StrLen(m[0])\r\n    } else if RegExMatch(rest, \"^(\\d+)\", &m) {\r\n      mins := Integer(m[1])\r\n      pos += StrLen(m[0])\r\n    } else\r\n      throw Error(\"time\")\r\n    totalMins += sign * mins\r\n    termCount += 1\r\n  }\r\n  if (termCount = 0)\r\n    throw Error(\"empty\")\r\n  prefix := (totalMins < 0) ? \"-\" : \"\"\r\n  absMins := Abs(totalMins)\r\n  return prefix Format(\"{}:{:02}\", absMins // 60, Mod(absMins, 60))\r\n}\r\n\r\nE1_CalcEvalDate(expr) {\r\n  global E1_CalcDateWrap\r\n  clean := RegExReplace(expr, \"\\s+\", \"\")\r\n  if (clean = \"\")\r\n    throw Error(\"empty\")\r\n  baseYear := Integer(A_YYYY)\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\-~])(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\" || m[5] != \"\")\r\n    y1 := E1_CalcParseYear(m[1], baseYear), m1 := Integer(m[2]), d1 := Integer(m[3]), sep := m[4]\r\n    y2 := E1_CalcParseYear(m[5], baseYear), m2 := Integer(m[6]), d2 := Integer(m[7])\r\n    dt1 := E1_CalcMakeValidDate(y1, m1, d1)\r\n    dt2 := E1_CalcMakeValidDate(y2, m2, d2)\r\n    if (!hasExplicitYear && E1_CalcDateWrap) {\r\n      if (dt2 < dt1)\r\n        dt2 := E1_CalcMakeValidDate(y2 + 1, m2, d2)\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else if (sep = \"~\" || hasExplicitYear) {\r\n      days := DateDiff(dt2, dt1, \"Days\")\r\n    } else {\r\n      days := DateDiff(dt1, dt2, \"Days\")\r\n    }\r\n    return String(days)\r\n  }\r\n  if RegExMatch(clean, \"^(?:(\\d{4}|\\d{2})\\/)?(\\d{1,2})\\/(\\d{1,2})([\\+\\-])(\\d+)$\", &m) {\r\n    hasExplicitYear := (m[1] != \"\")\r\n    y := E1_CalcParseYear(m[1], baseYear), mon := Integer(m[2]), day := Integer(m[3])\r\n    op := m[4], offset := Integer(m[5])\r\n    dt := E1_CalcMakeValidDate(y, mon, day)\r\n    delta := (op = \"+\") ? offset : -offset\r\n    target := DateAdd(dt, delta, \"Days\")\r\n    targetYear := Integer(SubStr(target, 1, 4))\r\n    if (hasExplicitYear || targetYear != baseYear)\r\n      return FormatTime(target, \"yyyy/M/d\")\r\n    return FormatTime(target, \"M/d\")\r\n  }\r\n  throw Error(\"date\")\r\n}\r\n\r\nE1_CalcParseYear(yearStr, baseYear) {\r\n  if (yearStr = \"\")\r\n    return baseYear\r\n  if (StrLen(yearStr) = 2)\r\n    return 2000 + Integer(yearStr)\r\n  return Integer(yearStr)\r\n}\r\n\r\nE1_CalcMakeValidDate(year, month, day) {\r\n  if (month < 1 || month > 12 || day < 1 || day > 31)\r\n    throw Error(\"date\")\r\n  dt := Format(\"{:04}{:02}{:02}\", year, month, day)\r\n  checked := DateAdd(dt, 0, \"Days\")\r\n  if (SubStr(checked, 1, 8) != dt)\r\n    throw Error(\"date\")\r\n  return dt\r\n}");
     }
     if(needCommaNumFn){
-      fns.push("E1_CommaNumber() {\r\n  static busy := false\r\n  if busy\r\n    return\r\n  busy := true\r\n  savedClip := ClipboardAll()\r\n  try {\r\n    for k in [\"LShift\", \"RShift\", \"LCtrl\", \"RCtrl\", \"LAlt\", \"RAlt\", \"LWin\", \"RWin\"] {\r\n      if GetKeyState(k, \"P\")\r\n        KeyWait(k, \"T0.35\")\r\n    }\r\n    Sleep 20\r\n    A_Clipboard := \"\"\r\n    Send \"+{Home}\"\r\n    Sleep 35\r\n    Send \"^{vk43}\"\r\n    if !ClipWait(0.35) {\r\n      Sleep 20\r\n      Send \"^{vk43}\"\r\n      if !ClipWait(0.2) {\r\n        Send \"{Home}\"\r\n        E1_WinNotice(\"커서 앞 텍스트를 읽지 못했습니다.\")\r\n        return\r\n      }\r\n    }\r\n    rawText := A_Clipboard\r\n    lineText := RTrim(rawText, \"`r`n\")\r\n    restoreCaret() {\r\n      Send \"{Home}\"\r\n      Sleep 20\r\n      if (StrLen(lineText) > 0) {\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" StrLen(lineText) \"}\"\r\n      }\r\n    }\r\n    if RegExMatch(lineText, \"(?<![\\d,])([1-9][\\d,]{3,})(\\.\\d+)?$\", &m) {\r\n      digits := StrReplace(m[1], \",\", \"\")\r\n      if (StrLen(digits) < 4) {\r\n        restoreCaret()\r\n        E1_WinNotice(\"4자리 이상 숫자만 변환됩니다.\")\r\n        return\r\n      }\r\n      formatted := RegExReplace(digits, \"\\B(?=(\\d{3})+(?!\\d))\", \",\") m[2]\r\n      if (formatted = m[0]) {\r\n        restoreCaret()\r\n        E1_WinNotice(\"이미 천단위 쉼표가 적용되어 있습니다.\")\r\n        return\r\n      }\r\n      prefixLen := StrLen(lineText) - StrLen(m[0])\r\n      if (prefixLen = 0) {\r\n        ; 셀/줄 전체가 숫자만 있으면 {Right} 없이 선택 영역을 바로 치환 (한글·웹한글 표 다음 셀 이동 원천 방지)\r\n        Send \"{Backspace}\"\r\n        Sleep 25\r\n        SendText formatted\r\n      } else {\r\n        ; 모든 프로그램(한글·크롬 웹한글·워드 등)에서 {Right} 블록해제 시 셀 이탈 방지를 위해 {Home} 후 앞글자만큼 이동해 Delete 치환\r\n        Send \"{Home}\"\r\n        Sleep 25\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" prefixLen \"}\"\r\n        Sleep 25\r\n        SendEvent \"{Delete \" StrLen(m[0]) \"}\"\r\n        Sleep 25\r\n        SendText formatted\r\n      }\r\n    } else {\r\n      restoreCaret()\r\n      E1_WinNotice(\"커서 앞에 변환할 숫자가 없습니다.\")\r\n    }\r\n  } finally {\r\n    A_Clipboard := savedClip\r\n    busy := false\r\n  }\r\n}");
+      fns.push("E1_CommaNumber() {\r\n  static busy := false\r\n  if busy\r\n    return\r\n  busy := true\r\n  savedClip := ClipboardAll()\r\n  try {\r\n    for k in [\"LShift\", \"RShift\", \"LCtrl\", \"RCtrl\", \"LAlt\", \"RAlt\", \"LWin\", \"RWin\"] {\r\n      if GetKeyState(k, \"P\")\r\n        KeyWait(k, \"T0.35\")\r\n    }\r\n    Sleep 20\r\n    A_Clipboard := \"\"\r\n    Send \"+{Home}\"\r\n    Sleep 35\r\n    Send \"^{vk43}\"\r\n    if !ClipWait(0.35) {\r\n      Sleep 20\r\n      Send \"^{vk43}\"\r\n      if !ClipWait(0.2) {\r\n        Send \"{Home}\"\r\n        E1_WinNotice(\"커서 앞 텍스트를 읽지 못했습니다.\")\r\n        return\r\n      }\r\n    }\r\n    rawText := A_Clipboard\r\n    lineText := RTrim(rawText, \"`r`n\")\r\n    restoreCaret() {\r\n      Send \"{Home}\"\r\n      Sleep 20\r\n      if (StrLen(lineText) > 0) {\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" StrLen(lineText) \"}\"\r\n      }\r\n    }\r\n    if RegExMatch(lineText, \"(?<![\\d,])([1-9][\\d,]{3,})(\\.\\d+)?$\", &m) {\r\n      digits := StrReplace(m[1], \",\", \"\")\r\n      if (StrLen(digits) < 4) {\r\n        restoreCaret()\r\n        E1_WinNotice(\"4자리 이상 숫자만 변환됩니다.\")\r\n        return\r\n      }\r\n      formatted := RegExReplace(digits, \"\\B(?=(\\d{3})+(?!\\d))\", \",\") m[2]\r\n      if (formatted = m[0]) {\r\n        restoreCaret()\r\n        E1_WinNotice(\"이미 천단위 쉼표가 적용되어 있습니다.\")\r\n        return\r\n      }\r\n      prefixLen := StrLen(lineText) - StrLen(m[0])\r\n      if (prefixLen = 0) {\r\n        ; 셀/줄 전체가 숫자만 있으면 {Right} 없이 선택 영역을 바로 치환 (한글·웹한글 표 다음 셀 이동 원천 방지)\r\n        Send \"{Backspace}\"\r\n        Sleep 25\r\n        SendText formatted\r\n      } else {\r\n        ; 모든 프로그램(한글·크롬 웹한글·워드 등)에서 {Right} 블록해제 시 셀 이탈 방지를 위해 {Home} 후 앞글자만큼 이동해 Delete 치환\r\n        Send \"{Home}\"\r\n        Sleep 25\r\n        SetKeyDelay(5, 5)\r\n        SendEvent \"{Right \" prefixLen \"}\"\r\n        Sleep 25\r\n        SendEvent \"{Delete \" StrLen(m[0]) \"}\"\r\n        Sleep 25\r\n        SendText formatted\r\n      }\r\n    } else {\r\n      restoreCaret()\r\n      E1_WinNotice(\"커서 앞에 변환할 숫자가 없습니다.\")\r\n    }\r\n  } finally {\r\n    try A_Clipboard := savedClip\r\n    if IsSet(E1_AutoComplete)\r\n      try E1_AutoComplete.ResetBuffer()\r\n    busy := false\r\n  }\r\n}");
     }
     if(needHwpWidgetFn){
       fns.push("E1_HwpBuild() {\r\n  global E1_HwpWidget, E1_HwpStatusCtrl, E1_HwpCloseCtrl, E1_HwpBtnMeta, E1_HwpMsgReady, E1_HwpHint\r\n  if IsObject(E1_HwpWidget)\r\n    return\r\n  wW := 256, wH := 234\r\n  E1_HwpWidget := Gui(\"-Caption +AlwaysOnTop +ToolWindow +E0x08000000\", \"한글 서식 도우미\")\r\n  E1_HwpWidget.BackColor := \"FFFFFF\"\r\n  E1_HwpWidget.MarginX := 0\r\n  E1_HwpWidget.MarginY := 0\r\n  try {\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 33, \"Int*\", 2, \"Int\", 4)\r\n    DllCall(\"dwmapi\\DwmSetWindowAttribute\", \"Ptr\", E1_HwpWidget.Hwnd, \"Int\", 34, \"Int*\", 0x00F6823B, \"Int\", 4)\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y2 w252 h36 BackgroundEFF6FF\")\r\n  E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x12 y2 w126 h36 +0x200 BackgroundEFF6FF c1E3A8A\", \"⋮⋮ 한글 서식\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpWidget.Add(\"Text\", \"x138 y2 w84 h36 +0x200 Right BackgroundEFF6FF c64748B\", E1_HwpHint)\r\n  E1_HwpWidget.SetFont(\"s10 Bold\", \"맑은 고딕\")\r\n  E1_HwpCloseCtrl := E1_HwpWidget.Add(\"Text\", \"x226 y7 w24 h26 +0x200 Center BackgroundEFF6FF c64748B\", \"✕\")\r\n  E1_HwpCloseCtrl.OnEvent(\"Click\", (*) => E1_HwpHide())\r\n  E1_HwpBtnMeta[E1_HwpCloseCtrl.Hwnd] := {ctrl: E1_HwpCloseCtrl, idleBg: \"EFF6FF\", hoverBg: \"EF4444\", idleTxt: \"64748B\", hoverTxt: \"FFFFFF\", tip: \"위젯 닫기 (\" E1_HwpHint \")\"}\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y38 w252 h1 BackgroundDBEAFE\")\r\n  rows := [\r\n    {label: \"자간\", lK: \"n\", lT: \"N  좁히기\", lD: \"자간 좁히기 (-1%)\",    rK: \"w\", rT: \"W  넓히기\", rD: \"자간 넓히기 (+1%)\"},\r\n    {label: \"줄간\", lK: \"a\", lT: \"A  좁히기\", lD: \"줄 간격 좁히기 (-10%)\", rK: \"z\", rT: \"Z  넓히기\", rD: \"줄 간격 넓히기 (+10%)\"},\r\n    {label: \"장평\", lK: \"j\", lT: \"J  좁히기\", lD: \"장평 좁히기 (-1%)\",    rK: \"k\", rT: \"K  넓히기\", rD: \"장평 넓히기 (+1%)\"},\r\n    {label: \"첨자\", lK: \"p\", lT: \"P  위 첨자\", lD: \"위 첨자 (토글)\",       rK: \"s\", rT: \"S  아래 첨자\", rD: \"아래 첨자 (토글)\"}\r\n  ]\r\n  yPos := 49\r\n  for row in rows {\r\n    E1_HwpWidget.SetFont(\"s9 Bold\", \"맑은 고딕\")\r\n    E1_HwpWidget.Add(\"Text\", \"x14 y\" yPos \" w42 h32 +0x200 BackgroundFFFFFF c334155\", row.label)\r\n    E1_HwpWidget.SetFont(\"s9 Norm\", \"맑은 고딕\")\r\n    E1_HwpAddBtn(62, yPos, 88, 32, row.lT, row.lK, row.lD)\r\n    E1_HwpAddBtn(156, yPos, 88, 32, row.rT, row.rK, row.rD)\r\n    yPos += 38\r\n  }\r\n  E1_HwpWidget.Add(\"Text\", \"x2 y206 w252 h1 BackgroundE2E8F0\")\r\n  E1_HwpWidget.SetFont(\"s8 Norm\", \"맑은 고딕\")\r\n  E1_HwpStatusCtrl := E1_HwpWidget.Add(\"Text\", \"x2 y207 w252 h25 +0x200 Center BackgroundF8FAFC c64748B\", \"클릭: 입력 · 빈 영역 드래그: 이동\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y\" (wH - 2) \" w\" wW \" h2 Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x0 y0 w2 h\" wH \" Background3B82F6\")\r\n  E1_HwpWidget.Add(\"Text\", \"x\" (wW - 2) \" y0 w2 h\" wH \" Background3B82F6\")\r\n  if !E1_HwpMsgReady {\r\n    OnMessage(0x0200, E1_HwpOnMouseMove)\r\n    OnMessage(0x0201, E1_HwpOnLButtonDown)\r\n    OnMessage(0x0232, E1_HwpOnExitSizeMove)\r\n    E1_HwpMsgReady := true\r\n  }\r\n}\r\n\r\nE1_HwpAddBtn(x, y, w, h, label, key, desc) {\r\n  global E1_HwpWidget, E1_HwpBtnMeta\r\n  btn := E1_HwpWidget.Add(\"Text\", \"x\" x \" y\" y \" w\" w \" h\" h \" +0x200 Center BackgroundF1F5F9 c1E293B\", label)\r\n  handler := (*) => E1_HwpTrigger(btn, key, desc)\r\n  btn.OnEvent(\"Click\", handler)\r\n  btn.OnEvent(\"DoubleClick\", handler)\r\n  E1_HwpBtnMeta[btn.Hwnd] := {ctrl: btn, idleBg: \"F1F5F9\", hoverBg: \"DBEAFE\", idleTxt: \"1E293B\", hoverTxt: \"1D4ED8\", tip: \"Alt+Shift+\" StrUpper(key) \" · \" desc}\r\n}\r\n\r\nE1_HwpToggle() {\r\n  global E1_HwpVisible\r\n  E1_HwpBuild()\r\n  if E1_HwpVisible\r\n    E1_HwpHide()\r\n  else\r\n    E1_HwpShow()\r\n}\r\n\r\nE1_HwpShow() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  E1_HwpWidget.Show(\"Hide w256 h234\")\r\n  WinGetPos(, , &actualW, &actualH, E1_HwpWidget.Hwnd)\r\n  if (E1_HwpSavedX = \"\" || E1_HwpSavedY = \"\") {\r\n    CoordMode(\"Mouse\", \"Screen\")\r\n    MouseGetPos(&mx, &my)\r\n    MonitorGetWorkArea(, &monL, &monT, &monR, &monB)\r\n    px := mx + 18, py := my - 20\r\n    if (px + actualW > monR)\r\n      px := mx - actualW - 18\r\n    if (py + actualH > monB)\r\n      py := monB - actualH - 12\r\n    if (px < monL)\r\n      px := monL + 12\r\n    if (py < monT)\r\n      py := monT + 12\r\n    E1_HwpSavedX := px\r\n    E1_HwpSavedY := py\r\n  }\r\n  WinMove(E1_HwpSavedX, E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n  E1_HwpWidget.Show(\"NA\")\r\n  E1_HwpVisible := true\r\n}\r\n\r\nE1_HwpHide() {\r\n  global E1_HwpWidget, E1_HwpVisible, E1_HwpSavedX, E1_HwpSavedY\r\n  SetWinDelay(-1)\r\n  if E1_HwpVisible {\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n    E1_HwpWidget.Hide()\r\n    E1_HwpVisible := false\r\n    E1_HwpResetHover()\r\n  }\r\n}\r\n\r\nE1_HwpTrigger(ctrl, key, desc) {\r\n  global E1_HwpStatusCtrl\r\n  ctrl.Opt(\"+Background2563EB +cFFFFFF\")\r\n  ctrl.Redraw()\r\n  SetKeyDelay(15, 25)\r\n  SendEvent(\"{Alt down}{Shift down}\" key \"{Shift up}{Alt up}\")\r\n  E1_HwpStatusCtrl.Opt(\"+c2563EB\")\r\n  E1_HwpStatusCtrl.Value := \"✓ Alt+Shift+\" StrUpper(key) \" · \" desc\r\n  SetTimer(() => E1_HwpRestoreBtn(ctrl), -120)\r\n}\r\n\r\nE1_HwpRestoreBtn(ctrl) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if !E1_HwpBtnMeta.Has(ctrl.Hwnd)\r\n    return\r\n  meta := E1_HwpBtnMeta[ctrl.Hwnd]\r\n  if (E1_HwpHovered = ctrl.Hwnd)\r\n    ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n  else\r\n    ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n  ctrl.Redraw()\r\n}\r\n\r\nE1_HwpIsOwnHwnd(hwnd) {\r\n  global E1_HwpWidget\r\n  if (!IsObject(E1_HwpWidget) || !hwnd)\r\n    return false\r\n  if (hwnd = E1_HwpWidget.Hwnd)\r\n    return true\r\n  return (DllCall(\"GetAncestor\", \"Ptr\", hwnd, \"UInt\", 2, \"Ptr\") = E1_HwpWidget.Hwnd)\r\n}\r\n\r\nE1_HwpOnMouseMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpHovered, E1_HwpStatusCtrl\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if (hwnd = E1_HwpHovered)\r\n    return\r\n  E1_HwpResetHover()\r\n  if E1_HwpBtnMeta.Has(hwnd) {\r\n    meta := E1_HwpBtnMeta[hwnd]\r\n    meta.ctrl.Opt(\"+Background\" meta.hoverBg \" +c\" meta.hoverTxt)\r\n    meta.ctrl.Redraw()\r\n    E1_HwpHovered := hwnd\r\n    E1_HwpStatusCtrl.Opt(\"+c64748B\")\r\n    E1_HwpStatusCtrl.Value := meta.tip\r\n    SetTimer(E1_HwpCheckHoverLeave, 80)\r\n  }\r\n}\r\n\r\nE1_HwpCheckHoverLeave() {\r\n  global E1_HwpWidget, E1_HwpHovered\r\n  if !E1_HwpHovered {\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n    return\r\n  }\r\n  MouseGetPos(, , &winId, &ctrlHwnd, 2)\r\n  if (!IsObject(E1_HwpWidget) || winId != E1_HwpWidget.Hwnd || ctrlHwnd != E1_HwpHovered) {\r\n    E1_HwpResetHover()\r\n    SetTimer(E1_HwpCheckHoverLeave, 0)\r\n  }\r\n}\r\n\r\nE1_HwpResetHover() {\r\n  global E1_HwpBtnMeta, E1_HwpHovered\r\n  if (E1_HwpHovered && E1_HwpBtnMeta.Has(E1_HwpHovered)) {\r\n    meta := E1_HwpBtnMeta[E1_HwpHovered]\r\n    meta.ctrl.Opt(\"+Background\" meta.idleBg \" +c\" meta.idleTxt)\r\n    meta.ctrl.Redraw()\r\n  }\r\n  E1_HwpHovered := 0\r\n}\r\n\r\nE1_HwpOnLButtonDown(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpBtnMeta, E1_HwpWidget\r\n  if !E1_HwpIsOwnHwnd(hwnd)\r\n    return\r\n  if !E1_HwpBtnMeta.Has(hwnd) {\r\n    DllCall(\"ReleaseCapture\")\r\n    PostMessage(0x00A1, 2, 0, , E1_HwpWidget.Hwnd)\r\n    return 0\r\n  }\r\n}\r\n\r\nE1_HwpOnExitSizeMove(wParam, lParam, msg, hwnd) {\r\n  global E1_HwpWidget, E1_HwpSavedX, E1_HwpSavedY\r\n  if (IsObject(E1_HwpWidget) && hwnd = E1_HwpWidget.Hwnd)\r\n    WinGetPos(&E1_HwpSavedX, &E1_HwpSavedY, , , E1_HwpWidget.Hwnd)\r\n}");
@@ -9118,6 +9140,10 @@ W_CleanTitle(title) {
       '    return',
       '  cfg := E1_LeaderMaps[ldrIdx]',
       '  E1_LeaderActive := true',
+      '  if IsSet(E1_AutoComplete)',
+      '    try E1_AutoComplete.ResetBuffer()',
+      '  if IsSet(E1_KRReset177)',
+      '    try E1_KRReset177()',
       `  timeoutSec := ${timeoutSec}`,
       `  showTip := ${showTip}`,
       '  seq := ""',
@@ -9168,7 +9194,7 @@ W_CleanTitle(title) {
       '    E1_LeaderActive := false',
       '  }',
       '  if matchedFn',
-      '    SetTimer(matchedFn, -1)',
+      '    SetTimer(matchedFn, -20)',
       '}',
       '; ===== leader key end =====',
       ''
@@ -10347,7 +10373,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.0').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.1').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -14106,6 +14132,7 @@ __E1_AC_CONFIG__
     static PopupOwnerHwnd := 0
     static TopmostTimerFn := ""
     static UpdateTimerFn := ""
+    static LastInputHwnd := 0
 
     static PoolGui := ""
     static PoolListBox := ""
@@ -14626,16 +14653,28 @@ __E1_AC_CONFIG__
 __E1_AC_LEADER_GUARD__        if (this.RecallItems.Length == 0)
             return
 
-        ; Ctrl / Alt / Win 조합 처리
-        if GetKeyState("Ctrl", "P") || GetKeyState("Alt", "P") || GetKeyState("LWin", "P") || GetKeyState("RWin", "P") {
-            if (vk == 0x56 || vk == 0x58 || vk == 0x5A || vk == 0x41) ; Ctrl+V/X/Z/A
+        ; 활성 창이 바뀌면 이전 창의 미완성 버퍼를 즉시 초기화
+        curHwnd := WinExist("A")
+        if (curHwnd && this.LastInputHwnd && curHwnd != this.LastInputHwnd && curHwnd != (IsObject(this.PopupGui) ? this.PopupGui.Hwnd : 0)) {
+            this.LastInputHwnd := curHwnd
+            if (this.RawBuffer != "")
                 this.ResetBuffer()
-            return
+        } else if (curHwnd && curHwnd != (IsObject(this.PopupGui) ? this.PopupGui.Hwnd : 0)) {
+            this.LastInputHwnd := curHwnd
         }
 
         ; 팝업 표시 중 조작키는 Hotkey가 처리하도록 패스
 __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 || vk == 0x28__E1_AC_CONFIRM_VKS__))
             return
+
+        ; Ctrl / Alt / Win 조합 처리 (순수 수식키 단독 눌림은 무시, 실제 단축키 조합 시 버퍼 초기화)
+        if GetKeyState("Ctrl", "P") || GetKeyState("Alt", "P") || GetKeyState("LWin", "P") || GetKeyState("RWin", "P") {
+            if !((vk >= 0x10 && vk <= 0x12) || (vk >= 0xA0 && vk <= 0xA5) || vk == 0x5B || vk == 0x5C || vk == 0x15) {
+                if (this.RawBuffer != "")
+                    this.ResetBuffer()
+            }
+            return
+        }
 
         ; 버퍼 초기화 키 (Space, Enter, Tab, Esc, 방향키, Home/End/PgUp/PgDn, Del, 한/영, 한자)
         if (vk == 0x20 || vk == 0x0D || vk == 0x09 || vk == 0x1B
@@ -15045,13 +15084,20 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
 
         this.ResetBuffer()
 
+        ; RAlt+D 등 수식키 조합으로 확정 시 물리 수식키가 떼어질 때까지 짧게 대기 (Alt+BS / Ctrl+Alt+V 오작동 방지)
+        for mk in ["LAlt", "RAlt", "vk15", "LCtrl", "RCtrl", "LShift", "RShift", "LWin", "RWin"] {
+            if GetKeyState(mk, "P")
+                KeyWait(mk, "T0.22")
+        }
+
         if (needCommit) {
             Send("{Right}")
             Sleep(25)
         }
         if (delCount > 0) {
-            Send("{Backspace " delCount "}")
-            Sleep(25)
+            SetKeyDelay(6, 6)
+            SendEvent("{Backspace " delCount "}")
+            Sleep(30)
         }
 
         this.PasteText(selectedText)
@@ -15060,22 +15106,43 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
     static PasteText(text) {
         if (this.RestoreTimerFn)
             SetTimer(this.RestoreTimerFn, 0)
-        else
-            this.ClipBackup := ClipboardAll()
+        else {
+            try this.ClipBackup := ClipboardAll()
+            catch
+                this.ClipBackup := ""
+        }
 
-        A_Clipboard := ""
-        A_Clipboard := text
-        if ClipWait(0.3)
-            Send("^v")
+        wrote := false
+        Loop 5 {
+            try {
+                A_Clipboard := ""
+                A_Clipboard := text
+                wrote := true
+                break
+            } catch {
+                Sleep(15)
+            }
+        }
+        if (wrote && ClipWait(0.3))
+            Send("^{vk56}")
         else
             SendText(text)
 
         this.RestoreTimerFn := ObjBindMethod(this, "RestoreClipboard")
-        SetTimer(this.RestoreTimerFn, -350)
+        SetTimer(this.RestoreTimerFn, -450)
     }
 
     static RestoreClipboard() {
-        A_Clipboard := this.ClipBackup
+        if IsObject(this.ClipBackup) {
+            Loop 4 {
+                try {
+                    A_Clipboard := this.ClipBackup
+                    break
+                } catch {
+                    Sleep(15)
+                }
+            }
+        }
         this.ClipBackup := ""
         this.RestoreTimerFn := ""
     }
@@ -15593,6 +15660,16 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
     }
 
     static _CheckImeWnd(hwnd) {
+        try {
+            himc := DllCall("imm32\ImmGetContext", "Ptr", hwnd, "Ptr")
+            if himc {
+                conv := 0, sent := 0
+                ok := DllCall("imm32\ImmGetConversionStatus", "Ptr", himc, "UInt*", &conv, "UInt*", &sent)
+                DllCall("imm32\ImmReleaseContext", "Ptr", hwnd, "Ptr", himc)
+                if ok
+                    return (conv & 0x0001) != 0
+            }
+        }
         imeWnd := DllCall("imm32\ImmGetDefaultIMEWnd", "Ptr", hwnd, "Ptr")
         if !imeWnd
             return false
@@ -15614,8 +15691,8 @@ $Up::E1_AutoComplete.MoveSelection(-1)
 $Down::E1_AutoComplete.MoveSelection(1)
 $NumpadUp::E1_AutoComplete.MoveSelection(-1)
 $NumpadDown::E1_AutoComplete.MoveSelection(1)
-__E1_AC_CONFIRM_HKS____E1_AC_NAV_HKS__$Esc::E1_AutoComplete.HidePopup()
-#HotIf
+__E1_AC_CONFIRM_HKS__$Esc::E1_AutoComplete.HidePopup()
+__E1_AC_NAV_HKS__#HotIf
 </script>
 
 <script id="easy1hk-230-autocomplete">
@@ -16468,25 +16545,28 @@ __E1_AC_CONFIRM_HKS____E1_AC_NAV_HKS__$Esc::E1_AutoComplete.HidePopup()
     const navLines=[],navMod=o.navHoldMod||'RAlt';
     let navGuard='';
     if(o.navHoldEnabled){
-      const modPrefix={RAlt:'$>!',LAlt:'$<!',Alt:'$!',RCtrl:'$>^',LCtrl:'$<^',Ctrl:'$^',RShift:'$>+',LShift:'$<+'};
-      if(navMod==='CapsLock'){
-        navLines.push('CapsLock & vk57::E1_AutoComplete.MoveSelection(-1)');
-        navLines.push('CapsLock & vk53::E1_AutoComplete.MoveSelection(1)');
-        navLines.push('CapsLock & vk44::E1_AutoComplete.ConfirmSelection()');
-        navGuard='        if (this.IsPopupVisible && (GetKeyState("CapsLock", "P") && (vk == 0x57 || vk == 0x53 || vk == 0x44) || vk == 0x14))\r\n            return\r\n';
+      const condMap={
+        RAlt:'(GetKeyState("RAlt", "P") || GetKeyState("vk15", "P"))',
+        LAlt:'GetKeyState("LAlt", "P")',
+        Alt:'(GetKeyState("Alt", "P") || GetKeyState("vk15", "P"))',
+        RCtrl:'GetKeyState("RCtrl", "P")',
+        LCtrl:'GetKeyState("LCtrl", "P")',
+        Ctrl:'GetKeyState("Ctrl", "P")',
+        RShift:'GetKeyState("RShift", "P")',
+        LShift:'GetKeyState("LShift", "P")',
+        CapsLock:'GetKeyState("CapsLock", "P")'
+      };
+      const cond=condMap[navMod]||condMap.RAlt;
+      navLines.push(`#HotIf E1_AutoComplete.IsPopupVisible && ${cond}`);
+      navLines.push('$*vk57::E1_AutoComplete.MoveSelection(-1)');
+      navLines.push('$*vk53::E1_AutoComplete.MoveSelection(1)');
+      navLines.push('$*vk44::E1_AutoComplete.ConfirmSelection()');
+      if(navMod==='RAlt'||navMod==='Alt'){
+        navGuard=`        if (this.IsPopupVisible && (vk == 0x15 || (${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n`;
+      }else if(navMod==='CapsLock'){
+        navGuard=`        if (this.IsPopupVisible && (vk == 0x14 || (${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n`;
       }else{
-        const pfx=modPrefix[navMod]||'$>!';
-        navLines.push(`${pfx}vk57::E1_AutoComplete.MoveSelection(-1)`);
-        navLines.push(`${pfx}vk53::E1_AutoComplete.MoveSelection(1)`);
-        navLines.push(`${pfx}vk44::E1_AutoComplete.ConfirmSelection()`);
-        if(navMod==='RAlt'||navMod==='Alt'){
-          navLines.push('vk15 & vk57::E1_AutoComplete.MoveSelection(-1)');
-          navLines.push('vk15 & vk53::E1_AutoComplete.MoveSelection(1)');
-          navLines.push('vk15 & vk44::E1_AutoComplete.ConfirmSelection()');
-          navGuard='        if (this.IsPopupVisible && (vk == 0x15 || ((GetKeyState("RAlt", "P") || GetKeyState("vk15", "P")) && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n';
-        }else{
-          navGuard=`        if (this.IsPopupVisible && GetKeyState("${navMod}", "P") && (vk == 0x57 || vk == 0x53 || vk == 0x44))\r\n            return\r\n`;
-        }
+        navGuard=`        if (this.IsPopupVisible && ${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))\r\n            return\r\n`;
       }
     }
     ahk=ahk.replace('__E1_AC_NAV_HKS__',()=>navLines.length?navLines.join('\r\n')+'\r\n':'');
@@ -16554,8 +16634,7 @@ __E1_AC_CONFIRM_HKS____E1_AC_NAV_HKS__$Esc::E1_AutoComplete.HidePopup()
 
 <style id="yzy1hk-apple-redesign">
 /* ==========================================================================
-   yzy-1HK 2.6 — Apple macOS Human Interface Design System (Light & Dark)
-   Clean Frosted Glass · Apple System Blue · Soft Layered Depth · Zero Bugs
+   yzy-1HK 2.6 — Apple macOS HIG + Signature Warm Orange & Crisp Korean Type
    ========================================================================== */
 :root,
 html[data-theme="light"]{
@@ -16568,7 +16647,7 @@ html[data-theme="light"]{
   --elevated:#FFFFFF;
   --surface-subtle:#F2F2F7;
   --hover:rgba(0,0,0,.045);
-  --active-bg:rgba(0,113,227,.09);
+  --active-bg:rgba(255,85,0,.09);
   --line:rgba(0,0,0,.085);
   --line2:rgba(0,0,0,.055);
   --border:rgba(0,0,0,.095);
@@ -16577,30 +16656,30 @@ html[data-theme="light"]{
   --ink:#1D1D1F;
   --text2:#515154;
   --muted:#86868B;
-  --accent:#0071E3;
-  --accent-hover:#0077ED;
-  --accent-ink:#0071E3;
-  --accent-soft:rgba(0,113,227,.09);
-  --accent-soft2:rgba(0,113,227,.15);
-  --accent-border:rgba(0,113,227,.26);
-  --accent-ring:rgba(0,113,227,.26);
-  --orange-soft:rgba(0,113,227,.09);
-  --orange-border:rgba(0,113,227,.26);
-  --orange-ink:#0071E3;
-  --blue:#0071E3;
-  --blue2:#005BB5;
-  --blueSoft:rgba(0,113,227,.09);
-  --green:#34C759;
-  --green-soft:rgba(52,199,89,.13);
-  --green-border:rgba(52,199,89,.32);
-  --amber:#FF9500;
+  --accent:#FF5500;
+  --accent-hover:#E64A00;
+  --accent-ink:#D94800;
+  --accent-soft:rgba(255,85,0,.09);
+  --accent-soft2:rgba(255,85,0,.15);
+  --accent-border:rgba(255,85,0,.28);
+  --accent-ring:rgba(255,85,0,.24);
+  --orange-soft:rgba(255,85,0,.09);
+  --orange-border:rgba(255,85,0,.28);
+  --orange-ink:#D94800;
+  --blue:#FF5500;
+  --blue2:#D94800;
+  --blueSoft:rgba(255,85,0,.09);
+  --green:#28A745;
+  --green-soft:rgba(40,167,69,.12);
+  --green-border:rgba(40,167,69,.30);
+  --amber:#E67E00;
   --amber-soft:rgba(255,149,0,.12);
   --amber-border:rgba(255,149,0,.32);
-  --danger:#FF3B30;
-  --danger-soft:rgba(255,59,48,.10);
-  --danger-border:rgba(255,59,48,.28);
-  --topbar-bg:rgba(255,255,255,.78);
-  --subnav-bg:rgba(249,249,251,.76);
+  --danger:#E53935;
+  --danger-soft:rgba(229,57,53,.10);
+  --danger-border:rgba(229,57,53,.28);
+  --topbar-bg:rgba(255,255,255,.82);
+  --subnav-bg:rgba(249,249,251,.80);
   --overlay-bg:rgba(0,0,0,.32);
   --code-bg:#1D1D1F;
   --code-text:#F5F5F7;
@@ -16615,8 +16694,9 @@ html[data-theme="light"]{
   --shadow-lg:0 24px 64px rgba(0,0,0,.16), 0 4px 14px rgba(0,0,0,.06);
   --inset-hi:inset 0 1px 0 rgba(255,255,255,.85);
   --spotlight:none;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Inter","Malgun Gothic",sans-serif;
-  --mono:"SF Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* Pretendard FIRST for razor-sharp Korean + Latin on Windows AND macOS; Korean fallback inside --mono so GulimChe NEVER renders! */
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Inter","Malgun Gothic",sans-serif;
+  --mono:"JetBrains Mono","Pretendard Variable",Pretendard,"Malgun Gothic",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.25,.1,.25,1);
   color-scheme:light;
 }
@@ -16631,7 +16711,7 @@ html[data-theme="dark"]{
   --elevated:#2C2C2E;
   --surface-subtle:#242426;
   --hover:rgba(255,255,255,.075);
-  --active-bg:rgba(10,132,255,.16);
+  --active-bg:rgba(255,107,26,.16);
   --line:rgba(255,255,255,.10);
   --line2:rgba(255,255,255,.06);
   --border:rgba(255,255,255,.11);
@@ -16639,20 +16719,20 @@ html[data-theme="dark"]{
   --text:#F5F5F7;
   --ink:#F5F5F7;
   --text2:#A1A1A6;
-  --muted:#7C7C82;
-  --accent:#0A84FF;
-  --accent-hover:#409CFF;
-  --accent-ink:#409CFF;
-  --accent-soft:rgba(10,132,255,.15);
-  --accent-soft2:rgba(10,132,255,.24);
-  --accent-border:rgba(10,132,255,.36);
-  --accent-ring:rgba(10,132,255,.34);
-  --orange-soft:rgba(10,132,255,.15);
-  --orange-border:rgba(10,132,255,.36);
-  --orange-ink:#409CFF;
-  --blue:#0A84FF;
-  --blue2:#409CFF;
-  --blueSoft:rgba(10,132,255,.15);
+  --muted:#8E8E93;
+  --accent:#FF6B1A;
+  --accent-hover:#FF823A;
+  --accent-ink:#FF853D;
+  --accent-soft:rgba(255,107,26,.15);
+  --accent-soft2:rgba(255,107,26,.24);
+  --accent-border:rgba(255,107,26,.38);
+  --accent-ring:rgba(255,107,26,.30);
+  --orange-soft:rgba(255,107,26,.15);
+  --orange-border:rgba(255,107,26,.38);
+  --orange-ink:#FF853D;
+  --blue:#FF6B1A;
+  --blue2:#FF853D;
+  --blueSoft:rgba(255,107,26,.15);
   --green:#30D158;
   --green-soft:rgba(48,209,88,.15);
   --green-border:rgba(48,209,88,.34);
@@ -16662,8 +16742,8 @@ html[data-theme="dark"]{
   --danger:#FF453A;
   --danger-soft:rgba(255,69,58,.15);
   --danger-border:rgba(255,69,58,.34);
-  --topbar-bg:rgba(28,28,30,.78);
-  --subnav-bg:rgba(22,22,24,.78);
+  --topbar-bg:rgba(28,28,30,.82);
+  --subnav-bg:rgba(22,22,24,.80);
   --overlay-bg:rgba(0,0,0,.62);
   --code-bg:#111113;
   --code-text:#F5F5F7;
@@ -16681,14 +16761,81 @@ html[data-theme="dark"]{
   color-scheme:dark;
 }
 
-/* Global Typography & Smooth Rendering */
+/* Global Crisp Korean Typography */
 html,body{
   font-family:var(--sans)!important;
-  letter-spacing:-.014em;
+  letter-spacing:-.01em;
   background:var(--bg)!important;
   color:var(--text)!important;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
 }
 ::selection{background:var(--accent-soft2)!important;color:var(--text)!important}
+
+/* CRITICAL FONT FIX: Force ALL Korean UI badges/pills/subtitles to crisp Pretendard --sans (never monospace GulimChe!) */
+.files-item-badge,
+.clip13-badge,
+.ac23-badge,
+.ac23-ver-pill,
+.group-badge,
+.set-count-badge,
+.node-detail,
+.group-detail,
+.save-state,
+.section-label,
+.statusbar,
+.hotkey-current strong,
+.replace-preview-token,
+.keymap-preview-token,
+.brand-copy strong,
+.brand-copy small,
+.top-actions .ahk-build-btn,
+.library-toolbar,
+.files-rule-head,
+.clip13-rule-head,
+.keymap-rule-head,
+.replace-rule-head,
+.inspector-toolbox-title,
+.files-side-foot,
+.clip13-foot,
+.library-foot,
+.replace-sidebar-foot,
+.keymap-sidebar-foot,
+.bulk-tools .bulk-label,
+.mod-name,
+.clipboard-stage-badge,
+.kbd,kbd{
+  font-family:var(--sans)!important;
+  letter-spacing:-.01em!important;
+}
+.files-item-badge,
+.clip13-badge{
+  font-size:11px!important;
+  font-weight:600!important;
+  padding:3px 9px!important;
+  border-radius:999px!important;
+  line-height:1.35!important;
+  background:var(--surface-2)!important;
+  color:var(--text2)!important;
+  border:1px solid var(--line)!important;
+  white-space:nowrap!important;
+}
+.files-item.active .files-item-badge,
+.clip13-item.active .clip13-badge{
+  background:var(--panel)!important;
+  color:var(--accent-ink)!important;
+  border-color:var(--accent-border)!important;
+}
+.files-item-title,.auto-title,.clip13-item strong,.replace-item strong,.keymap-item strong{
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+}
+.files-item-sub,.auto-hotkey,.clip13-item small,.replace-item small,.keymap-item small{
+  font-size:11.5px!important;
+  line-height:1.35!important;
+}
 
 /* Frosted Translucent Glass Topbar & Apple Pill Navigation */
 .topbar{
@@ -16700,8 +16847,8 @@ html,body{
 }
 .brand-led{
   width:24px!important;height:24px!important;border-radius:7px!important;
-  background:linear-gradient(145deg,#007AFF,#0051D5)!important;
-  box-shadow:0 2px 8px rgba(0,113,227,.30),inset 0 1px 0 rgba(255,255,255,.35)!important;
+  background:linear-gradient(145deg,#FF6A1A,#E04500)!important;
+  box-shadow:0 2px 8px rgba(255,85,0,.32),inset 0 1px 0 rgba(255,255,255,.35)!important;
   position:relative;flex:none;
 }
 .brand-led::after{
@@ -16711,19 +16858,18 @@ html,body{
 .top-brand{gap:9px!important;padding:4px 8px!important;border-radius:10px!important}
 .top-brand:hover{background:var(--hover)!important}
 .brand-copy{flex-direction:row!important;align-items:center!important;gap:7px!important}
-.brand-copy strong{font-size:15px!important;font-weight:700!important;letter-spacing:-.03em!important;color:var(--text)!important}
+.brand-copy strong{font-size:15px!important;font-weight:700!important;letter-spacing:-.025em!important;color:var(--text)!important}
 .brand-copy small{
   font-size:10.5px!important;font-weight:600!important;letter-spacing:0!important;
-  padding:2px 7px!important;border-radius:999px!important;
+  padding:2px 8px!important;border-radius:999px!important;
   background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--text2)!important;
 }
 
-/* Fix #buildVerBadge in BOTH Light & Dark */
 #buildVerBadge,.build-ver-badge{
   height:22px!important;padding:0 9px!important;border-radius:999px!important;
   background:var(--accent-soft)!important;border:1px solid var(--accent-border)!important;
-  color:var(--accent)!important;font-size:10.5px!important;font-weight:700!important;
-  letter-spacing:.01em!important;
+  color:var(--accent-ink)!important;font-size:11px!important;font-weight:700!important;
+  font-family:var(--sans)!important;letter-spacing:0!important;
 }
 
 /* Horizontal Sub-Navigation: Apple Frosted Pill Tabs */
@@ -16738,7 +16884,7 @@ html,body{
   height:32px!important;padding:0 13px!important;border-radius:999px!important;
   border:1px solid transparent!important;background:transparent!important;
   color:var(--text2)!important;font-size:12.5px!important;font-weight:600!important;
-  letter-spacing:-.015em!important;gap:6px!important;
+  letter-spacing:-.01em!important;gap:6px!important;
   transition:background .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)!important;
 }
 .rail > .nav-btn::after{display:none!important}
@@ -16746,7 +16892,7 @@ html,body{
   background:var(--hover)!important;color:var(--text)!important;
 }
 .rail > .nav-btn.active{
-  background:var(--panel)!important;color:var(--accent)!important;
+  background:var(--panel)!important;color:var(--accent-ink)!important;
   border-color:var(--line)!important;box-shadow:var(--shadow-xs)!important;
   font-weight:700!important;
 }
@@ -16756,11 +16902,11 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 }
 .rail > .nav-btn.active svg{color:var(--accent)!important}
 
-/* Buttons: Apple Rounded Control & System Blue Primary Pill */
+/* Buttons: Apple Rounded Control & Warm Orange Primary Pill */
 .btn{
   border-radius:10px!important;border:1px solid var(--line)!important;
   background:var(--panel)!important;color:var(--text)!important;
-  font-weight:600!important;letter-spacing:-.012em!important;
+  font-weight:600!important;letter-spacing:-.01em!important;
   box-shadow:var(--shadow-xs)!important;
   transition:background .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease),box-shadow .15s var(--ease)!important;
 }
@@ -16775,7 +16921,7 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 .top-actions .ahk-build-btn{
   background:var(--accent)!important;border-color:var(--accent)!important;
   color:#FFFFFF!important;
-  box-shadow:0 2px 10px rgba(0,113,227,.28),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  box-shadow:0 2px 10px rgba(255,85,0,.28),inset 0 1px 0 rgba(255,255,255,.18)!important;
 }
 .btn.primary:hover:not(:disabled),
 #ahkBuildBtn:hover:not(:disabled),
@@ -16783,7 +16929,7 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 .top-actions .btn.primary:hover:not(:disabled),
 .top-actions .ahk-build-btn:hover:not(:disabled){
   background:var(--accent-hover)!important;border-color:var(--accent-hover)!important;
-  box-shadow:0 4px 16px rgba(0,113,227,.36)!important;
+  box-shadow:0 4px 16px rgba(255,85,0,.36)!important;
 }
 .top-actions .btn.primary,
 .top-actions #ahkBuildBtn,
@@ -16819,8 +16965,8 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 }
 .canvas,.canvas-inner{background-image:none!important}
 
-/* Headings & Apple Clean Kickers (No Orange Technical Labels) */
-.canvas-head::before,
+/* Headings & Kickers */
+.canvas-title::before,
 .kicker,
 .files-kicker,
 .clipboard-kicker,
@@ -16828,17 +16974,18 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 .keymap-kicker,
 .module-kicker,
 .ac23-kicker{
-  color:var(--accent)!important;
+  color:var(--accent-ink)!important;
+  font-family:var(--sans)!important;
   font-weight:700!important;
-  letter-spacing:.06em!important;
+  letter-spacing:.05em!important;
 }
 .canvas-title h1,.clip13-title h1,.files-head h1,.replace-head h1,.keymap-head h1,.clipboard-title h1,.ac23-head h1{
   font-weight:700!important;
-  letter-spacing:-.03em!important;
+  letter-spacing:-.025em!important;
   color:var(--text)!important;
 }
 
-/* Apple Segmented Control (#wu19Subtabs & #filesSubtabs) — Fixes Dark Mode White Box! */
+/* Apple Segmented Control (#wu19Subtabs & #filesSubtabs) */
 .apple-seg-track{
   display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;
   margin:10px 0 8px!important;padding:3px!important;
@@ -16847,7 +16994,7 @@ html[data-theme="dark"] .rail > .nav-btn.active{
 }
 .apple-seg-btn{
   border:0!important;border-radius:8px!important;padding:6px 10px!important;
-  font-size:12px!important;font-weight:600!important;cursor:pointer!important;
+  font-size:12.5px!important;font-weight:600!important;cursor:pointer!important;
   background:transparent!important;color:var(--text2)!important;
   transition:background .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)!important;
 }
@@ -16857,37 +17004,61 @@ html[data-theme="dark"] .rail > .nav-btn.active{
   box-shadow:var(--seg-shadow)!important;font-weight:700!important;
 }
 
-/* Sidebar Active Items: Soft Apple Blue Selection Pill */
-.auto-item,.clip13-item,.replace-item,.keymap-item,.files-item,.ac23-side-item{
-  border-radius:10px!important;
+/* Sidebar Active Items: Soft Apple Orange Selection Pill */
+.auto-item,.clip13-item,.replace-item,.keymap-item,.files-item,.ac23-side-item,.ac23-side-shortterm{
+  border-radius:11px!important;
   transition:background .14s var(--ease),border-color .14s var(--ease)!important;
 }
-.auto-item.active,.clip13-item.active,.replace-item.active,.keymap-item.active,.files-item.active,.ac23-side-item.active{
+.auto-item.active,.clip13-item.active,.replace-item.active,.keymap-item.active,.files-item.active,.ac23-side-item.active,.ac23-side-shortterm.active{
   background:var(--accent-soft)!important;
   border-color:var(--accent-border)!important;
 }
 .auto-item.active .active-line,.files-item.active .active-line{background:var(--accent)!important}
-.auto-item.active .auto-title,.clip13-item.active strong,.replace-item.active strong,.keymap-item.active strong,.files-item.active strong,.ac23-side-item.active .ac23-side-item-title{
-  color:var(--accent)!important;
+.auto-item.active .auto-title,.clip13-item.active strong,.replace-item.active strong,.keymap-item.active strong,.files-item.active strong,.files-item.active .files-item-title,.ac23-side-item.active .ac23-side-item-title{
+  color:var(--accent-ink)!important;
 }
 html[data-theme="dark"] .auto-item.active .auto-title,
+html[data-theme="dark"] .files-item.active .files-item-title,
 html[data-theme="dark"] .ac23-side-item.active .ac23-side-item-title{color:#FFFFFF!important}
+.ac23-side-shortterm-title svg{color:var(--accent)!important}
 
-/* Cards & Subtle Grouped Surfaces (macOS System Settings Feel) */
+/* Group ON badges, option cards, radio cards, keyboard map accents -> Unified Orange */
+.keymap-group-toggle1510.on,
+.keymap-group-toggle1510:not(.off){
+  background:var(--accent-soft)!important;
+  border-color:var(--accent-border)!important;
+  color:var(--accent-ink)!important;
+}
+.op-grp-hd25 i{background:var(--accent)!important}
+.op-opt25.on b,.op-opt25.on strong,.wu14-mode-btn.active b,.wu14-mode-btn.active strong,.ac23-unit-btn.active b,.ac23-unit-btn.active strong{color:var(--accent-ink)!important}
+html[data-theme="dark"] .op-opt25.on b,html[data-theme="dark"] .op-opt25.on strong,html[data-theme="dark"] .wu14-mode-btn.active b,html[data-theme="dark"] .wu14-mode-btn.active strong{color:#FFFFFF!important}
+.ac23-ver-pill{background:var(--accent-soft)!important;color:var(--accent-ink)!important;border:1px solid var(--accent-border)!important}
+.op-opt25.on,
+.ac23-unit-btn.active,
+.wu14-mode-btn.active,
+.km22-key.selected,
+.km22-key.mod-active{
+  border-color:var(--accent)!important;
+  background:var(--accent-soft)!important;
+  box-shadow:0 0 0 1px var(--accent-border)!important;
+}
+.ac23-unit-btn.active .ac23-radio-dot{border-color:var(--accent)!important}
+.ac23-unit-btn.active .ac23-radio-dot::after{background:var(--accent)!important}
+.km22-mod-pair .km22-mod-btn.on{background:var(--accent)!important;color:#fff!important}
+.wf23-hero-ico,.ac23-hk-ico{background:var(--accent-soft)!important;color:var(--accent-ink)!important;border-color:var(--accent-border)!important}
+.wf23-badge.new{background:linear-gradient(135deg,#FF7A2F,#E04500)!important;color:#fff!important}
+.wf23-badge.blue,.ac23-badge:not(.green):not(.phrase){background:var(--accent-soft)!important;color:var(--accent-ink)!important}
+.wf23-guide-list code{border-color:var(--accent-border)!important;color:var(--accent-ink)!important}
+.library-toolbar button,.files-rule-head button,.clip13-rule-head button,.replace-rule-head button,.keymap-rule-head button{
+  color:var(--accent-ink)!important;
+}
+
+/* Cards & Subtle Grouped Surfaces */
 .buildbar,.node-row,.files-card,.clip13-card,.replace-card,.keymap-card,.ac23-card,.ac23-hero,.runtime-card,.wu14-card,.files-hero,.clip13-hero{
   border-radius:14px!important;
   border:1px solid var(--line)!important;
   background:var(--panel)!important;
   box-shadow:var(--shadow-xs)!important;
-}
-html[data-theme="light"] .files-card,
-html[data-theme="light"] .clip13-card,
-html[data-theme="light"] .ac23-card,
-html[data-theme="light"] .ac23-hero,
-html[data-theme="light"] .runtime-card,
-html[data-theme="light"] .buildbar,
-html[data-theme="light"] .node-row{
-  background:#FFFFFF!important;
 }
 html[data-theme="dark"] .files-card,
 html[data-theme="dark"] .clip13-card,
@@ -16908,7 +17079,7 @@ html[data-theme="dark"] .node-row{
   box-shadow:0 0 0 3px var(--accent-ring)!important;
 }
 
-/* Fix AutoComplete Dark/Light Surfaces, Shortcut Buttons & Select (#ac23OptNavMod) */
+/* AutoComplete Surfaces & Hero Squircle */
 .ac23-hk-row-card,.ac23-toggle-row,.ac23-guide-box,.ac23-preview-wrap,.ac23-lt-textarea{
   border-radius:12px!important;
   border:1px solid var(--line)!important;
@@ -16919,12 +17090,12 @@ html[data-theme="dark"] .node-row{
   border-color:var(--line-strong)!important;
   background:var(--panel)!important;
 }
-.ac23-hero-icon{
-  background:linear-gradient(145deg,#007AFF,#0051D5)!important;
+.ac23-hero-ico,.ac23-hero-icon{
+  background:linear-gradient(145deg,#FF6A1A,#E04500)!important;
+  color:#FFFFFF!important;
   border-radius:13px!important;
-  box-shadow:0 6px 16px rgba(0,113,227,.26)!important;
+  box-shadow:0 6px 16px rgba(255,85,0,.26)!important;
 }
-.ac23-hk-ico{border-radius:10px!important}
 .files-shortcut-button,
 .ac23-hk-controls .files-shortcut-button,
 .ac23-hk-subrow .files-shortcut-button,
@@ -16949,9 +17120,9 @@ html[data-theme="dark"] .key-field-button{
   border-color:var(--accent)!important;
   background:var(--accent-soft)!important;
 }
-.files-shortcut-button em,.runtime-hotkey small{color:var(--accent)!important;font-style:normal!important;font-weight:600!important}
+.files-shortcut-button em,.runtime-hotkey small{color:var(--accent-ink)!important;font-style:normal!important;font-weight:600!important}
 
-/* Inputs, Selects, Textareas — Clean Apple Controls + Fix Modal Dark Inputs! */
+/* Inputs, Selects, Textareas */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea,
@@ -16981,7 +17152,6 @@ textarea:focus{
   border-color:var(--accent)!important;
   box-shadow:0 0 0 3px var(--accent-ring)!important;
 }
-/* Search bars: keep inner input borderless and apply Apple ring to outer container */
 .library-search,.clip13-search,.files-search,.replace-search,.keymap-search,.action-search{
   background:var(--surface-2)!important;
   border:1px solid var(--line)!important;
@@ -17009,11 +17179,11 @@ html .action-search input:focus{
 }
 #addPreset14{
   background:var(--accent-soft)!important;border:1px solid var(--accent-border)!important;
-  color:var(--accent)!important;border-radius:9px!important;
+  color:var(--accent-ink)!important;border-radius:9px!important;
 }
 #addPreset14:hover{background:var(--accent)!important;color:#FFFFFF!important}
 
-/* Action Dialog Icon Tiles — Fix Dark Mode Glaring White Squares! */
+/* Action Dialog Cards */
 .action-choice{
   border-radius:12px!important;
   border:1px solid var(--line)!important;
@@ -17030,11 +17200,11 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 .action-choice .node-icon,.node-row .node-icon{
   border-radius:9px!important;
   background:var(--accent-soft)!important;
-  color:var(--accent)!important;
+  color:var(--accent-ink)!important;
   border:1px solid var(--accent-border)!important;
 }
 
-/* Inspector: Clean Single Header (Hide Duplicate Summary Card When Context Card Exists) */
+/* Inspector */
 .inspector{
   background:var(--panel)!important;
   border-left:1px solid var(--line)!important;
@@ -17049,7 +17219,7 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
   background:linear-gradient(transparent,var(--panel) 18px)!important;
 }
 
-/* Apple macOS Sheet Modals & Overlays */
+/* Apple macOS Sheet Modals */
 .overlay,.ahk-overlay{
   background:var(--overlay-bg)!important;
   backdrop-filter:blur(10px)!important;
@@ -17072,15 +17242,33 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 }
 .dialog-close:hover{background:var(--hover)!important;color:var(--text)!important}
 
-/* Apple System Toggle Switches */
+/* ALL Toggle Switches -> Unified Signature Orange */
 .ac23-switch-track,
 .files-switch .slider,
 .clip13-switch .slider{
   border-radius:999px!important;
 }
-.ac23-switch input:checked + .ac23-switch-track{background:var(--accent)!important}
+.ac23-switch input:checked + .ac23-switch-track,
+.files-switch input[type="checkbox"]:checked,
+.clip13-switch input[type="checkbox"]:checked,
+.replace-enabled input[type="checkbox"]:checked,
+.keymap-enabled input[type="checkbox"]:checked,
+[data-theme="dark"] .files-switch input[type="checkbox"]:checked,
+[data-theme="dark"] .clip13-switch input[type="checkbox"]:checked,
+[data-theme="dark"] .replace-enabled input[type="checkbox"]:checked,
+[data-theme="dark"] .keymap-enabled input[type="checkbox"]:checked,
+#autoEnabledToggle.meta-chip.state-toggle:not(.off)::before{
+  background:var(--accent)!important;
+}
+.meta-chip.hotkey{
+  font-family:var(--sans)!important;
+  font-weight:600!important;
+  color:var(--accent-ink)!important;
+  border-color:var(--accent-border)!important;
+  background:var(--accent-soft)!important;
+}
 
-/* Statusbar & Toast: Refined macOS Bottom Bar & Pill Toast */
+/* Statusbar & Pill Toast */
 .statusbar{
   background:var(--topbar-bg)!important;
   backdrop-filter:blur(14px)!important;
@@ -17100,11 +17288,11 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 .toast.good{background:rgba(22,101,52,.94)!important}
 .toast.warn{background:rgba(154,52,18,.94)!important}
 
-/* Clean Scrollbars (macOS Thin Translucent) */
+/* Thin macOS Scrollbars */
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(128,128,136,.28);border-radius:999px;border:2px solid transparent;background-clip:content-box}
-::-webkit-scrollbar-thumb:hover{background:rgba(128,128,136,.48);border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(128,128,136,.48);border-radius:999px;border:2px solid transparent;background-clip:content-box}
 </style>
 
 </body>
