@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.4</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.5</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5715,7 +5715,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.4').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.5').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -7361,34 +7361,56 @@ W_CleanTitle(title) {
     document.querySelector('.leader-overlay154')?.remove();ensure14();
     const o=document.createElement('div');
     o.className='overlay leader-overlay154';
-    o.innerHTML=`<section class="dialog runtime-dialog" style="width:min(820px,95vw)"><div class="dialog-head"><strong>리더키 · 단계별 맵</strong><button class="dialog-close" title="닫기">${ICONS.close}</button></div><div class="dialog-body" id="leaderBody154"></div><div class="dialog-foot"><span class="push"></span><button class="btn primary" id="leaderDone154">완료</button></div></section>`;
+    o.innerHTML=`<section class="dialog runtime-dialog ldr26-dialog"><div class="dialog-head"><div class="ldr26-head-l"><strong>리더키 · 단계별 맵</strong><span class="ldr26-head-count" id="leaderTotalBadge154">0개 시퀀스</span></div><button class="dialog-close" title="닫기">${ICONS.close}</button></div><div class="dialog-body" id="leaderBody154"></div><div class="dialog-foot"><span class="ldr26-foot-hint">Esc 취소 · Backspace 한 단계 뒤로 · 서로 다른 리더 키는 같은 시퀀스 중복 가능</span><span class="push"></span><button class="btn primary" id="leaderDone154">완료</button></div></section>`;
     document.body.append(o);
     let activeLid=state.runtimeSettings.leader.keys[0]?.id||'';
     let previewPrefix='';
+    let searchQ='';
+    const catTone=(sec)=>{
+      const s=String(sec||'');
+      if(s.includes('자동화'))return 'auto';
+      if(s.includes('자동완성'))return 'ac';
+      if(s.includes('창핫키')||s.includes('창'))return 'win';
+      if(s.includes('기타')||s.includes('파일'))return 'etc';
+      if(s.includes('클립보드'))return 'clip';
+      if(s.includes('대치'))return 'rep';
+      if(s.includes('키매핑'))return 'key';
+      return 'etc';
+    };
+    const renderKeyPath=(pf)=>{
+      return [...String(pf||'')].map((ch,i)=>`${i>0?'<span class="ldr26-arrow">→</span>':''}<kbd class="ldr26-keycap sm">${esc(ch.toUpperCase())}</kbd>`).join('');
+    };
     const draw=()=>{
       const ldr=state.runtimeSettings.leader,lks=ldr.keys||[];
       if(!lks.some(k=>k.id===activeLid)){activeLid=lks[0]?.id||'';previewPrefix=''}
       const activeLk=lks.find(k=>k.id===activeLid)||lks[0];
       const prefixDesc=ldr.prefixDesc||(ldr.prefixDesc={});
       const allEntries=leaderEntries14('all');
+      const totBadge=o.querySelector('#leaderTotalBadge154');
+      if(totBadge)totBadge.textContent=`총 ${allEntries.length}개 시퀀스`;
       const ldrKeysHtml=lks.map(lk=>{
         const kCf=ldr.enabled!==false?conflictEntry14(lk.hotkey,`__leader_${lk.id}__`):null;
-        return `<div style="display:flex;flex-direction:column;gap:3px">
-          <div style="display:flex;align-items:center;gap:6px">
-            <input class="input" data-ldr-name="${esc(lk.id)}" value="${esc(lk.name)}" placeholder="이름" style="width:104px;flex-shrink:0;padding:6px 8px;font-size:12px;font-weight:700" ${ldr.enabled===false?'disabled':''}>
-            <button type="button" class="runtime-hotkey" data-ldr-hk="${esc(lk.id)}" style="flex:1;margin:0" ${ldr.enabled===false?'disabled':''}>${ICONS.keyboard}<span>${esc(formatHotkey(lk.hotkey))}</span><small>변경</small></button>
-            ${lks.length>1?`<button type="button" class="btn" data-ldr-del="${esc(lk.id)}" title="리더 키 삭제" style="padding:0 8px;min-width:30px;height:36px">${ICONS.trash}</button>`:''}
+        return `<div class="ldr26-key-item">
+          <div class="ldr26-key-row">
+            <input class="input ldr26-name-inp" data-ldr-name="${esc(lk.id)}" value="${esc(lk.name)}" placeholder="이름" ${ldr.enabled===false?'disabled':''}>
+            <button type="button" class="runtime-hotkey ldr26-hk-btn" data-ldr-hk="${esc(lk.id)}" ${ldr.enabled===false?'disabled':''}>${ICONS.keyboard}<span>${esc(formatHotkey(lk.hotkey))}</span><small>변경</small></button>
+            ${lks.length>1?`<button type="button" class="btn ldr26-del-btn" data-ldr-del="${esc(lk.id)}" title="리더 키 삭제">${ICONS.trash}</button>`:''}
           </div>
-          ${kCf?`<div class="runtime-note bad" style="margin-top:0">충돌 · ${esc(kCf.section)} / ${esc(kCf.name)}</div>`:''}
+          ${kCf?`<div class="runtime-note bad" style="margin-top:4px">충돌 · ${esc(kCf.section)} / ${esc(kCf.name)}</div>`:''}
         </div>`;
       }).join('');
       const tabsHtml=lks.map(lk=>{
         const cnt=allEntries.filter(x=>x.leaderId===lk.id).length;
         const on=lk.id===activeLk?.id;
-        return `<button type="button" class="btn" data-ldr-tab="${esc(lk.id)}" style="padding:5px 11px;font-size:12px;font-weight:${on?'700':'500'};border-color:${on?'var(--accent)':'var(--line)'};background:${on?'var(--accent-soft, rgba(59,130,246,.1))':'var(--surface)'};color:${on?'var(--accent)':'var(--ink)'}"><span>${esc(lk.name)}</span><span style="margin-left:5px;font-size:10.5px;color:var(--muted)">${cnt}</span></button>`;
+        return `<button type="button" class="ldr26-tab${on?' active':''}" data-ldr-tab="${esc(lk.id)}"><span>${esc(lk.name)}</span><em>${cnt}</em></button>`;
       }).join('');
       const activeEntries=allEntries.filter(x=>x.leaderId===activeLk?.id);
+      const qLow=searchQ.trim().toLowerCase();
+      const filteredEntries=qLow
+        ? activeEntries.filter(x=>String(x.seq||'').toLowerCase().includes(qLow)||String(x.name||'').toLowerCase().includes(qLow)||String(x.section||'').toLowerCase().includes(qLow)||String(prefixDesc[`${activeLk.id}|${String(x.seq||'').slice(0,1)}`]||'').toLowerCase().includes(qLow))
+        : activeEntries;
       const trie=buildLeaderTrie154(activeEntries);
+      const viewTrie=qLow?buildLeaderTrie154(filteredEntries):trie;
       const branches=[];
       const collectBranches=(node)=>{
         if(!node.children.size)return;
@@ -7399,7 +7421,7 @@ W_CleanTitle(title) {
           if(c.children.size)collectBranches(c);
         }
       };
-      collectBranches(trie);
+      collectBranches(viewTrie);
       if(previewPrefix){
         let pn=trie;
         for(const ch of previewPrefix){pn=pn?.children.get(ch)}
@@ -7407,52 +7429,103 @@ W_CleanTitle(title) {
       }
       let pvNode=trie;
       for(const ch of previewPrefix)pvNode=pvNode?.children.get(ch)||trie;
-      const mapHtml=activeEntries.length
-        ?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${branches.map(node=>{
-          const isRoot=node.prefix==='';
-          const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
-          const title=isRoot?`${esc(activeLk?.name||'리더키')} → (${kids.join(' / ')})`:`${esc(formatLeaderSeq(node.prefix))} → (${kids.join(' / ')})`;
-          const rows=kids.map(ch=>{
-            const c=node.children.get(ch);
-            const isBranch=c.children.size>0;
-            const subKeys=isBranch?[...c.children.keys()].sort((a,b)=>a.localeCompare(b)).join(', '):'';
-            const descKey=`${activeLk.id}|${c.prefix}`;
-            const descVal=String(prefixDesc[descKey]||'');
-            return `<div style="display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface)">
-              <code style="min-width:24px;text-align:center;font-size:12px;font-weight:800;color:var(--accent);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:2px 6px">${esc(ch)}</code>
-              ${isBranch
-                ?`<input class="input" data-ldr-desc="${esc(descKey)}" value="${esc(descVal)}" placeholder="설명 입력 (예: ${esc(subKeys)} 그룹)" style="flex:1;padding:4px 8px;font-size:12px">
-                  <button type="button" class="btn" data-ldr-pv="${esc(c.prefix)}" title="이 단계 툴팁 미리보기" style="padding:3px 7px;font-size:10.5px;white-space:nowrap;color:var(--muted)">하위 ${subKeys} (${c.leafCount})</button>`
-                :`<span style="flex:1;font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.leaf?.name||formatLeaderSeq(c.prefix))}</span>
-                  <span style="font-size:10px;color:var(--muted);white-space:nowrap">${esc(c.leaf?.section||'')}</span>`}
+
+      const rootBranch=branches.find(b=>b.prefix==='');
+      const subBranches=branches.filter(b=>b.prefix!=='');
+
+      const renderBranchCard=(node,isRoot)=>{
+        const kids=[...node.children.keys()].sort((a,b)=>a.localeCompare(b));
+        const isPv=previewPrefix===node.prefix;
+        const pDesc=isRoot?'':String(prefixDesc[`${activeLk.id}|${node.prefix}`]||'').trim();
+        const rows=kids.map(ch=>{
+          const c=node.children.get(ch);
+          const isBranch=c.children.size>0;
+          const subKeys=isBranch?[...c.children.keys()].sort((a,b)=>a.localeCompare(b)).map(k=>k.toUpperCase()).join(' · '):'';
+          const descKey=`${activeLk.id}|${c.prefix}`;
+          const descVal=String(prefixDesc[descKey]||'');
+          if(isBranch){
+            return `<div class="ldr26-row is-branch${previewPrefix===c.prefix?' is-pv-target':''}">
+              <kbd class="ldr26-keycap branch">${esc(ch.toUpperCase())}</kbd>
+              <input class="input ldr26-desc-inp" data-ldr-desc="${esc(descKey)}" value="${esc(descVal)}" placeholder="그룹 이름 입력 (예: ${esc(subKeys)})">
+              <button type="button" class="ldr26-sub-pill" data-ldr-pv="${esc(c.prefix)}" title="이 단계 툴팁 미리보기">하위 ${c.leafCount} ▸</button>
             </div>`;
-          }).join('');
-          const isPv=previewPrefix===node.prefix;
-          return `<div style="border:1px solid ${isPv?'var(--accent)':'var(--line)'};border-radius:9px;padding:8px 10px;background:var(--surface-2)">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-              <strong style="font-size:12px;color:var(--ink)">${title}</strong>
-              <button type="button" class="btn" data-ldr-pv="${esc(node.prefix)}" style="padding:2px 7px;font-size:10.5px;border-color:${isPv?'var(--accent)':'var(--line)'};color:${isPv?'var(--accent)':'var(--muted)'}">${isPv?'미리보기 중':'툴팁 보기'}</button>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:5px">${rows}</div>
+          }
+          const tone=catTone(c.leaf?.section);
+          const secShort=String(c.leaf?.section||'').split('·')[0].trim();
+          return `<div class="ldr26-row is-leaf" title="${esc((c.leaf?.section?c.leaf.section+' / ':'')+(c.leaf?.name||''))}">
+            <kbd class="ldr26-keycap leaf">${esc(ch.toUpperCase())}</kbd>
+            <span class="ldr26-leaf-name">${esc(c.leaf?.name||formatLeaderSeq(c.prefix))}</span>
+            ${secShort?`<span class="ldr26-cat tone-${tone}">${esc(secShort)}</span>`:''}
           </div>`;
-        }).join('')}</div>
-        <div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#111827;color:#f3f4f6;font-family:'Malgun Gothic',monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;border:1px solid #374151"><div style="font-weight:700;color:#93c5fd;margin-bottom:2px">[${esc(activeLk?.name||'리더키')}${previewPrefix?` ${esc(formatLeaderSeq(previewPrefix))} → ...  (BS 지우기 · Esc 취소)`:' 대기  (Esc 취소)'}]</div><div id="leaderPvText154">${esc(leaderTipPreview154(activeLk.id,pvNode,prefixDesc))}</div></div>`
-        :`<div class="runtime-note" style="margin-top:8px">이 리더키에 등록된 시퀀스가 아직 없습니다. 아무 기능의 단축키 편집창에서 <b>리더키 시퀀스</b>를 선택해 시퀀스(예: a → b)를 지정해 보세요.</div>`;
-      o.querySelector('#leaderBody154').innerHTML=`
-        <section class="runtime-card">
-          <div class="runtime-card-head"><div><strong>리더 키 설정</strong><p>리더 키를 여러 개 등록해 용도별로 나눌 수 있습니다. 대기 중 입력은 활성 창에 써지지 않습니다.</p></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap"><input type="checkbox" id="leaderEnabled14" ${ldr.enabled!==false?'checked':''}> 사용</label><button type="button" class="btn" id="leaderAddKey14" style="padding:4px 9px;font-size:11.5px;font-weight:700" ${ldr.enabled===false?'disabled':''}>+ 추가</button></div></div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${ldrKeysHtml}</div>
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px">
-            <div class="runtime-delay145" style="margin-top:0"><span style="font-size:11.5px;color:var(--muted)">제한 시간</span><input id="leaderTimeout14" type="number" min="0.5" max="10" step="0.1" value="${ldr.timeoutSec}" ${ldr.enabled===false?'disabled':''}><span>초</span></div>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="leaderTooltip14" ${ldr.showTooltip!==false?'checked':''} ${ldr.enabled===false?'disabled':''}> 마우스 옆 단계별 안내 툴팁 표시</label>
+        }).join('');
+        return `<div class="ldr26-card${isRoot?' is-root':''}${isPv?' is-previewing':''}">
+          <div class="ldr26-card-head">
+            <div class="ldr26-card-title">
+              ${isRoot
+                ? `<span class="ldr26-step-badge">1단계 · 시작 키</span><strong>${esc(activeLk?.name||'리더키')}</strong><span class="ldr26-cnt">${kids.length}개 키</span>`
+                : `<span class="ldr26-path-wrap">${renderKeyPath(node.prefix)}</span><strong class="ldr26-group-label">${esc(pDesc||'하위 그룹')}</strong><span class="ldr26-cnt">${node.leafCount}개</span>`}
+            </div>
+            <button type="button" class="ldr26-pv-btn${isPv?' active':''}" data-ldr-pv="${esc(node.prefix)}">${isPv?'● 미리보기 중':'툴팁 보기'}</button>
           </div>
-          <div class="runtime-note" style="margin-top:6px">서로 다른 리더 키는 같은 시퀀스를 써도 충돌하지 않습니다. (Esc 취소 · Backspace 지우기)</div>
+          <div class="ldr26-rows${isRoot?' is-root-grid':''}">${rows}</div>
+        </div>`;
+      };
+
+      const pvCrumbs=[`<button type="button" class="ldr26-crumb${previewPrefix===''?' active':''}" data-ldr-pv="">${esc(activeLk?.name||'리더키')}</button>`];
+      for(let i=0;i<previewPrefix.length;i++){
+        const pf=previewPrefix.slice(0,i+1);
+        const ch=previewPrefix[i].toUpperCase();
+        const lb=String(prefixDesc[`${activeLk.id}|${pf}`]||'').trim();
+        pvCrumbs.push(`<span class="ldr26-crumb-sep">›</span><button type="button" class="ldr26-crumb${pf===previewPrefix?' active':''}" data-ldr-pv="${esc(pf)}">${esc(ch)}${lb?` (${esc(lb)})`:''}</button>`);
+      }
+
+      const mapHtml=activeEntries.length
+        ?`${filteredEntries.length
+            ? `<div class="ldr26-map-wrap">
+                ${rootBranch?renderBranchCard(rootBranch,true):''}
+                ${subBranches.length?`<div class="ldr26-sub-grid">${subBranches.map(b=>renderBranchCard(b,false)).join('')}</div>`:''}
+              </div>`
+            : `<div class="ldr26-empty">「${esc(searchQ)}」와 일치하는 리더키 시퀀스가 없습니다.</div>`}
+          <div class="ldr26-hud">
+            <div class="ldr26-hud-bar">
+              <span class="ldr26-hud-tag">실제 툴팁 미리보기</span>
+              <div class="ldr26-crumbs">${pvCrumbs.join('')}</div>
+            </div>
+            <div class="ldr26-hud-hdr">[${esc(activeLk?.name||'리더키')}${previewPrefix?` ${esc(formatLeaderSeq(previewPrefix))} → ...  (BS 지우기 · Esc 취소)`:' 대기  (Esc 취소)'}]</div>
+            <div class="ldr26-hud-body" id="leaderPvText154">${esc(leaderTipPreview154(activeLk.id,pvNode,prefixDesc))}</div>
+          </div>`
+        :`<div class="ldr26-empty">이 리더키에 등록된 시퀀스가 아직 없습니다.<br>아무 기능의 단축키 편집창에서 <b>리더키 시퀀스</b>를 선택해 시퀀스(예: <code>A → B</code>)를 지정해 보세요.</div>`;
+
+      o.querySelector('#leaderBody154').innerHTML=`
+        <section class="runtime-card ldr26-settings-card">
+          <div class="runtime-card-head">
+            <div>
+              <strong>리더 키 설정</strong>
+              <p>리더 키를 여러 개 등록해 용도별로 나눌 수 있습니다. 대기 중 입력은 활성 창에 써지지 않습니다.</p>
+            </div>
+            <div class="ldr26-head-controls">
+              <label class="ldr26-inline-switch"><span>사용</span><label class="ac23-switch"><input type="checkbox" id="leaderEnabled14" ${ldr.enabled!==false?'checked':''}><span class="ac23-switch-track"></span></label></label>
+              <button type="button" class="btn" id="leaderAddKey14" style="height:32px;padding:0 11px;font-size:12px;font-weight:700" ${ldr.enabled===false?'disabled':''}>+ 리더 키 추가</button>
+            </div>
+          </div>
+          <div class="ldr26-keys-list">${ldrKeysHtml}</div>
+          <div class="ldr26-opts-bar">
+            <div class="runtime-delay145" style="margin-top:0"><span style="font-size:12px;font-weight:600;color:var(--text2)">제한 시간</span><input id="leaderTimeout14" type="number" min="0.5" max="10" step="0.1" value="${ldr.timeoutSec}" ${ldr.enabled===false?'disabled':''}><span style="font-size:12px;color:var(--text2)">초</span></div>
+            <label class="ldr26-inline-switch"><span>마우스 옆 단계별 안내 툴팁 표시</span><label class="ac23-switch"><input type="checkbox" id="leaderTooltip14" ${ldr.showTooltip!==false?'checked':''} ${ldr.enabled===false?'disabled':''}><span class="ac23-switch-track"></span></label></label>
+          </div>
         </section>
-        <section class="runtime-card">
-          <div class="runtime-card-head"><div><strong>리더키 맵 (단계별 설명)</strong><p>리더키를 누르면 바로 다음 키와 입력한 설명만 표시되고, 키를 누를 때마다 다음 단계가 이어서 표시됩니다.</p></div></div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${tabsHtml}</div>
+        <section class="runtime-card ldr26-map-card">
+          <div class="ldr26-map-head">
+            <div>
+              <strong>리더키 맵 (단계별 구성)</strong>
+              <p>그룹 설명을 입력하면 실제 Windows 툴팁에 바로 표시됩니다. 하위 버튼을 눌러 단계별 미리보기를 확인하세요.</p>
+            </div>
+            <label class="library-search ldr26-search">${ICONS.search}<input id="leaderSearch154" value="${esc(searchQ)}" placeholder="키 · 기능명 검색…"></label>
+          </div>
+          <div class="ldr26-tabs">${tabsHtml}</div>
           ${mapHtml}
         </section>`;
+
       o.querySelector('#leaderEnabled14').onchange=e=>{commit(()=>state.runtimeSettings.leader.enabled=e.target.checked,{render:false});draw()};
       o.querySelector('#leaderAddKey14').onclick=()=>{
         const nextNum=lks.length+1;
@@ -7460,6 +7533,16 @@ W_CleanTitle(title) {
         commit(()=>{state.runtimeSettings.leader.keys.push({id:newId,name:`리더 ${nextNum}`,hotkey:{ctrl:'',alt:'',shift:'',win:'',key:'',numLock:''}})},{render:false});
         activeLid=newId;previewPrefix='';draw();
       };
+      const sInp=o.querySelector('#leaderSearch154');
+      if(sInp){
+        sInp.oninput=()=>{
+          const pos=sInp.selectionStart;
+          searchQ=sInp.value;
+          draw();
+          const nInp=o.querySelector('#leaderSearch154');
+          if(nInp){nInp.focus();try{nInp.setSelectionRange(pos,pos)}catch{}}
+        };
+      }
       o.querySelectorAll('[data-ldr-name]').forEach(inp=>{
         const id=inp.dataset.ldrName;
         inp.onchange=()=>{
@@ -7500,7 +7583,7 @@ W_CleanTitle(title) {
       ldrTimeInput.onblur=()=>{ldrTimeInput.value=state.runtimeSettings.leader.timeoutSec};
       o.querySelector('#leaderTooltip14').onchange=e=>{commit(()=>state.runtimeSettings.leader.showTooltip=e.target.checked,{render:false})};
       o.querySelectorAll('[data-ldr-tab]').forEach(btn=>{
-        btn.onclick=()=>{activeLid=btn.dataset.ldrTab;previewPrefix='';draw()};
+        btn.onclick=()=>{activeLid=btn.dataset.ldrTab;previewPrefix='';searchQ='';draw()};
       });
       o.querySelectorAll('[data-ldr-pv]').forEach(btn=>{
         btn.onclick=()=>{previewPrefix=btn.dataset.ldrPv||'';draw()};
@@ -7519,7 +7602,7 @@ W_CleanTitle(title) {
           }
         };
         inp.oninput=updatePv;
-        inp.onchange=()=>{updatePv();inp.value=inp.value.trim()};
+        inp.onchange=()=>{updatePv();inp.value=inp.value.trim();draw()};
       });
     };
     const close=()=>o.remove();o.querySelector('.dialog-close').onclick=close;o.querySelector('#leaderDone154').onclick=close;o.onclick=e=>{if(e.target===o)close()};draw();
@@ -10388,7 +10471,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.4').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.5').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -17293,6 +17376,81 @@ html[data-theme="dark"] .action-choice{background:var(--panel2)!important}
 }
 .toast.good{background:rgba(22,101,52,.94)!important}
 .toast.warn{background:rgba(154,52,18,.94)!important}
+
+
+/* ==========================================================================
+   Leader Key Map (v2.6.5) — High-Legibility Tactile Keycaps & 2-Column Grid
+   ========================================================================== */
+.ldr26-dialog{width:min(980px,95vw)!important;max-height:min(860px,92vh)!important}
+.ldr26-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.ldr26-head-count{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-border)}
+.ldr26-foot-hint{font-size:11.5px;color:var(--muted)}
+.ldr26-head-controls{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ldr26-inline-switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap}
+.ldr26-keys-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ldr26-key-row{display:flex;align-items:center;gap:8px}
+.ldr26-name-inp{width:116px!important;flex-shrink:0;height:36px!important;padding:0 10px!important;font-size:12.5px!important;font-weight:700!important}
+.ldr26-hk-btn{flex:1;margin:0!important;height:36px!important}
+.ldr26-del-btn{height:36px!important;min-width:36px!important;padding:0 9px!important;flex-shrink:0}
+.ldr26-opts-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2)}
+.ldr26-map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ldr26-map-head strong{display:block;font-size:14px;font-weight:700;color:var(--text)}
+.ldr26-map-head p{margin:3px 0 0;font-size:12px;color:var(--text2);line-height:1.45}
+.ldr26-search{width:230px;height:34px!important;margin-top:0!important;flex-shrink:0;padding:0 10px!important}
+.ldr26-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ldr26-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s var(--ease)}
+.ldr26-tab:hover{color:var(--text);border-color:var(--line-strong)}
+.ldr26-tab.active{background:var(--accent);border-color:var(--accent);color:#FFFFFF;box-shadow:0 2px 8px rgba(255,85,0,.26)}
+.ldr26-tab em{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(128,128,136,.16);color:inherit}
+.ldr26-tab.active em{background:rgba(255,255,255,.24);color:#FFFFFF}
+.ldr26-map-wrap{display:flex;flex-direction:column;gap:12px}
+.ldr26-sub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:760px){.ldr26-sub-grid{grid-template-columns:1fr}.ldr26-rows.is-root-grid{grid-template-columns:1fr!important}.ldr26-search{width:100%}}
+.ldr26-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.ldr26-card.is-root{background:var(--panel);border-color:var(--accent-border);box-shadow:0 2px 12px rgba(255,85,0,.06)}
+.ldr26-card.is-previewing{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-ring)!important}
+.ldr26-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.ldr26-card-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.ldr26-card-title strong{font-size:13.5px;font-weight:700;color:var(--text)}
+.ldr26-step-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:#FFFFFF;letter-spacing:-.01em}
+.ldr26-path-wrap{display:inline-flex;align-items:center;gap:4px}
+.ldr26-arrow{font-size:11px;color:var(--muted);font-weight:700}
+.ldr26-group-label{font-size:13.5px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldr26-cnt{font-size:11px;font-weight:600;color:var(--muted)}
+.ldr26-pv-btn{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .14s}
+.ldr26-pv-btn:hover{border-color:var(--accent-border);color:var(--accent-ink)}
+.ldr26-pv-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.ldr26-rows{display:flex;flex-direction:column;gap:7px}
+.ldr26-rows.is-root-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ldr26-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0;transition:border-color .14s,background .14s}
+.ldr26-row:hover{border-color:var(--line-strong)}
+.ldr26-row.is-pv-target{border-color:var(--accent);background:var(--accent-soft)}
+.ldr26-keycap{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;border-radius:8px;font-family:var(--sans)!important;font-size:13.5px;font-weight:800;flex-shrink:0;box-shadow:0 2px 0 var(--keycap-edge);border:1px solid var(--line-strong);background:var(--keycap-bg);color:var(--text)}
+.ldr26-keycap.branch{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-ink);box-shadow:0 2px 0 var(--accent-border)}
+.ldr26-keycap.sm{min-width:24px;height:24px;font-size:12px;border-radius:6px;padding:0 5px;background:var(--accent);border-color:var(--accent);color:#FFFFFF;box-shadow:none}
+.ldr26-desc-inp{flex:1;min-width:0;height:30px!important;padding:0 9px!important;font-size:12.5px!important;font-weight:600!important;border-radius:8px!important}
+.ldr26-sub-pill{height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--accent-border);background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .14s}
+.ldr26-sub-pill:hover{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+.ldr26-leaf-name{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldr26-cat{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;border:1px solid var(--line);background:var(--surface-2);color:var(--text2)}
+.ldr26-cat.tone-auto{background:rgba(255,85,0,.10);border-color:rgba(255,85,0,.26);color:var(--accent-ink)}
+.ldr26-cat.tone-ac{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.28);color:#059669}
+.ldr26-cat.tone-win{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.28);color:#2563eb}
+.ldr26-cat.tone-clip{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.28);color:#7c3aed}
+html[data-theme="dark"] .ldr26-cat.tone-ac{color:#34d399}
+html[data-theme="dark"] .ldr26-cat.tone-win{color:#60a5fa}
+html[data-theme="dark"] .ldr26-cat.tone-clip{color:#a78bfa}
+.ldr26-hud{margin-top:14px;padding:13px 15px;border-radius:13px;background:#1C1C1E;color:#F5F5F7;border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-sm)}
+.ldr26-hud-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.10)}
+.ldr26-hud-tag{font-size:11px;font-weight:700;color:#FF853D;letter-spacing:.02em}
+.ldr26-crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ldr26-crumb{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#D1D1D6;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;cursor:pointer}
+.ldr26-crumb:hover{background:rgba(255,255,255,.14);color:#FFFFFF}
+.ldr26-crumb.active{background:#FF5500;border-color:#FF5500;color:#FFFFFF}
+.ldr26-crumb-sep{color:#8E8E93;font-size:12px}
+.ldr26-hud-hdr{font-size:12.5px;font-weight:700;color:#FFB085;margin-bottom:5px;font-family:var(--sans)}
+.ldr26-hud-body{font-family:var(--sans);font-size:13px;line-height:1.7;white-space:pre-wrap;color:#F5F5F7}
+.ldr26-empty{margin-top:10px;padding:24px 16px;text-align:center;border-radius:12px;border:1px dashed var(--line-strong);background:var(--surface-2);color:var(--text2);font-size:13px;line-height:1.65}
 
 /* Thin macOS Scrollbars */
 ::-webkit-scrollbar{width:8px;height:8px}
