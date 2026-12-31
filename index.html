@@ -410,7 +410,7 @@ function E1_applyDefaultDelay145(node){
     <span class="top-divider"></span>
     <div class="breadcrumb"><b id="crumbGroup">업무</b><span class="crumb-sep">/</span><span id="crumbAuto">자동화</span></div>
     <div class="top-actions">
-      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.3</span>
+      <span class="build-ver-badge" id="buildVerBadge" title="현재 로드된 웹 편집기 빌드 버전">v2.6.4</span>
       <div class="save-state" id="saveState"><span class="save-dot"></span><span>자동저장됨</span></div>
       <button class="btn icon-btn" id="undoBtn" title="되돌리기 Ctrl+Z"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 5 12l4 4M5 12h8a6 6 0 0 1 6 6"/></svg></button>
       <button class="btn icon-btn" id="redoBtn" title="다시 실행 Ctrl+Y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 8 4 4-4 4m4-4h-8a6 6 0 0 0-6 6"/></svg></button>
@@ -5715,7 +5715,7 @@ body.module-view #addActionTop{display:none}
 
   function buildAHK12(scope='all'){
     const out=[];
-    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.3').trim();
+    const buildVer=(document.getElementById('buildVerBadge')?.textContent||'v2.6.4').trim();
     window.ensureImageAssets1HK?.();
     const imgDirRaw=String(state.runtimeSettings?.imageDir||'1hk_images').trim().replace(/[\\/:*?"<>|]+/g,'_')||'1hk_images';
     const embedImgs=state.runtimeSettings?.embedImages!==false;
@@ -10388,7 +10388,7 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
 
 <script id="easy1hk-177-version-finalizer">
 (()=>{
-  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.3').trim();
+  const bv=(document.getElementById('buildVerBadge')?.textContent||'v2.6.4').trim();
   document.title='yzy-1HK '+bv;
   const rv=document.querySelector('.rail-version');if(rv)rv.textContent=bv;
   document.querySelectorAll('.library-foot span:first-child,.replace-sidebar-foot span:first-child,.keymap-sidebar-foot span:first-child,.keymap-side-foot span:first-child,.files-side-foot span:first-child,.collection-library .library-foot span:first-child,.clip13-foot span:first-child').forEach(el=>el.textContent=bv);
@@ -15100,7 +15100,7 @@ __E1_AC_NAV_GUARD__        if (this.IsPopupVisible && (vk == 0x1B || vk == 0x26 
         this.ResetBuffer()
 
         ; RAlt+D 등 수식키 조합으로 확정 시 물리 수식키가 떼어질 때까지 짧게 대기 (Alt+BS / Ctrl+Alt+V 오작동 방지)
-        for mk in ["LAlt", "RAlt", "vk15", "LCtrl", "RCtrl", "LShift", "RShift", "LWin", "RWin"] {
+        for mk in ["LAlt", "RAlt", "LCtrl", "RCtrl", "LShift", "RShift", "LWin", "RWin"] {
             if GetKeyState(mk, "P")
                 KeyWait(mk, "T0.22")
         }
@@ -16560,28 +16560,19 @@ __E1_AC_NAV_HKS__#HotIf
     const navLines=[],navMod=o.navHoldMod||'RAlt';
     let navGuard='';
     if(o.navHoldEnabled){
-      const condMap={
-        RAlt:'(GetKeyState("RAlt", "P") || GetKeyState("vk15", "P"))',
-        LAlt:'GetKeyState("LAlt", "P")',
-        Alt:'(GetKeyState("Alt", "P") || GetKeyState("vk15", "P"))',
-        RCtrl:'GetKeyState("RCtrl", "P")',
-        LCtrl:'GetKeyState("LCtrl", "P")',
-        Ctrl:'GetKeyState("Ctrl", "P")',
-        RShift:'GetKeyState("RShift", "P")',
-        LShift:'GetKeyState("LShift", "P")',
-        CapsLock:'GetKeyState("CapsLock", "P")'
-      };
-      const cond=condMap[navMod]||condMap.RAlt;
-      navLines.push(`#HotIf E1_AutoComplete.IsPopupVisible && ${cond}`);
-      navLines.push('$*vk57::E1_AutoComplete.MoveSelection(-1)');
-      navLines.push('$*vk53::E1_AutoComplete.MoveSelection(1)');
-      navLines.push('$*vk44::E1_AutoComplete.ConfirmSelection()');
-      if(navMod==='RAlt'||navMod==='Alt'){
-        navGuard=`        if (this.IsPopupVisible && (vk == 0x15 || (${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n`;
-      }else if(navMod==='CapsLock'){
-        navGuard=`        if (this.IsPopupVisible && (vk == 0x14 || (${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n`;
+      const modPrefix={RAlt:'$>!',LAlt:'$<!',Alt:'$!',RCtrl:'$>^',LCtrl:'$<^',Ctrl:'$^',RShift:'$>+',LShift:'$<+'};
+      if(navMod==='CapsLock'){
+        navLines.push('#HotIf E1_AutoComplete.IsPopupVisible && GetKeyState("CapsLock", "P")');
+        navLines.push('$*vk57::E1_AutoComplete.MoveSelection(-1)');
+        navLines.push('$*vk53::E1_AutoComplete.MoveSelection(1)');
+        navLines.push('$*vk44::E1_AutoComplete.ConfirmSelection()');
+        navGuard='        if (this.IsPopupVisible && (vk == 0x14 || (GetKeyState("CapsLock", "P") && (vk == 0x57 || vk == 0x53 || vk == 0x44))))\r\n            return\r\n';
       }else{
-        navGuard=`        if (this.IsPopupVisible && ${cond} && (vk == 0x57 || vk == 0x53 || vk == 0x44))\r\n            return\r\n`;
+        const pfx=modPrefix[navMod]||'$>!';
+        navLines.push(`${pfx}vk57::E1_AutoComplete.MoveSelection(-1)`);
+        navLines.push(`${pfx}vk53::E1_AutoComplete.MoveSelection(1)`);
+        navLines.push(`${pfx}vk44::E1_AutoComplete.ConfirmSelection()`);
+        navGuard=`        if (this.IsPopupVisible && GetKeyState("${navMod}", "P") && (vk == 0x57 || vk == 0x53 || vk == 0x44))\r\n            return\r\n`;
       }
     }
     ahk=ahk.replace('__E1_AC_NAV_HKS__',()=>navLines.length?navLines.join('\r\n')+'\r\n':'');
